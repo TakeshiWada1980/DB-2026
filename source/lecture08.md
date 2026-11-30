@@ -1,7 +1,7 @@
 ---
 var:
-  header-title: "2025-4I データベース工学 第08回 講義資料"
-  header-date: "2025年11月28日 (木) 2時限 後期中間試験"
+  header-title: "2026-4I データベース工学 第08回 講義資料"
+  header-date: "2026年11月25日 (水) 1時限 後期中間試験"
 ---
 
 # 第08回 4I-データベース工学
@@ -19,6 +19,8 @@ var:
 1. **_試験_** : 後期中間試験 (100点満点) を **45点換算** (小数点第3位を四捨五入)。
 2. **_小テスト_** : 小テスト①～⑥の合計点 (60満点) を **35点換算** (小数点第3位を四捨五入)。
 3. **_課題_** : 課題1 (20点満点) を **20点換算** (小数点第3位を四捨五入)。
+
+後期中間試験は、[第07回講義](lecture07.html#出題内容と範囲) の「出題内容と範囲」に示したように、基本的に「定着確認」および「SQLドリル」から出題しています。
 
 ## 問題1 の解説
 
@@ -203,10 +205,54 @@ Dockerコンテナのカスタマイズや、APIキー (アクセストークン
 
 ## 問題5 の解説
 
-[教材リポジトリ](https://github.com/TakeshiWada1980/DB-2025-PostgreSQL)(SQL演習環境) の `/from-teacher/08` に、「**問題5**」の (32) から (37) の解答例 (SQL) を実行可能な形式で配置しています。
+[第07回講義の「出題内容と範囲」](lecture07.html#出題内容と範囲) でお知らせしたとおり、問題5は、これまでの **SQLドリル** をもとに出題しました。ドリルで練習したSQLを、試験のテーブルや条件に合わせて書き換えたり、いくつかのドリルで使った書き方を組み合わせたりすれば解ける問題です。
 
-- Teams で解答例として示した以外にも「別解」があります。正答した学生も、確認しておいてください。
+解けなかった小問については、対応するSQLドリルを、解答例を見ずにもう一度解いてみてください。どの書き方が試験問題のどの条件に対応するかも確認しておいてください。
 
-`/from-teacher/08/p5_init.sql` で **user** テーブルを初期化後、各SQLを実行して動作確認が可能です。
+- 解答例を実行するときは、SQL演習環境で [setup.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/setup.sql) を実行し、試験で使用した **exam1.users** テーブルを用意してください。なお、このSQLは既存の **exam1** スキーマを削除して作り直します。
+- (32)・(33) の解答例は、実行結果を確認したあとに `ROLLBACK` で変更を取り消します。
+
+### (28)
+
+- `DATE_PART` で日付から「年」や「月」を取り出すところは、第03回講義のSQLドリルで練習しました。[ex-08_1・ex-08_2](lecture03.html#sqlドリル-7)
+- `ORDER BY` には、誕生月の昇順、誕生年の降順、氏名の昇順を指定します。複数のソートキーを指定する書き方と、`NULLS FIRST` で `NULL` を先頭に置く書き方を組み合わせるとよいです。[第04回 ex-01_1](lecture04.html#sqlドリル)・[ex-02_1](lecture04.html#sqlドリル-1)
+- **解答例** [p-28.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-28.sql)
+
+### (29)
+
+- 残業時間の値に「時間」を付けるところは、第03回講義のSQLドリルで、数値と文字列を連結したときと同じです。[ex-04_1](lecture03.html#sqlドリル-3)
+- 残業時間が `NULL` のときは「未記録」と表示します。ここでは、`COALESCE` の第1引数に連結した結果、第2引数に「未記録」を指定するとよいです。[第03回 ex-06_1](lecture03.html#sqlドリル-5)
+- **解答例** [p-29.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-29.sql)
+
+### (30)
+
+- 第03回講義の `ex-05_1` では、職の種類に応じて「前衛」と「後衛」に分類しました。この問題でも、別解で使ったように、`IN` で複数の部署名をまとめて指定できます。[ex-05_1・ex-05_2](lecture03.html#sqlドリル-4)
+- 分類先は「A班」「B班」「未割当」の3つです。`ex-05_2` と同じように、`CASE` 式に2つの `WHEN` を記述し、残りを `ELSE` で扱います。
+- **解答例** [p-30.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-30.sql)
+
+### (31)
+
+- 条件で対象を絞り、合計・平均・人数を求める書き方は、第05回講義のSQLドリルで練習しました。平均を小数第1位まで表示するには、`ROUND` の第2引数に `1` を指定します。[ex-03_3・ex-03_4](lecture05.html#sqlドリル-6)
+- 問題文の `WHERE ot_hours IS NOT NULL` によって、`COUNT(*)` で数えるのは残業時間が記録されている行です。残業時間が0時間の行も含まれます。
+- `ex-03_5` では、集計して得られた最大値と最小値の差を求めました。ここでは、残業時間の合計から「記録人数×20時間」を引きます。[第05回 ex-03_5](lecture05.html#sqlドリル-7)
+- **解答例** [p-31.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-31.sql)
+
+### (32)
+
+- 第04回講義のSQLドリルでも、挿入先のカラムを **name**、**id** の順に指定し、ほかのカラムの指定を省略して、1つの `INSERT` 文で2件のレコードを挿入しました。カラムの指定順と、`VALUES` に記述する値の順番が対応していることを確認してください。[ex-06_2](lecture04.html#sqlドリル-5)
+- **解答例** [p-32.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-32.sql)
+
+### (33)
+
+- 条件に該当するレコードを `WHERE` で絞り込み、`SET` でカラムの現在値に加算する書き方は、第05回講義のSQLドリルと同じです。[ex-02_3](lecture05.html#sqlドリル-3)
+- 更新と同じSQL文で更新後の値を取得するには、文末に `RETURNING` を記述します。この書き方は、第05回講義の補足と、そのあとの定着確認で扱いました。[補足「RETURNING 句」](lecture05.html#補足-returning-句)
+- **解答例** [p-33.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-33.sql)
+
+### (34)
+
+- 部署ごとの人数に加えて全体の人数を求めるには、`ROLLUP` を使用します。全体の行に「Total」というラベルを付けるには、`GROUPING` で全体の行を判定します。[第05回 ex-04_4](lecture05.html#sqlドリル-10)
+- 部署が `NULL` のグループを「Unassigned」と表示するところは、ギルドの無所属グループに名前を付けたときと同じです。`COALESCE` を使用します。[第05回 ex-04_1](lecture05.html#sqlドリル-8)
+- グループの人数で絞り込むには、`HAVING` 句で `COUNT(*)` を使います。この問題では、2人以上の部署に加えて、未所属と全体の行も残すように条件を指定します。[第05回 ex-05_1](lecture05.html#sqlドリル-13)
+- **解答例** [p-34.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-34.sql)
 
 
