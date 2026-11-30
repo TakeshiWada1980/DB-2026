@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+
+    <script>
+      MathJax = {
+        chtml: {
+          displayAlign: "left",
+          displayIndent: "1em",
+        },
+      };
+    </script>
+
+    
+
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+
+    <title>第09回 4I-データベース工学</title>
+  </head>
+
+  <body>
+    <button
+      type="button"
+      class="openbtn"
+      aria-label="目次を開く"
+      aria-controls="g-nav"
+      aria-expanded="false"
+    >
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="g-nav" aria-hidden="true">
+      <div id="g-nav-list">
+        <!-- ---------------------------------------- -->
+         <ul>
+<li><a href="#連絡" id="toc-連絡"><span class="toc-section-number">1</span> 連絡</a>
+<ul>
+<li><a href="#課題1の作品共有" id="toc-課題1の作品共有"><span class="toc-section-number">1.1</span>
+課題1の作品共有</a></li>
+<li><a href="#ハンズオン学習の準備" id="toc-ハンズオン学習の準備"><span
+class="toc-section-number">1.2</span> ハンズオン学習の準備</a></li>
+</ul></li>
+<li><a href="#前回の復習-create-table文の超基礎" id="toc-前回の復習-create-table文の超基礎"><span
+class="toc-section-number">2</span> 前回の復習 (CREATE TABLE文の超基礎)</a>
+<ul>
+<li><a href="#テーブルレベルの制約指定" id="toc-テーブルレベルの制約指定"><span
+class="toc-section-number">2.1</span> テーブルレベルの制約指定</a></li>
+</ul></li>
+<li><a href="#一意性制約-unique制約" id="toc-一意性制約-unique制約"><span
+class="toc-section-number">3</span> 一意性制約 (UNIQUE制約)</a></li>
+<li><a href="#カラムのデフォルト値の設定" id="toc-カラムのデフォルト値の設定"><span
+class="toc-section-number">4</span> カラムのデフォルト値の設定</a>
+<ul>
+<li><a href="#サロゲートキーの自動採番設定" id="toc-サロゲートキーの自動採番設定"><span
+class="toc-section-number">4.1</span> サロゲートキーの自動採番設定</a></li>
+<li><a href="#uuid-をサロゲートキーとして使用" id="toc-uuid-をサロゲートキーとして使用"><span
+class="toc-section-number">4.2</span> UUID をサロゲートキーとして使用</a></li>
+</ul></li>
+<li><a href="#check制約" id="toc-check制約"><span class="toc-section-number">5</span> CHECK制約</a>
+<ul>
+<li><a href="#テーブルレベルのcheck制約" id="toc-テーブルレベルのcheck制約"><span
+class="toc-section-number">5.1</span> テーブルレベルのCHECK制約</a></li>
+<li><a href="#check制約が検証されるタイミングと範囲"
+id="toc-check制約が検証されるタイミングと範囲"><span class="toc-section-number">5.2</span>
+CHECK制約が検証されるタイミングと範囲</a></li>
+</ul></li>
+<li><a href="#外部キー制約-fk制約" id="toc-外部キー制約-fk制約"><span
+class="toc-section-number">6</span> 外部キー制約 (FK制約)</a>
+<ul>
+<li><a href="#on-delete-cascade-指定" id="toc-on-delete-cascade-指定"><span
+class="toc-section-number">6.1</span> ON DELETE CASCADE 指定</a></li>
+<li><a href="#on-delete-set-null-指定" id="toc-on-delete-set-null-指定"><span
+class="toc-section-number">6.2</span> ON DELETE SET NULL 指定</a></li>
+</ul></li>
+<li><a href="#授業時間外学習の指示-宿題" id="toc-授業時間外学習の指示-宿題"><span
+class="toc-section-number">7</span> 授業時間外学習の指示 (宿題)</a></li>
+</ul> 
+        <!-- ---------------------------------------- -->
+      </div>
+    </nav>
+
+    <header class="markdown-body">
+      <p>2026-4I データベース工学 第09回 講義資料</p>
+      <p>2026年12月02日 (水) 1時限</p>
+    </header>
+
+    <main class="markdown-body">
+      <!-- ---------------------------------------- -->
+      <h1 data-number="1" id="連絡"><span class="header-section-number">1</span> 連絡</h1>
+      <ul>
+      <li>試験答案を返却します。
+      <ul>
+      <li>後期中間の試験の解答例と解説、成績評価は <a href="lecture08.html">第08回講義</a>
+      を参照してください。</li>
+      <li>返却された採点済み答案について、採点ミスや集計ミスがないか確認してください。ミスと思われるものがあれば、この授業時間内に申し出てください。</li>
+      </ul></li>
+      <li><a href="lecture06.html#課題1">課題1</a> を返却します。</li>
+      <li>参考
+      <ul>
+      <li>2年 <a href="https://takeshiwada1980.github.io/Programming1-2026/">プログラミング1</a>
+      で作成されたポートフォリオの <a
+      href="https://omunet-my.sharepoint.com/:t:/g/personal/z21707r_omu_ac_jp/IQDC6QyXroEtTqpZ6Iz8GdDQAXyHAs3t6JGkZQvUPfEy4VA?e=CxhF07">作品共有</a>
+      <font size="-1">(学内のみ)</font></li>
+      <li>3年 <a href="https://takeshiwada1980.github.io/Programming3-2026/">プログラミング3</a>
+      で作成されたTodoアプリの <a
+      href="https://omunet-my.sharepoint.com/:t:/g/personal/z21707r_omu_ac_jp/IQCpSh7zTNpZS7kiYVonZhn5AR_f9MU1rABTV83lC9srbqI?e=bCn4QQ">作品共有</a>
+      <font size="-1">(学内のみ)</font></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="1.1" id="課題1の作品共有"><span class="header-section-number">1.1</span>
+      課題1の作品共有</h2>
+      <p><a href="lecture06.html#課題1">課題1</a>として提出してもらったレポートは、模範解答を含めて
+      <a
+      href="https://omunet-my.sharepoint.com/:f:/g/personal/z21707r_omu_ac_jp/IgDTqYinuOhRRoI93rJw4GtSAb057PTVJXZER_7MMnOZ82k?e=rGo5vA">こちら</a>
+      に配置しています。<font size="-1">(学内のみ)</font></p>
+      <h2 data-number="1.2" id="ハンズオン学習の準備"><span class="header-section-number">1.2</span>
+      ハンズオン学習の準備</h2>
+      <p>次の手順で、SQL演習環境を立ち上げ、教材の更新を取得してください。</p>
+      <ul>
+      <li><a href="lecture04.html#sql演習環境の動作確認-前回復習">SQL演習環境の動作確認</a> @
+      第04回講義</li>
+      <li><a href="lecture04.html#教材の更新の取得">教材の更新の取得</a> @ 第04回講義</li>
+      </ul>
+      <p>第07回では、<code>SET search_path TO w07;</code> を指定してから、スキーマ名を省略して
+      <code>characters</code>
+      などのテーブルを参照しました。今回は、制約やカラム構成を変えながら試せるように、同じデータベース
+      <strong>playground</strong> に第09回講義用の <strong>w09</strong>
+      スキーマを作成してください。</p>
+      <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run sql from-teacher/09/setup.sql</span></code></pre></div>
+      <p>次のような実行結果が表示されれば、<strong>w09</strong>
+      スキーマが問題なく作成されています。</p>
+      <pre><code>CREATE SCHEMA
+SET
+ search_path 
+-------------
+ w09</code></pre>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>SQL
+      ファイルを実行するたびに新しい接続になるので、SQLドリルに取り組む際など、<strong>自分で記述する
+      SQL ファイルの先頭には <code>SET search_path TO w09;</code> を記述</strong>
+      するようにしてください。</p>
+      </div>
+      <h1 data-number="2" id="前回の復習-create-table文の超基礎"><span
+      class="header-section-number">2</span> 前回の復習 (CREATE TABLE文の超基礎)</h1>
+      <p>後期中間試験前の <a href="lecture07.html#テーブルの定義">第07回講義</a> では
+      <code>CREATE TABLE</code> 文による「<strong>テーブル定義
+      (作成)</strong>」の基礎について解説しました。テーブルは基本的には
+      <strong>カラム名</strong>、<a
+      href="lecture07.html#データ型">データ型</a>、<strong>制約</strong>
+      の「3つ」を指定して定義しました。</p>
+      <p>具体的には、次の <strong>第11行目</strong> から <strong>第16行目</strong> のような
+      <code>CREATE</code> 文によって、テーブルを定義・作成することができました。</p>
+      <div class="sourceCode" id="cb3"
+      data-caption="init-tables_01.sql テーブルの初期化（作成と挿入）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1"></a><span class="kw">SET</span></span>
+<span id="cb3-2"><a href="#cb3-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb3-3"><a href="#cb3-3"></a></span>
+<span id="cb3-4"><a href="#cb3-4"></a><span class="co">-- トランザクションの開始</span></span>
+<span id="cb3-5"><a href="#cb3-5"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb3-6"><a href="#cb3-6"></a></span>
+<span id="cb3-7"><a href="#cb3-7"></a><span class="co">-- 既に characters が存在する場合は削除</span></span>
+<span id="cb3-8"><a href="#cb3-8"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb3-9"><a href="#cb3-9"></a></span>
+<span id="cb3-10"><a href="#cb3-10"></a><span class="co">-- キャラクタテーブルの作成</span></span>
+<span id="cb3-11"><a href="#cb3-11"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb3-12"><a href="#cb3-12"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>, <span class="co">-- PK指定</span></span>
+<span id="cb3-13"><a href="#cb3-13"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>, <span class="co">-- 非NULL制約</span></span>
+<span id="cb3-14"><a href="#cb3-14"></a>  job <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>, <span class="co">-- 非NULL制約</span></span>
+<span id="cb3-15"><a href="#cb3-15"></a>  guild <span class="dt">VARCHAR</span>(<span class="dv">16</span>)</span>
+<span id="cb3-16"><a href="#cb3-16"></a>);</span>
+<span id="cb3-17"><a href="#cb3-17"></a></span>
+<span id="cb3-18"><a href="#cb3-18"></a><span class="co">-- レコードの追加</span></span>
+<span id="cb3-19"><a href="#cb3-19"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb3-20"><a href="#cb3-20"></a>  characters (character_id, name, job, guild)</span>
+<span id="cb3-21"><a href="#cb3-21"></a><span class="kw">VALUES</span></span>
+<span id="cb3-22"><a href="#cb3-22"></a>  (<span class="dv">1</span>, <span class="st">&#39;Alice&#39;</span>, <span class="st">&#39;Priest&#39;</span>, <span class="st">&#39;Yamato&#39;</span>),</span>
+<span id="cb3-23"><a href="#cb3-23"></a>  (<span class="dv">2</span>, <span class="st">&#39;Bob&#39;</span>, <span class="st">&#39;Monk&#39;</span>, <span class="st">&#39;hameln&#39;</span>),</span>
+<span id="cb3-24"><a href="#cb3-24"></a>  (<span class="dv">3</span>, <span class="st">&#39;Charlie&#39;</span>, <span class="st">&#39;Wizard&#39;</span>, <span class="kw">NULL</span>),</span>
+<span id="cb3-25"><a href="#cb3-25"></a>  (<span class="dv">4</span>, <span class="st">&#39;Dave&#39;</span>, <span class="st">&#39;Samurai&#39;</span>, <span class="st">&#39;Yamato&#39;</span>);</span>
+<span id="cb3-26"><a href="#cb3-26"></a></span>
+<span id="cb3-27"><a href="#cb3-27"></a><span class="co">-- テーブルの確認</span></span>
+<span id="cb3-28"><a href="#cb3-28"></a><span class="kw">SELECT</span></span>
+<span id="cb3-29"><a href="#cb3-29"></a>  <span class="op">*</span></span>
+<span id="cb3-30"><a href="#cb3-30"></a><span class="kw">FROM</span></span>
+<span id="cb3-31"><a href="#cb3-31"></a>  characters;</span>
+<span id="cb3-32"><a href="#cb3-32"></a></span>
+<span id="cb3-33"><a href="#cb3-33"></a><span class="co">-- ロールバックによる処理の取り消し</span></span>
+<span id="cb3-34"><a href="#cb3-34"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div>
+      <p>正常に実行できたときの実行結果 (<code>SELECT * FROM characters</code> の出力)
+      は、次のようになります。</p>
+      <pre><code> character_id |  name   |   job   | guild  
+--------------+---------+---------+--------
+            1 | Alice   | Priest  | Yamato
+            2 | Bob     | Monk    | hameln
+            3 | Charlie | Wizard  | 
+            4 | Dave    | Samurai | Yamato    </code></pre>
+      <p>ここで、<strong>第12行目</strong> の <code>PRIMARY KEY</code>
+      は、<strong>主キー指定</strong> (PK: Primary Key)
+      をするためのキーワードでした。主キーとして指定したカラムには、自動的に <span
+      class="masked">「非NULL制約」と「UNIQUE制約」</span> が適用されます。</p>
+      <p><strong>第13行目</strong> と <strong>第14行目</strong> の <code>NOT NULL</code>
+      は、<strong>非NULL制約</strong>
+      を指定するためのキーワードでした。これにより、<strong>name</strong> および
+      <strong>job</strong> カラムには、<strong>値の欠損が許容されなくなります</strong> (＝
+      <code>NULL</code> を格納することができなくなります)。</p>
+      <h3 data-number="2.0.1" id="演習"><span class="header-section-number">2.0.1</span> 演習</h3>
+      <ul>
+      <li>主キー指定している <strong>character_id</strong> に <code>NULL</code>
+      や、<strong>既にレコードに存在する値</strong>
+      を挿入しようとすると、失敗することを実際に確認してください。また、英語環境でのエラーメッセージについても確認してください。
+      <ul>
+      <li>例: <strong>第25行目</strong> を <code>(NULL, 'Dave', 'Samurai', 'Yamato');</code>
+      に変更</li>
+      <li>例: <strong>第25行目</strong> を <code>(1, 'Dave', 'Samurai', 'Yamato');</code>
+      に変更</li>
+      </ul></li>
+      <li>非NULL制約を与えている <strong>name</strong> や <strong>job</strong> に <code>NULL</code>
+      を挿入しようとすると、失敗することを実際に確認してください
+      (英語環境のエラーメッセージも確認)。また、<strong>空文字</strong> <code>''</code>
+      については問題なく挿入できることを確認してください。
+      <ul>
+      <li>例: <strong>第25行目</strong> を <code>(4, NULL, 'Samurai', 'Yamato');</code> に変更</li>
+      <li>例: <strong>第25行目</strong> を <code>(4, '', 'Samurai', 'Yamato');</code> に変更</li>
+      </ul></li>
+      </ul>
+      <div class="note type-senior">
+      <p><strong>中級者向け: 英語環境でのエラーメッセージを確認するには…</strong></p>
+      <p>演習環境では、以下のように <code>sql:en</code>
+      スクリプトを実行することで、エラーメッセージなどの応答を 英語 (標準)
+      に切り替えられます。英語環境の RDBMS
+      を扱うことも多いので、この形式のメッセージにも慣れておくと後々役に立ちます。</p>
+      <div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run sql:en from-teacher/09/init-tables_01.sql</span></code></pre></div>
+      <p>演習用に SQL を書き換える場合は、<code>sql/09/</code>
+      フォルダを作成し、配布ファイルをそこにコピーしてから編集してください。そのファイルを実行するときは
+      <code>npm run sql:en sql/09/init-tables_01.sql</code> を使用します。</p>
+      <p>なお、<code>[Ctrl]+[Shift]+[B]</code> で SQL
+      を実行するとき、常に英語環境を使用したい場合は、プロジェクトの <code>.vscode\tasks.json</code>
+      の <code>"args"</code> の項目を編集してください。</p>
+      </div>
+      <h2 data-number="2.1" id="テーブルレベルの制約指定"><span
+      class="header-section-number">2.1</span> テーブルレベルの制約指定</h2>
+      <p><code>init-tables_01.sql</code> では <code>PRIMARY KEY</code> や <code>NOT NULL</code> を
+      <strong>カラムレベルの制約</strong> (Column Constraint)
+      として記述しました。これらは、次のように <strong>テーブルレベル</strong> (Table Constraint)
+      として記述することも可能となっています。</p>
+      <div class="sourceCode" id="cb6" data-caption="テーブルレベルの制約指定"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb6-2"><a href="#cb6-2"></a>  character_id <span class="dt">INTEGER</span>,</span>
+<span id="cb6-3"><a href="#cb6-3"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>),</span>
+<span id="cb6-4"><a href="#cb6-4"></a>  job <span class="dt">VARCHAR</span>(<span class="dv">16</span>),</span>
+<span id="cb6-5"><a href="#cb6-5"></a>  guild <span class="dt">VARCHAR</span>(<span class="dv">16</span>),</span>
+<span id="cb6-6"><a href="#cb6-6"></a></span>
+<span id="cb6-7"><a href="#cb6-7"></a>  <span class="co">-- テーブルレベルでの制約指定</span></span>
+<span id="cb6-8"><a href="#cb6-8"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (character_id),</span>
+<span id="cb6-9"><a href="#cb6-9"></a>  <span class="kw">NOT</span> <span class="kw">NULL</span> name,</span>
+<span id="cb6-10"><a href="#cb6-10"></a>  <span class="kw">NOT</span> <span class="kw">NULL</span> job</span>
+<span id="cb6-11"><a href="#cb6-11"></a>);</span></code></pre></div>
+      <ul>
+      <li>PostgreSQL 18 では、テーブルレベルの非NULL制約を <code>NOT NULL カラム名</code>
+      と記述できます。</li>
+      <li><span class="masked">複合主キー</span> のように <u>テーブルレベルでのみ指定可能</u>
+      な制約もあります(<a href="lecture07.html#primary-key指定">前回講義</a> を参照)。</li>
+      <li><code>NOT NULL</code> や <code>UNIQUE</code>
+      のような単純な制約は、可読性の観点から一般に「カラムレベル」で指定します。</li>
+      </ul>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>テーブル作成後に制約を追加したい場合は <code>ALTER TABLE</code>
+      文を使用します。たとえば、以下のように <code>ADD CHECK</code> 句により CHECK
+      制約を追加することができます。詳しくは、今後の授業で取り上げます。</p>
+      <div class="sourceCode" id="cb7" data-caption="テーブル定義後の制約追加"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> characters <span class="kw">ADD</span> <span class="kw">CHECK</span> (job <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>);</span></code></pre></div>
+      </div>
+      <h1 data-number="3" id="一意性制約-unique制約"><span class="header-section-number">3</span>
+      一意性制約 (UNIQUE制約)</h1>
+      <p>カラムに対して<strong>一意性制約</strong> (UNIQUE制約) を設定したい場合は
+      <code>UNIQUE</code> キーワードを使用します。例えば <strong>characters</strong>
+      テーブルにおいて <u>キャラクタ名の重複を許可したくない場合</u> は、<strong>name</strong>
+      カラムに対して、次のように <code>UNIQUE</code> キーワードを指定します。</p>
+      <div class="sourceCode" id="cb8" data-caption="一意性制約 (UNIQUE制約) の追加"
+      data-startFrom="11"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 10;"><span id="cb8-11"><a href="#cb8-11"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb8-12"><a href="#cb8-12"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>, <span class="co">-- PK指定</span></span>
+<span id="cb8-13"><a href="#cb8-13"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>, <span class="co">-- 非NULL制約 + 一意性制約</span></span>
+<span id="cb8-14"><a href="#cb8-14"></a>  job <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>, <span class="co">-- 非NULL制約</span></span>
+<span id="cb8-15"><a href="#cb8-15"></a>  guild <span class="dt">VARCHAR</span>(<span class="dv">16</span>)</span>
+<span id="cb8-16"><a href="#cb8-16"></a>);</span></code></pre></div>
+      <p>なお、<code>NOT NULL</code> を付けずに <code>UNIQUE</code>
+      だけを指定した場合、そのカラムには <code>NULL</code> が許容されます。</p>
+      <p>このとき注意したいのは「<strong>複数レコードが同時に</strong> <code>NULL</code>
+      <strong>を持っていても一意性違反にはならない</strong>」という点です。これは、SQL において
+      <code>NULL</code> が <span class="masked">値が不明で比較できないもの</span>
+      と扱われ、<u>一意性チェックの対象にならない</u> ために生じる挙動です。</p>
+      <p>実際に、以下の SQL を実行すると、<strong>第11行目</strong> で <strong>email</strong>
+      カラムに「一意性制約」をつけているにも関わらず、<strong>第17〜18行目</strong> で Alice と Bob
+      の <strong>email</strong> に同時に <code>NULL</code> が登録できてしまいます。</p>
+      <div class="sourceCode" id="cb9" data-caption="UNIQUE制約では「NULLの重複」は起き得る"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1"></a><span class="kw">SET</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb9-3"><a href="#cb9-3"></a></span>
+<span id="cb9-4"><a href="#cb9-4"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb9-5"><a href="#cb9-5"></a></span>
+<span id="cb9-6"><a href="#cb9-6"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb9-7"><a href="#cb9-7"></a></span>
+<span id="cb9-8"><a href="#cb9-8"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb9-9"><a href="#cb9-9"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb9-10"><a href="#cb9-10"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb9-11"><a href="#cb9-11"></a>  email <span class="dt">VARCHAR</span>(<span class="dv">64</span>) <span class="kw">UNIQUE</span> <span class="co">-- 一意性制約を設定</span></span>
+<span id="cb9-12"><a href="#cb9-12"></a>);</span>
+<span id="cb9-13"><a href="#cb9-13"></a></span>
+<span id="cb9-14"><a href="#cb9-14"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb9-15"><a href="#cb9-15"></a>  characters (character_id, name, email)</span>
+<span id="cb9-16"><a href="#cb9-16"></a><span class="kw">VALUES</span></span>
+<span id="cb9-17"><a href="#cb9-17"></a>  (<span class="dv">1</span>, <span class="st">&#39;Alice&#39;</span>, <span class="kw">NULL</span>), <span class="co">-- email に NULL を登録</span></span>
+<span id="cb9-18"><a href="#cb9-18"></a>  (<span class="dv">2</span>, <span class="st">&#39;Bob&#39;</span>, <span class="kw">NULL</span>);</span>
+<span id="cb9-19"><a href="#cb9-19"></a></span>
+<span id="cb9-20"><a href="#cb9-20"></a><span class="kw">SELECT</span></span>
+<span id="cb9-21"><a href="#cb9-21"></a>  <span class="op">*</span></span>
+<span id="cb9-22"><a href="#cb9-22"></a><span class="kw">FROM</span></span>
+<span id="cb9-23"><a href="#cb9-23"></a>  characters;</span>
+<span id="cb9-24"><a href="#cb9-24"></a></span>
+<span id="cb9-25"><a href="#cb9-25"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div>
+      <p>実行結果は次のようになります。<strong>email</strong> カラムに一意性制約を指定していても
+      <code>NULL</code> は例外となる点に注意してください。</p>
+      <pre><code> character_id | name  | email
+--------------+-------+-------
+            1 | Alice |
+            2 | Bob   |</code></pre>
+      <div class="prompts">
+      <ul>
+      <li>PostgreSQL に関する質問です。あるカラムに対して、<code>NULL</code>
+      を含めて一意性を保証するような制約を指定することは可能ですか。つまり、そのカラムについて、<code>NULL</code>
+      を持つレコードがただひとつになるような制約を設定することは可能ですか。</li>
+      </ul>
+      </div>
+      <h3 data-number="3.0.1" id="定着確認"><span class="header-section-number">3.0.1</span>
+      定着確認</h3>
+      <ul>
+      <li>次の説明のうち、正しいものを <u>すべて</u> 選び記号で答えよ。
+      <ol type="1">
+      <li><code>UNIQUE</code> 制約を付けたカラムには、<code>NULL</code> は格納できない。</li>
+      <li><code>UNIQUE</code> 制約を付けたカラムでは、<code>NULL</code>
+      が複数行に存在しても一意性違反にはならない。</li>
+      <li><code>UNIQUE</code> と <code>NOT NULL</code>
+      を併用すると、そのカラムは「一意で、かつ必ず値を持つ」ことが保証される。</li>
+      <li>単一カラムの <code>PRIMARY KEY</code> は、値の重複と <code>NULL</code> の両方を禁止する。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">2、3、4</span></li>
+      </ul></li>
+      </ol></li>
+      <li><strong>w09.characters</strong> の <code>name</code> カラムを最大 16
+      文字の可変長文字列型とし、すべてのレコードで名前の入力を必須にして、同じ名前の登録も禁止したい。<code>CREATE TABLE</code>
+      文に記述する <strong>name</strong> のカラム定義を答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>name VARCHAR(16) NOT NULL UNIQUE</code></span></li>
+      </ul></li>
+      <li><strong>w09.users</strong> の <strong>email</strong> カラムは
+      <code>email VARCHAR(64) UNIQUE</code> と定義され、既存の 2 件のレコードには
+      <code>alice@example.com</code> と <code>NULL</code> が格納されている。以下の問に答えよ。
+      <ol type="1">
+      <li><strong>email</strong> に <code>'alice@example.com'</code>
+      を指定した新しいレコードを挿入することが「できる」か「できない」か答えよ。</li>
+      <li><strong>email</strong> に <code>'bob@example.com'</code>
+      を指定した新しいレコードを挿入することが「できる」か「できない」か答えよ。</li>
+      <li><strong>email</strong> に <code>NULL</code>
+      を指定した新しいレコードを挿入することが「できる」か「できない」か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked">1.「できない」。2.「できる」。3.「できる」。</span></li>
+      </ul></li>
+      </ol></li>
+      <li><strong>w09.characters</strong> の <strong>character_id</strong> は
+      <code>INTEGER PRIMARY KEY</code>、<strong>name</strong> は
+      <code>VARCHAR(16) NOT NULL UNIQUE</code> と定義されている。既存レコードが
+      <code>(1, 'Alice')</code> の 1 件だけであるとき、<code>(1, 'Bob')</code> と
+      <code>(2, 'Alice')</code>
+      をそれぞれ挿入しようとすると、どのカラムのどの指定に違反するか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>(1, 'Bob')</code> は
+      <code>character_id</code> の主キー指定に違反する。<code>(2, 'Alice')</code> は
+      <code>name</code> の一意性制約に違反する。</span></li>
+      </ul></li>
+      <li>🏅 基本情報技術者試験 令和 6 年度 12 月実施分 修了認定試験 <a
+      href="https://e-words.jp/p/e-fe-past-R0612-19.html">問19</a></li>
+      </ul>
+      <h3 data-number="3.0.2" id="演習-1"><span class="header-section-number">3.0.2</span> 演習</h3>
+      <ul>
+      <li>一意性制約を与えた <strong>name</strong>
+      カラムに重複する値を挿入しようとすると、失敗することを実際に確認してください。</li>
+      <li><code>name VARCHAR(16) NOT NULL UNIQUE</code> を
+      <code>name VARCHAR(16) UNIQUE NOT NULL</code>
+      のように書き換えるとどうなるか確認してください。</li>
+      </ul>
+      <h1 data-number="4" id="カラムのデフォルト値の設定"><span
+      class="header-section-number">4</span> カラムのデフォルト値の設定</h1>
+      <p><code>CREATE TABLE</code> 文では、カラムの「<strong>デフォルト値</strong>
+      (既定値)」を設定することができます。デフォルト値を設定しておくと、<code>INSERT</code> 文で
+      <span class="masked">そのカラムの値の指定を省略した場合に、設定されたデフォルト値</span>
+      が使用されます。</p>
+      <p>たとえば、次の <strong>第15行目</strong>～<strong>第18行目</strong>
+      のように、<code>CREATE TABLE</code>
+      文によるテーブル定義の中でデフォルト値を設定することができます。ここでは、<strong>level</strong>、<strong>guild</strong>、<strong>created_on</strong>、<strong>updated_at</strong>
+      の 4 つのカラムに対して、<code>DEFAULT</code>
+      キーワードを使用してデフォルト値を設定しています。</p>
+      <div class="sourceCode" id="cb11"
+      data-caption="init-tables_02.sql テーブルの初期化（デフォルト値の設定）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1"></a><span class="kw">SET</span></span>
+<span id="cb11-2"><a href="#cb11-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb11-3"><a href="#cb11-3"></a></span>
+<span id="cb11-4"><a href="#cb11-4"></a><span class="co">-- トランザクションの開始</span></span>
+<span id="cb11-5"><a href="#cb11-5"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb11-6"><a href="#cb11-6"></a></span>
+<span id="cb11-7"><a href="#cb11-7"></a><span class="co">-- 既に characters が存在する場合は削除</span></span>
+<span id="cb11-8"><a href="#cb11-8"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb11-9"><a href="#cb11-9"></a></span>
+<span id="cb11-10"><a href="#cb11-10"></a><span class="co">-- キャラクタテーブルの作成</span></span>
+<span id="cb11-11"><a href="#cb11-11"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb11-12"><a href="#cb11-12"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb11-13"><a href="#cb11-13"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb11-14"><a href="#cb11-14"></a>  job <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb11-15"><a href="#cb11-15"></a>  <span class="kw">level</span> <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">DEFAULT</span> <span class="dv">1</span>, <span class="co">-- 1 をデフォルト値に設定</span></span>
+<span id="cb11-16"><a href="#cb11-16"></a>  guild <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">DEFAULT</span> <span class="kw">NULL</span>, <span class="co">-- NULL を 〃</span></span>
+<span id="cb11-17"><a href="#cb11-17"></a>  created_on <span class="dt">DATE</span> <span class="kw">DEFAULT</span> <span class="fu">CURRENT_DATE</span>, <span class="co">-- 現在日付を 〃</span></span>
+<span id="cb11-18"><a href="#cb11-18"></a>  updated_at <span class="dt">TIMESTAMP</span> <span class="kw">DEFAULT</span> <span class="fu">LOCALTIMESTAMP</span>(<span class="dv">0</span>) <span class="co">-- 現在日時 (TZ なし) を 〃</span></span>
+<span id="cb11-19"><a href="#cb11-19"></a>);</span>
+<span id="cb11-20"><a href="#cb11-20"></a></span>
+<span id="cb11-21"><a href="#cb11-21"></a><span class="co">-- レコードの追加 1</span></span>
+<span id="cb11-22"><a href="#cb11-22"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb11-23"><a href="#cb11-23"></a>  characters (character_id, name, job)</span>
+<span id="cb11-24"><a href="#cb11-24"></a><span class="kw">VALUES</span></span>
+<span id="cb11-25"><a href="#cb11-25"></a>  (<span class="dv">1</span>, <span class="st">&#39;Alice&#39;</span>, <span class="st">&#39;Priest&#39;</span>);</span>
+<span id="cb11-26"><a href="#cb11-26"></a></span>
+<span id="cb11-27"><a href="#cb11-27"></a><span class="co">-- レコードの追加 2</span></span>
+<span id="cb11-28"><a href="#cb11-28"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb11-29"><a href="#cb11-29"></a>  characters (character_id, name, job, guild)</span>
+<span id="cb11-30"><a href="#cb11-30"></a><span class="kw">VALUES</span></span>
+<span id="cb11-31"><a href="#cb11-31"></a>  (<span class="dv">2</span>, <span class="st">&#39;Bob&#39;</span>, <span class="st">&#39;Monk&#39;</span>, <span class="st">&#39;hameln&#39;</span>);</span>
+<span id="cb11-32"><a href="#cb11-32"></a></span>
+<span id="cb11-33"><a href="#cb11-33"></a><span class="co">-- レコードの追加 3</span></span>
+<span id="cb11-34"><a href="#cb11-34"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb11-35"><a href="#cb11-35"></a>  characters (character_id, name, job, <span class="kw">level</span>, created_on)</span>
+<span id="cb11-36"><a href="#cb11-36"></a><span class="kw">VALUES</span></span>
+<span id="cb11-37"><a href="#cb11-37"></a>  (<span class="dv">3</span>, <span class="st">&#39;Charlie&#39;</span>, <span class="st">&#39;Wizard&#39;</span>, <span class="dv">5</span>, <span class="st">&#39;2025-10-30&#39;</span>),</span>
+<span id="cb11-38"><a href="#cb11-38"></a>  (<span class="dv">4</span>, <span class="st">&#39;Dave&#39;</span>, <span class="st">&#39;Samurai&#39;</span>, <span class="dv">20</span>, <span class="st">&#39;2025-08-10&#39;</span>);</span>
+<span id="cb11-39"><a href="#cb11-39"></a></span>
+<span id="cb11-40"><a href="#cb11-40"></a><span class="co">-- テーブルの確認</span></span>
+<span id="cb11-41"><a href="#cb11-41"></a><span class="kw">SELECT</span></span>
+<span id="cb11-42"><a href="#cb11-42"></a>  character_id,</span>
+<span id="cb11-43"><a href="#cb11-43"></a>  name,</span>
+<span id="cb11-44"><a href="#cb11-44"></a>  job,</span>
+<span id="cb11-45"><a href="#cb11-45"></a>  <span class="kw">level</span>,</span>
+<span id="cb11-46"><a href="#cb11-46"></a>  guild,</span>
+<span id="cb11-47"><a href="#cb11-47"></a>  created_on,</span>
+<span id="cb11-48"><a href="#cb11-48"></a>  updated_at</span>
+<span id="cb11-49"><a href="#cb11-49"></a><span class="kw">FROM</span></span>
+<span id="cb11-50"><a href="#cb11-50"></a>  characters</span>
+<span id="cb11-51"><a href="#cb11-51"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb11-52"><a href="#cb11-52"></a>  character_id;</span>
+<span id="cb11-53"><a href="#cb11-53"></a></span>
+<span id="cb11-54"><a href="#cb11-54"></a><span class="co">-- ロールバックによる処理の取り消し</span></span>
+<span id="cb11-55"><a href="#cb11-55"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div>
+      <p>実行結果の一例を次に示します。現在日付や現在日時がデフォルト値として使用された箇所は、実行する日時によって異なります。</p>
+      <pre><code> character_id |  name   |   job   | level | guild  | created_on |     updated_at
+--------------+---------+---------+-------+--------+------------+---------------------
+            1 | Alice   | Priest  |     1 |        | 2025-12-09 | 2025-12-09 15:13:32
+            2 | Bob     | Monk    |     1 | hameln | 2025-12-09 | 2025-12-09 15:13:32
+            3 | Charlie | Wizard  |     5 |        | 2025-10-30 | 2025-12-09 15:13:32
+            4 | Dave    | Samurai |    20 |        | 2025-08-10 | 2025-12-09 15:13:32</code></pre>
+      <ul>
+      <li>PostgreSQL では、<code>CURRENT_DATE</code> と <code>LOCALTIMESTAMP</code>
+      は、<strong>現在のトランザクションの開始時点を基準とした日付・日時</strong> を返します。</li>
+      <li><code>LOCALTIMESTAMP(0)</code> とすることで、小数秒を含まない現在日時
+      (＝秒単位に丸められた日時値) を得ることができます。小数秒を切り捨てる場合は
+      <code>DATE_TRUNC('second', LOCALTIMESTAMP)</code> を使用します。</li>
+      </ul>
+      <p><code>INSERT</code>
+      文のカラムリストに含めなかったカラムには、デフォルト値が使用されます。たとえば、次のように
+      <strong>level</strong>、<strong>guild</strong>、<strong>created_on</strong>、<strong>updated_at</strong>
+      の 4 つのカラムの値の指定を省略して、レコードを追加することができます。</p>
+      <div class="sourceCode" id="cb13" data-caption="init-tables_02.sql（抜粋）"
+      data-startFrom="22"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 21;"><span id="cb13-22"><a href="#cb13-22"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb13-23"><a href="#cb13-23"></a>  characters (character_id, name, job)</span>
+<span id="cb13-24"><a href="#cb13-24"></a><span class="kw">VALUES</span></span>
+<span id="cb13-25"><a href="#cb13-25"></a>  (<span class="dv">1</span>, <span class="st">&#39;Alice&#39;</span>, <span class="st">&#39;Priest&#39;</span>);</span></code></pre></div>
+      <p>また、一部のカラムに明示的に値を指定し、残りのカラムにデフォルト値を使用することもできます。たとえば、<strong>guild</strong>
+      と <strong>updated_at</strong> の 2
+      つのカラムにデフォルト値を使用する場合は、次のように記述します。</p>
+      <div class="sourceCode" id="cb14" data-caption="init-tables_02.sql（抜粋）"
+      data-startFrom="34"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 33;"><span id="cb14-34"><a href="#cb14-34"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb14-35"><a href="#cb14-35"></a>  characters (character_id, name, job, <span class="kw">level</span>, created_on)</span>
+<span id="cb14-36"><a href="#cb14-36"></a><span class="kw">VALUES</span></span>
+<span id="cb14-37"><a href="#cb14-37"></a>  (<span class="dv">3</span>, <span class="st">&#39;Charlie&#39;</span>, <span class="st">&#39;Wizard&#39;</span>, <span class="dv">5</span>, <span class="st">&#39;2025-10-30&#39;</span>),</span>
+<span id="cb14-38"><a href="#cb14-38"></a>  (<span class="dv">4</span>, <span class="st">&#39;Dave&#39;</span>, <span class="st">&#39;Samurai&#39;</span>, <span class="dv">20</span>, <span class="st">&#39;2025-08-10&#39;</span>);</span></code></pre></div>
+      <p>なお、カラムリストからカラムを省略する代わりに、<code>VALUES</code> 句で値として
+      <code>DEFAULT</code> を指定することでも、デフォルト値を使用することができます。</p>
+      <div class="note type-tips">
+      <p><strong><code>DEFAULT</code> を指定しない場合のデフォルト値</strong></p>
+      <p>テーブル定義でカラムに <code>DEFAULT</code> を指定していない場合、<code>INSERT</code>
+      文でそのカラムの値の指定を省略すると <code>NULL</code> が使用されます。ただし、そのカラムに
+      <code>NOT NULL</code> 制約が設定されていれば、制約違反となり、レコードの追加は失敗します。</p>
+      <p>たとえば、<strong>第16行目</strong> の <code>guild VARCHAR(16) DEFAULT NULL</code> は、単に
+      <code>guild VARCHAR(16)</code>
+      と記述した場合と、レコード追加時のデフォルト値に関する挙動が「同じ」になります。</p>
+      </div>
+      <div class="balloon char-01 face-05 tone-yellow">
+      <p>ここで <strong>updated_at</strong> カラムに指定したデフォルト値の設定
+      (<code>TIMESTAMP DEFAULT LOCALTIMESTAMP(0)</code>) は <span
+      class="masked">レコードの追加時に値の指定を省略した場合などに使用されるもの</span> です。</p>
+      <p>そのため、<code>UPDATE</code> 文でレコードを更新しても、<strong>updated_at</strong>
+      の値が自動的に現在日時に更新されるわけではないので注意してください。</p>
+      </div>
+      <h3 data-number="4.0.1" id="定着確認-1"><span class="header-section-number">4.0.1</span>
+      定着確認</h3>
+      <ul>
+      <li>次の説明のうち、正しいものを <u>すべて</u> 選び記号で答えよ。
+      <ol type="1">
+      <li>デフォルト値が設定されているカラムは、<code>INSERT</code>
+      文でそのカラムの指定を省略できる。</li>
+      <li><code>DEFAULT CURRENT_DATE</code> を指定したカラムは、<code>INSERT</code>
+      文でそのカラムの指定を省略すると「現在日付」が自動的に入る。</li>
+      <li><code>DEFAULT</code> も <code>NOT NULL</code> も指定していないカラムを <code>INSERT</code>
+      文で省略すると、<code>NULL</code> が入る。</li>
+      <li>デフォルト値が設定されていないカラムは、<code>INSERT</code>
+      文で必ず値を明示的に指定しなければならない。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">1、2、3</span></li>
+      </ul></li>
+      </ol></li>
+      <li>小数秒を含まない現在日時を <code>TIMESTAMPTZ</code>
+      型の値として取得するための日時値関数を、適切な引数を含めて答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>CURRENT_TIMESTAMP(0)</code></span></li>
+      </ul></li>
+      <li><strong>items</strong> テーブルに「在庫数」を保持する <code>stock</code>
+      カラムを整数型で定義したい。その際、レコードの追加時に値を省略すると <code>0</code>
+      が入り、明示的な <code>NULL</code> は格納できないようにしたい。<code>CREATE TABLE</code>
+      文に記述する <code>stock</code> のカラム定義を答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>stock INTEGER NOT NULL DEFAULT 0</code></span></li>
+      </ul></li>
+      <li><strong>shipments</strong> テーブルには、<code>shipment_id INTEGER PRIMARY KEY</code> と
+      <code>status VARCHAR(16) DEFAULT 'pending'</code> のように定義された 2
+      つのカラムがある。レコードが空の <strong>shipments</strong> テーブルに
+      <code>INSERT INTO shipments (shipment_id, status) VALUES (1, DEFAULT), (2, NULL);</code>
+      を実行したとき、<strong>shipment_id</strong> が <code>1</code> と <code>2</code>
+      の各レコードの <code>status</code> に格納される値を答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>1</code> の <code>status</code> は
+      <code>'pending'</code>、<code>2</code> の <code>status</code> は <code>NULL</code>
+      となる。</span></li>
+      <li><strong>解説</strong>: <span class="masked"><code>DEFAULT</code>
+      を指定したときはデフォルト値が使用され、<code>NULL</code> を指定したときはそのまま
+      <code>NULL</code> が格納されます。</span></li>
+      </ul></li>
+      <li><strong>articles</strong> テーブルの <strong>updated_at</strong>
+      カラムは　<code>TIMESTAMP DEFAULT LOCALTIMESTAMP(0)</code>
+      のように定義されている。現在、<strong>article_id</strong> が <code>1</code> のレコードの
+      <strong>updated_at</strong> には <code>2026-11-25 09:00:00</code> が格納されている。次の SQL
+      を実行した場合、<strong>updated_at</strong>
+      の値はどうなるか。正しいものを1つ選べ。なお、トリガーなどによる自動更新の設定はないものとする。
+      <ul>
+      <li><code>UPDATE articles SET title = '改訂版' WHERE article_id = 1;</code></li>
+      </ul>
+      <ol type="1">
+      <li><code>UPDATE</code> 文の実行時の日時に更新される。</li>
+      <li><code>2026-11-25 09:00:00</code> のまま変化しない。</li>
+      <li>値の指定が省略されているため <code>NULL</code> になる。</li>
+      <li><strong>updated_at</strong> の値が指定されていないためエラーになる。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">2</span></li>
+      <li><strong>解説</strong>: <span class="masked">この <code>UPDATE</code> 文で更新されるのは
+      title カラムだけです。updated_at
+      カラムにデフォルト値が設定されていても、その値が自動的に更新されるわけではありません。</span></li>
+      </ul></li>
+      </ol></li>
+      </ul>
+      <h3 data-number="4.0.2" id="演習-2"><span class="header-section-number">4.0.2</span> 演習</h3>
+      <ul>
+      <li><p>非NULL制約があり、デフォルト値を設定していないカラムを省いてレコードを挿入しようとすると、失敗することを実際に確認してください。英語環境でのエラーメッセージについても確認してください。</p>
+      <ul>
+      <li>例: <strong>第22〜25行目</strong> を
+      <code>INSERT INTO characters (character_id, name) VALUES (1, 'Alice');</code> に変更</li>
+      </ul></li>
+      <li><p><strong>init-tables_02.sql</strong> の <strong>第16行目</strong> を
+      <code>guild VARCHAR(16),</code> に書き換えても (＝<code>DEFAULT NULL</code>
+      を明示しなくても)、同じ実行結果が得られることを確認してください。</p></li>
+      <li><p><strong>init-tables_02.sql</strong> の <strong>第18行目</strong> の
+      <code>LOCALTIMESTAMP(0)</code> を <code>LOCALTIMESTAMP</code>
+      に書き換えたときの実行結果について確認してください。</p></li>
+      </ul>
+      <h2 data-number="4.1" id="サロゲートキーの自動採番設定"><span
+      class="header-section-number">4.1</span> サロゲートキーの自動採番設定</h2>
+      <p><a href="lecture06.html#nameカラムを主キーにできるか">サロゲートキー</a>
+      を「主キー」として用いる場合は、「<strong>自動採番機能</strong>」を利用することで、<u>キー値の管理をデータベース側に任せることができ、安全かつシンプルなデータ管理が可能</u>
+      になります。</p>
+      <p>整数値を順次割り当てる <strong>自動採番機能</strong>
+      (＝<strong>オートインクリメント</strong>) を利用するには、次の <strong>第10行目</strong>
+      のように、カラムの定義に <code>GENERATED ALWAYS AS IDENTITY</code> を指定します。</p>
+      <div class="sourceCode" id="cb15"
+      data-caption="init-tables_03.sql テーブルの初期化（自動採番）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1"></a><span class="kw">SET</span></span>
+<span id="cb15-2"><a href="#cb15-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb15-3"><a href="#cb15-3"></a></span>
+<span id="cb15-4"><a href="#cb15-4"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb15-5"><a href="#cb15-5"></a></span>
+<span id="cb15-6"><a href="#cb15-6"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb15-7"><a href="#cb15-7"></a></span>
+<span id="cb15-8"><a href="#cb15-8"></a><span class="co">-- キャラクタテーブルの作成</span></span>
+<span id="cb15-9"><a href="#cb15-9"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb15-10"><a href="#cb15-10"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>, <span class="co">-- 自動採番</span></span>
+<span id="cb15-11"><a href="#cb15-11"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb15-12"><a href="#cb15-12"></a>);</span>
+<span id="cb15-13"><a href="#cb15-13"></a></span>
+<span id="cb15-14"><a href="#cb15-14"></a><span class="co">-- レコードの追加</span></span>
+<span id="cb15-15"><a href="#cb15-15"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb15-16"><a href="#cb15-16"></a>  characters (name) <span class="co">-- character_id を省略</span></span>
+<span id="cb15-17"><a href="#cb15-17"></a><span class="kw">VALUES</span></span>
+<span id="cb15-18"><a href="#cb15-18"></a>  (<span class="st">&#39;Alice&#39;</span>),</span>
+<span id="cb15-19"><a href="#cb15-19"></a>  (<span class="st">&#39;Bob&#39;</span>);</span>
+<span id="cb15-20"><a href="#cb15-20"></a></span>
+<span id="cb15-21"><a href="#cb15-21"></a><span class="co">-- テーブルの確認 1</span></span>
+<span id="cb15-22"><a href="#cb15-22"></a><span class="kw">SELECT</span></span>
+<span id="cb15-23"><a href="#cb15-23"></a>  <span class="op">*</span></span>
+<span id="cb15-24"><a href="#cb15-24"></a><span class="kw">FROM</span></span>
+<span id="cb15-25"><a href="#cb15-25"></a>  characters;</span>
+<span id="cb15-26"><a href="#cb15-26"></a></span>
+<span id="cb15-27"><a href="#cb15-27"></a><span class="co">-- レコードの全件削除</span></span>
+<span id="cb15-28"><a href="#cb15-28"></a><span class="kw">DELETE</span> <span class="kw">FROM</span> characters;</span>
+<span id="cb15-29"><a href="#cb15-29"></a></span>
+<span id="cb15-30"><a href="#cb15-30"></a><span class="co">-- レコードの再挿入</span></span>
+<span id="cb15-31"><a href="#cb15-31"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb15-32"><a href="#cb15-32"></a>  characters (name)</span>
+<span id="cb15-33"><a href="#cb15-33"></a><span class="kw">VALUES</span></span>
+<span id="cb15-34"><a href="#cb15-34"></a>  (<span class="st">&#39;Alice&#39;</span>),</span>
+<span id="cb15-35"><a href="#cb15-35"></a>  (<span class="st">&#39;Bob&#39;</span>),</span>
+<span id="cb15-36"><a href="#cb15-36"></a>  (<span class="st">&#39;Carol&#39;</span>);</span>
+<span id="cb15-37"><a href="#cb15-37"></a></span>
+<span id="cb15-38"><a href="#cb15-38"></a><span class="co">-- テーブルの確認 2</span></span>
+<span id="cb15-39"><a href="#cb15-39"></a><span class="kw">SELECT</span></span>
+<span id="cb15-40"><a href="#cb15-40"></a>  <span class="op">*</span></span>
+<span id="cb15-41"><a href="#cb15-41"></a><span class="kw">FROM</span></span>
+<span id="cb15-42"><a href="#cb15-42"></a>  characters;</span>
+<span id="cb15-43"><a href="#cb15-43"></a></span>
+<span id="cb15-44"><a href="#cb15-44"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div>
+      <p>実行結果の一例を次に示します。<strong>第28行目</strong> の
+      <code>DELETE FROM characters</code> でレコードを全件削除していますが、<span
+      class="masked">自動採番の値は「リセット」されず、前回の採番につづく値が割り当てられていること</span>
+      に注意してください。</p>
+      <pre><code> character_id | name
+--------------+-------
+            1 | Alice
+            2 | Bob
+
+ character_id | name
+--------------+-------
+            3 | Alice
+            4 | Bob
+            5 | Carol</code></pre>
+      <p>なお、<code>GENERATED ALWAYS AS IDENTITY</code> を指定したカラムでは、通常の
+      <code>INSERT</code> 文で <span class="masked">任意の値を明示的に指定すること</span>
+      はできません。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>自動採番を基本としながらも、<strong>必要に応じて任意の値を指定できるようにしたい場合</strong>
+      は、<code>GENERATED BY DEFAULT AS IDENTITY</code> を使用してください。</p>
+      </div>
+      <ul>
+      <li>自動採番を利用していても「レコードの削除」や「トランザクションのロールバック」などによって
+      <span class="masked">欠番が生じること</span>
+      があります。自動採番だからといって、必ずしも連続した整数値になるわけではないことに注意してください。</li>
+      <li>従来、PostgreSQL では、自動採番を実現するために <strong>PostgreSQL 独自の構文</strong>
+      である <code>SERIAL</code>
+      が広く用いられてきましたが、現在、新規にテーブルを設計する場合は、<strong>標準 SQL に準拠した
+      IDENTITY カラム</strong> ( <code>GENERATED ALWAYS AS IDENTITY</code> や
+      <code>GENERATED BY DEFAULT AS IDENTITY</code> ) の使用が推奨されています。本科目でも、この
+      IDENTITY カラムを使用していきます。</li>
+      </ul>
+      <div class="prompts">
+      <ul>
+      <li>PostgreSQL で、自動採番される主キーを設定する際、<code>SERIAL</code> ではなく
+      <code>GENERATED ALWAYS AS IDENTITY</code>
+      などを使用するメリットについて、両者の仕組みや違いを踏まえて解説してください。</li>
+      </ul>
+      </div>
+      <h3 data-number="4.1.1" id="演習-3"><span class="header-section-number">4.1.1</span> 演習</h3>
+      <ul>
+      <li><strong>init-tables_03.sql</strong> の <strong>第28行目</strong> において
+      <code>DELETE FROM characters</code>
+      の代わりに、<code>TRUNCATE TABLE characters RESTART IDENTITY</code> を使用すると「<strong>連番
+      (IDシーケンス) がリセットされること</strong>」を確認してください。</li>
+      <li><strong>init-tables_03.sql</strong> の <strong>第15行目</strong> から
+      <strong>第19行目</strong> を以下のように書き換えると (つまり <strong>character_id</strong>
+      を指定すると)、レコードの挿入に失敗することを実際に確認してください。</li>
+      </ul>
+      <div class="sourceCode" id="cb17" data-caption="手動でcharacter_idを指定"
+      data-startFrom="15"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 14;"><span id="cb17-15"><a href="#cb17-15"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb17-16"><a href="#cb17-16"></a>  characters (character_id, name)</span>
+<span id="cb17-17"><a href="#cb17-17"></a><span class="kw">VALUES</span></span>
+<span id="cb17-18"><a href="#cb17-18"></a>  (<span class="dv">995</span>, <span class="st">&#39;Alice&#39;</span>),</span>
+<span id="cb17-19"><a href="#cb17-19"></a>  (<span class="dv">996</span>, <span class="st">&#39;Bob&#39;</span>);</span></code></pre></div>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p><strong>init-tables_03.sql</strong> の <strong>第10行目</strong> の
+      <code>GENERATED ALWAYS AS IDENTITY</code> を <code>GENERATED BY DEFAULT AS IDENTITY</code>
+      に変更すると、<u>手動による <strong>character_id</strong> の指定も可能になること</u>
+      を確認してください。</p>
+      </div>
+      <div class="note type-tips">
+      <p><strong>「手動採番」と「自動採番」の衝突</strong></p>
+      <p>手動採番と自動採番を混在させると、予期せぬ「<strong>主キー制約違反 (PRIMARY KEY
+      制約違反)</strong>」が発生する場合があるので注意してください。</p>
+      <p>たとえば、次の SQL では、<strong>第14〜18行目</strong>
+      で手動採番、<strong>第21〜25行目</strong>
+      で自動採番によるレコードの追加を行おうとしています。しかし、自動採番に使用されるシーケンスには、<span
+      class="masked">手動で指定したキー値に合わせて、次に採番する値を自動的に調整する機能</span>
+      はありません。</p>
+      <p>そのため、<strong>第24行目</strong> のレコードを追加する際に <code>1</code>
+      が自動採番され、既に存在するキー値 <code>1</code> と重複するため、<strong>主キー制約違反
+      (一意性制約違反)</strong> が発生します。</p>
+      <div class="sourceCode" id="cb18" data-caption="手動採番と自動採番の衝突"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1"></a><span class="kw">SET</span></span>
+<span id="cb18-2"><a href="#cb18-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb18-3"><a href="#cb18-3"></a></span>
+<span id="cb18-4"><a href="#cb18-4"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb18-5"><a href="#cb18-5"></a></span>
+<span id="cb18-6"><a href="#cb18-6"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb18-7"><a href="#cb18-7"></a></span>
+<span id="cb18-8"><a href="#cb18-8"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb18-9"><a href="#cb18-9"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> <span class="kw">BY</span> <span class="kw">DEFAULT</span> <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb18-10"><a href="#cb18-10"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb18-11"><a href="#cb18-11"></a>);</span>
+<span id="cb18-12"><a href="#cb18-12"></a></span>
+<span id="cb18-13"><a href="#cb18-13"></a><span class="co">-- レコードの追加 (手動採番)</span></span>
+<span id="cb18-14"><a href="#cb18-14"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb18-15"><a href="#cb18-15"></a>  characters (character_id, name)</span>
+<span id="cb18-16"><a href="#cb18-16"></a><span class="kw">VALUES</span></span>
+<span id="cb18-17"><a href="#cb18-17"></a>  (<span class="dv">1</span>, <span class="st">&#39;Alice&#39;</span>),</span>
+<span id="cb18-18"><a href="#cb18-18"></a>  (<span class="dv">2</span>, <span class="st">&#39;Bob&#39;</span>);</span>
+<span id="cb18-19"><a href="#cb18-19"></a></span>
+<span id="cb18-20"><a href="#cb18-20"></a><span class="co">-- レコードの追加 (自動採番)</span></span>
+<span id="cb18-21"><a href="#cb18-21"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb18-22"><a href="#cb18-22"></a>  characters (name)</span>
+<span id="cb18-23"><a href="#cb18-23"></a><span class="kw">VALUES</span></span>
+<span id="cb18-24"><a href="#cb18-24"></a>  (<span class="st">&#39;Carol&#39;</span>), <span class="co">-- 1 が自動採番され、主キー制約違反が発生</span></span>
+<span id="cb18-25"><a href="#cb18-25"></a>  (<span class="st">&#39;Dave&#39;</span>);</span>
+<span id="cb18-26"><a href="#cb18-26"></a></span>
+<span id="cb18-27"><a href="#cb18-27"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div>
+      <p>実行すると、次のようなエラーメッセージが出力されます。</p>
+      <pre><code>psql:&lt;stdin&gt;:25: ERROR:  重複したキー値は一意性制約&quot;characters_pkey&quot;違反となります
+DETAIL:  キー (character_id)=(1) はすでに存在します。</code></pre>
+      <p>英語環境では、次のようになります。</p>
+      <pre><code>psql:&lt;stdin&gt;:25: ERROR:  duplicate key value violates unique constraint &quot;characters_pkey&quot;
+DETAIL:  Key (character_id)=(1) already exists.</code></pre>
+      <p>なお、この場合は <strong>第21〜25行目</strong> の <code>INSERT</code>
+      文全体が失敗するため、<span class="masked">Carol と Dave のどちらのレコード</span>
+      も追加されません。</p>
+      </div>
+      <p>なお、<code>GENERATED ... AS IDENTITY</code>
+      を指定する際には、自動採番の開始値や増分を設定することもできます。</p>
+      <div class="prompts">
+      <ul>
+      <li>PostgreSQL
+      に関する質問です。<code>id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY</code>
+      のようにカラムを定義しています。自動採番の「初期値」や「増分」を指定する方法を、具体的な SQL
+      の例を交えて解説してください。また、設定や運用上の注意点についても教えてください。</li>
+      </ul>
+      </div>
+      <h3 data-number="4.1.2" id="定着確認-2"><span class="header-section-number">4.1.2</span>
+      定着確認</h3>
+      <ul>
+      <li><p>テーブル <strong>items</strong> に、整数型の主キーとして <strong>item_id</strong>
+      というカラムを定義したい。そして、レコードの追加時に値を省略すると自動採番され、必要に応じて値を明示的に指定できるようにしたい。<code>CREATE TABLE</code>
+      文に記述すべき <strong>item_id</strong> のカラムの定義を答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>item_id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY</code></span></li>
+      <li><strong>解説</strong>: <span class="masked">カラム名に続けて、データ型
+      (<code>INTEGER</code>)、自動採番の設定
+      (<code>GENERATED BY DEFAULT AS IDENTITY</code>)、主キー制約 (<code>PRIMARY KEY</code>)
+      を指定しています。</span></li>
+      </ul></li>
+      <li><p><code>CREATE TABLE</code>
+      文における次の2つのカラム定義は、いずれも有効であり、同じ意味を持つ。この説明は「適切である」か「適切ではない」か答えよ。</p>
+      <div class="sourceCode" id="cb21" data-caption="カラムの定義1"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb21-1"><a href="#cb21-1"></a> <span class="kw">id</span> <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> <span class="kw">BY</span> <span class="kw">DEFAULT</span> <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span></span></code></pre></div>
+      <div class="sourceCode" id="cb22" data-caption="カラムの定義2"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb22-1"><a href="#cb22-1"></a> <span class="kw">id</span> <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span> <span class="kw">GENERATED</span> <span class="kw">BY</span> <span class="kw">DEFAULT</span> <span class="kw">AS</span> IDENTITY</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切である</span></li>
+      <li><strong>解説</strong>: <span class="masked">データ型である <code>INTEGER</code>
+      はカラム名の直後に記述する必要があるので注意してください。</span></li>
+      </ul></li>
+      <li><p>テーブル <strong>members</strong>
+      には、<code>member_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY</code> と
+      <code>name TEXT NOT NULL</code> の2つのカラムがある。自動採番は <code>1</code> から
+      <code>1</code> ずつ進み、これまでに <code>1</code>、<code>2</code>、<code>3</code>
+      が割り当てられている。<br />
+      いま、<code>DELETE FROM members;</code>
+      で全件削除した後、<code>INSERT INTO members (name) VALUES ('Ellen');</code>
+      を実行すると、<strong>member_id</strong> にどのような値が格納されるか答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>4</code></span></li>
+      </ul></li>
+      <li><p>テーブル <strong>members</strong>
+      には、<code>member_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY</code> と
+      <code>name TEXT NOT NULL</code> の2つのカラムがある。自動採番は <code>1</code> から
+      <code>1</code> ずつ進み、これまでに <code>1</code>、<code>2</code>、<code>3</code>
+      が割り当てられている。<br />
+      いま、<code>TRUNCATE TABLE members RESTART IDENTITY;</code>
+      で全件削除した後、<code>INSERT INTO members (name) VALUES ('Ellen');</code>
+      を実行すると、<strong>member_id</strong> にどのような値が格納されるか答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>1</code></span></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="4.2" id="uuid-をサロゲートキーとして使用"><span
+      class="header-section-number">4.2</span> UUID をサロゲートキーとして使用</h2>
+      <p>サロゲートキーの生成方法としては、整数値の自動採番のほか、<strong>UUID v4</strong>
+      (Universally Unique Identifier Version 4)
+      を利用する方法も広く用いられています。昨年度の「プログラミング3」におけるウェブアプリ開発でも
+      <a
+      href="https://takeshiwada1980.github.io/Programming3-2025/lecture04.html#準備-初期データの作成">UUID
+      v4 を利用</a> しました。</p>
+      <div class="prompts">
+      <ul>
+      <li><p>UUID v4 とは何ですか。RDB
+      の主キーとして使用する場合、整数値の自動採番を使用する場合と比較して、どのようなメリット・デメリットがあるか教えてください。</p></li>
+      <li><p>UUID では v4
+      が広く使われていますが、それ以外のバージョンもあると聞きました。各バージョンの特徴や生成方法の違い、主な用途について解説してください。</p></li>
+      <li><p>RDB の主キーには、UUID v4 のほかに、UUID v7 や Nano ID、CUID2
+      といった識別子を使用するケースもあると聞きました。それぞれの特徴と、使い分けについて教えてください。</p></li>
+      </ul>
+      </div>
+      <p>PostgreSQL において、<strong>レコードの追加時に UUID v4
+      を自動生成してカラムに格納したい場合</strong> は、次の <strong>第09行目</strong>
+      のようにデフォルト値を設定します。</p>
+      <div class="sourceCode" id="cb23"
+      data-caption="init-tables_04.sql テーブルの初期化（UUID）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb23-1"><a href="#cb23-1"></a><span class="kw">SET</span></span>
+<span id="cb23-2"><a href="#cb23-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb23-3"><a href="#cb23-3"></a></span>
+<span id="cb23-4"><a href="#cb23-4"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb23-5"><a href="#cb23-5"></a></span>
+<span id="cb23-6"><a href="#cb23-6"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb23-7"><a href="#cb23-7"></a></span>
+<span id="cb23-8"><a href="#cb23-8"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb23-9"><a href="#cb23-9"></a>  character_id UUID <span class="kw">DEFAULT</span> GEN_RANDOM_UUID() <span class="kw">PRIMARY</span> <span class="kw">KEY</span>, <span class="co">-- UUID 型、自動生成</span></span>
+<span id="cb23-10"><a href="#cb23-10"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb23-11"><a href="#cb23-11"></a>  karma <span class="dt">INTEGER</span> <span class="kw">DEFAULT</span> (<span class="fu">FLOOR</span>(<span class="kw">RANDOM</span>() <span class="op">*</span> <span class="dv">20</span>) <span class="op">+</span> <span class="dv">1</span>) <span class="co">-- デフォルト値：1～20の整数乱数</span></span>
+<span id="cb23-12"><a href="#cb23-12"></a>);</span>
+<span id="cb23-13"><a href="#cb23-13"></a></span>
+<span id="cb23-14"><a href="#cb23-14"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb23-15"><a href="#cb23-15"></a>  characters (name)</span>
+<span id="cb23-16"><a href="#cb23-16"></a><span class="kw">VALUES</span></span>
+<span id="cb23-17"><a href="#cb23-17"></a>  (<span class="st">&#39;Alice&#39;</span>),</span>
+<span id="cb23-18"><a href="#cb23-18"></a>  (<span class="st">&#39;Bob&#39;</span>),</span>
+<span id="cb23-19"><a href="#cb23-19"></a>  (<span class="st">&#39;Carol&#39;</span>);</span>
+<span id="cb23-20"><a href="#cb23-20"></a></span>
+<span id="cb23-21"><a href="#cb23-21"></a><span class="kw">SELECT</span></span>
+<span id="cb23-22"><a href="#cb23-22"></a>  <span class="op">*</span></span>
+<span id="cb23-23"><a href="#cb23-23"></a><span class="kw">FROM</span></span>
+<span id="cb23-24"><a href="#cb23-24"></a>  characters;</span>
+<span id="cb23-25"><a href="#cb23-25"></a></span>
+<span id="cb23-26"><a href="#cb23-26"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div>
+      <p>実行結果の一例を次に示します (<strong>character_id</strong> と <strong>karma</strong>
+      の値は、レコードを追加するたびに生成されます)。</p>
+      <pre><code>             character_id             | name  | karma
+--------------------------------------+-------+-------
+ 151ab517-d93e-4b46-90ef-70fd1419ef2a | Alice |     4
+ 1c756f44-cad1-4161-902e-db0a1d4290b2 | Bob   |     5
+ 50b2e2a8-7774-4623-9cc6-bf36e238a6e7 | Carol |    12</code></pre>
+      <p><strong>第09行目</strong> では、<strong>character_id</strong> を「<strong>UUID
+      型</strong>」として定義しています。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>UUID は <strong>文字列型</strong> ( <code>TEXT</code> や <code>CHAR(36)</code> など)
+      としても保持できますが、UUID 型を使用すると、UUID の値を128ビット (16バイト)
+      で保持できます。文字列型で保持する場合に比べて、データやインデックスのサイズを抑えることができ、<strong>比較や検索の処理の効率化</strong>
+      も期待できます。</p>
+      </div>
+      <p><code>DEFAULT GEN_RANDOM_UUID()</code> の指定により、<code>INSERT</code> 文で
+      <strong>character_id</strong> の値の指定を省略すると、UUID v4
+      が自動的に生成され、割り当てられます。</p>
+      <ul>
+      <li>PostgreSQL 18 では、<code>GEN_RANDOM_UUID()</code>
+      は拡張機能を追加することなく利用できる組み込み関数です。</li>
+      </ul>
+      <div class="prompts">
+      <ul>
+      <li>PostgreSQL に関する質問です。カラムに UUID を格納する場合、データ型として
+      <code>CHAR(36)</code> 型よりも <code>UUID</code>
+      型を使用するほうがよいと聞きました。その理由について、データの保持形式、インデックスのサイズ、検索性能などの観点から詳しく解説してください。</li>
+      </ul>
+      </div>
+      <p>この例では、キャラクタのカルマ (業) を <strong>karma</strong>
+      カラムに格納します。<strong>第11行目</strong> では、<code>INSERT</code> 文で
+      <strong>karma</strong> の指定を省略したときに、<span
+      class="masked">1から20までのランダムな整数値</span> が初期値として入るようにしています。</p>
+      <p>ゲームのルールに沿ってカルマの初期値を決める場合は、アプリケーション側で値を計算し、<code>INSERT</code>
+      文で明示的に指定する設計もあります。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>PostgreSQL 18 では、整数の範囲を引数として指定できる <code>RANDOM()</code>
+      も利用できます。そのため、<strong>第11行目</strong> は以下のようにも記述できます。</p>
+      <div class="sourceCode" id="cb25" data-caption="整数範囲を引数に指定する方法"
+      data-startFrom="11"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 10;"><span id="cb25-11"><a href="#cb25-11"></a>karma <span class="dt">INTEGER</span> <span class="kw">DEFAULT</span> <span class="kw">RANDOM</span>(<span class="dv">1</span>, <span class="dv">20</span>) <span class="co">-- デフォルト値：1～20の整数乱数</span></span></code></pre></div>
+      </div>
+      <h3 data-number="4.2.1" id="定着確認-3"><span class="header-section-number">4.2.1</span>
+      定着確認</h3>
+      <ul>
+      <li>テーブル <strong>documents</strong> の <strong>document_id</strong> を UUID
+      型の主キーとして定義したい。レコードの追加時に値を省略すると、UUID v4
+      が自動的に生成されるようにしたい。<code>GEN_RANDOM_UUID()</code>
+      を使用して、<code>CREATE TABLE</code> 文に記述する <strong>document_id</strong>
+      のカラム定義を答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>document_id UUID DEFAULT GEN_RANDOM_UUID() PRIMARY KEY</code></span></li>
+      </ul></li>
+      <li>PostgreSQL 18 で、テーブル <strong>players</strong> の <strong>karma</strong> を
+      <code>karma INTEGER DEFAULT RANDOM(3, 8)</code> と定義した。レコードの追加時に
+      <strong>karma</strong> の値を省略すると、どの範囲の整数が格納されるか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>3</code> 以上 <code>8</code>
+      以下の整数。<code>8</code> 未満ではないので注意すること。</span></li>
+      </ul></li>
+      </ul>
+      <h1 data-number="5" id="check制約"><span class="header-section-number">5</span> CHECK制約</h1>
+      <p>PostgreSQL では、レコードを挿入・更新する際に <span
+      class="masked">格納しようとする値が、あらかじめ定義した条件を満たしているか</span> を
+      <strong>自動的に検査する仕組み</strong> として <strong><em>CHECK制約</em></strong>
+      が利用できます。これにより、データベース側でデータの整合性を維持し、定義した条件に反するデータが格納されることを防ぐことができます。</p>
+      <ul>
+      <li><strong>CHECK制約</strong> を設定するには <code>CHECK (...)</code>
+      を使用し、括弧の内部には真偽値 (＝<a href="lecture04.html#sqlの3値論理">3値論理</a> 👉
+      <code>TRUE</code> / <code>FALSE</code> / <code>UNKNOWN</code> )
+      を返す「<strong>条件式</strong>」を記述します。
+      <ul>
+      <li>たとえば、<code>CREATE TABLE</code> 文で <code>level INTEGER CHECK (level &lt; 100)</code>
+      と定義すると、<strong>level</strong> カラムには <span class="masked">100 以上の値</span>
+      が格納できなくなります。</li>
+      <li>条件式の評価結果が <code>FALSE</code> の場合は、「制約違反」となりエラーが発生します
+      (＝レコードの挿入や更新に失敗します)。</li>
+      </ul></li>
+      </ul>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p>条件式の評価結果が <code>TRUE</code> の場合だけでなく、<code>UNKNOWN</code>
+      (＝真偽が確定しない場合)
+      についても「<strong>制約違反とは見なされないこと</strong>」が罠なので注意してください。🚨<font color="deeppink">重要です。</font></p>
+      </div>
+      <ul>
+      <li>「アプリ側のバリデーション (入力値の検証) 」と「DB 側の
+      CHECK制約」では、それぞれで役割が異なります。アプリ側では利用者の入力ミスの検出や分かりやすいエラー表示を行ない、DB
+      側ではデータの整合性を維持します。<strong>両者を適切に組み合わせることが重要</strong>です。</li>
+      </ul>
+      <p><strong>CHECK制約</strong> では、単純な数値範囲のチェック (＝<strong>level</strong> は 1
+      以上 255 以下など) だけでなく、<strong>同一レコード内の複数のカラム間の関係</strong>
+      についても条件を設定できます。たとえば、<code>CHECK (started_at &lt; finished_at)</code>
+      と指定することで、<span
+      class="masked">「開始時刻は終了時刻より前でなければならない」という関係</span>
+      を保証することができます。</p>
+      <ul>
+      <li>ただし、いずれかのカラムの値が <code>NULL</code> の場合は、条件式の評価結果が
+      <code>UNKNOWN</code> となるため、制約違反にはなりません。</li>
+      </ul>
+      <p><strong>CHECK制約</strong>
+      の設定例を以下に示します。まずは、実際に実行してみてください。</p>
+      <div class="sourceCode" id="cb26"
+      data-caption="init-tables_05.sql テーブルの初期化（CHECK制約）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb26-1"><a href="#cb26-1"></a><span class="kw">SET</span></span>
+<span id="cb26-2"><a href="#cb26-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb26-3"><a href="#cb26-3"></a></span>
+<span id="cb26-4"><a href="#cb26-4"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb26-5"><a href="#cb26-5"></a></span>
+<span id="cb26-6"><a href="#cb26-6"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb26-7"><a href="#cb26-7"></a></span>
+<span id="cb26-8"><a href="#cb26-8"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.users;</span>
+<span id="cb26-9"><a href="#cb26-9"></a></span>
+<span id="cb26-10"><a href="#cb26-10"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> users (</span>
+<span id="cb26-11"><a href="#cb26-11"></a>  user_id <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb26-12"><a href="#cb26-12"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (name <span class="op">&lt;&gt;</span> <span class="st">&#39;&#39;</span>) <span class="kw">CHECK</span> (name ~ <span class="st">&#39;^[A-Za-z]*$&#39;</span>),</span>
+<span id="cb26-13"><a href="#cb26-13"></a>  zip_code <span class="dt">CHAR</span>(<span class="dv">8</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (zip_code ~ <span class="st">&#39;^[0-9]{3}-[0-9]{4}$&#39;</span>),</span>
+<span id="cb26-14"><a href="#cb26-14"></a>  birthday <span class="dt">DATE</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (birthday <span class="kw">BETWEEN</span> <span class="st">&#39;1900-01-01&#39;</span> <span class="kw">AND</span> <span class="fu">CURRENT_DATE</span>),</span>
+<span id="cb26-15"><a href="#cb26-15"></a>  locale <span class="dt">VARCHAR</span>(<span class="dv">5</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (locale <span class="kw">IN</span> (<span class="st">&#39;ja&#39;</span>, <span class="st">&#39;en&#39;</span>, <span class="st">&#39;de&#39;</span>, <span class="st">&#39;ru&#39;</span>)),</span>
+<span id="cb26-16"><a href="#cb26-16"></a>  created_at <span class="dt">TIMESTAMP</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (</span>
+<span id="cb26-17"><a href="#cb26-17"></a>    created_at <span class="op">&gt;=</span> birthday <span class="kw">AND</span></span>
+<span id="cb26-18"><a href="#cb26-18"></a>    created_at <span class="op">&gt;=</span> <span class="st">&#39;2024-12-01&#39;</span></span>
+<span id="cb26-19"><a href="#cb26-19"></a>  ),</span>
+<span id="cb26-20"><a href="#cb26-20"></a>  deleted_at <span class="dt">TIMESTAMP</span> <span class="kw">CHECK</span> (deleted_at <span class="op">&gt;</span> created_at)</span>
+<span id="cb26-21"><a href="#cb26-21"></a>);</span>
+<span id="cb26-22"><a href="#cb26-22"></a></span>
+<span id="cb26-23"><a href="#cb26-23"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb26-24"><a href="#cb26-24"></a>  users (name, zip_code, birthday, locale, created_at)</span>
+<span id="cb26-25"><a href="#cb26-25"></a><span class="kw">VALUES</span></span>
+<span id="cb26-26"><a href="#cb26-26"></a>  (</span>
+<span id="cb26-27"><a href="#cb26-27"></a>    <span class="st">&#39;Alice&#39;</span>,</span>
+<span id="cb26-28"><a href="#cb26-28"></a>    <span class="st">&#39;572-8572&#39;</span>,</span>
+<span id="cb26-29"><a href="#cb26-29"></a>    <span class="st">&#39;2001-03-12&#39;</span>,</span>
+<span id="cb26-30"><a href="#cb26-30"></a>    <span class="st">&#39;en&#39;</span>,</span>
+<span id="cb26-31"><a href="#cb26-31"></a>    DATE_TRUNC(<span class="st">&#39;second&#39;</span>, <span class="fu">CURRENT_TIMESTAMP</span>)</span>
+<span id="cb26-32"><a href="#cb26-32"></a>  );</span>
+<span id="cb26-33"><a href="#cb26-33"></a></span>
+<span id="cb26-34"><a href="#cb26-34"></a><span class="kw">SELECT</span></span>
+<span id="cb26-35"><a href="#cb26-35"></a>  <span class="op">*</span></span>
+<span id="cb26-36"><a href="#cb26-36"></a><span class="kw">FROM</span></span>
+<span id="cb26-37"><a href="#cb26-37"></a>  users;</span>
+<span id="cb26-38"><a href="#cb26-38"></a></span>
+<span id="cb26-39"><a href="#cb26-39"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div>
+      <p><strong>第12行目</strong> の <strong>name</strong>
+      カラムでは、<code>CHECK (name &lt;&gt; '')</code>
+      によって「空文字列」の格納を禁止しています。<a
+      href="lecture04.html#where句でよく利用する述語">第04回講義</a> で解説したように
+      <code>&lt;&gt;</code> は <span class="masked">等しくない</span>
+      を表す比較演算子となります。</p>
+      <p>さらに、<code>CHECK (name ~ '^[A-Za-z]*$')</code>
+      によって、使用できる文字を英大文字・英小文字のアルファベットに限定しています
+      (数字や記号、日本語などの使用を禁止しています)。ここで用いている <code>~</code> は、PostgreSQL
+      における <span class="masked">正規表現マッチ演算子</span> です (正規表現については PG1 で <a
+      href="https://takeshiwada1980.github.io/Programming1-2024/lecture27.html#正規表現">学習済み</a>
+      です)。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p><strong>第12行目</strong> において <code>CHECK (name ~ '^[A-Za-z]+$')</code>
+      とすれば、<code>CHECK (name &lt;&gt; '')</code> は省略できます。</p>
+      <p>正規表現において <code>*</code>
+      は直前の文字やパターンの「0回以上の繰り返し」、<code>+</code>
+      は「1回以上の繰り返し」を意味します。</p>
+      </div>
+      <div class="prompts">
+      <ul>
+      <li>PostgreSQL における <code>'^[A-Za-z]*$'</code>
+      という正規表現の意味を詳しく解説してください。</li>
+      <li>PostgreSQL において <code>CHECK (name &lt;&gt; '') CHECK (name ~ '^[A-Za-z]*$')</code>
+      は、<code>CHECK (name ~ '^[A-Za-z]+$')</code>
+      で代替できると説明されました。意味が分かりません。丁寧に解説してください。</li>
+      </ul>
+      </div>
+      <hr />
+      <p><strong>第13行目</strong> の <strong>zip_code</strong> カラム (郵便番号カラム)
+      では、<code>'^[0-9]{3}-[0-9]{4}$'</code> という正規表現を利用して、格納できる文字列を
+      <code>NNN-NNNN</code> の形式 (<code>N</code> は半角数字)
+      に限定しています。これにより、ハイフンのない郵便番号や <span
+      class="masked">全角数字や漢数字を使用した郵便番号</span> が格納されることを防いでいます。</p>
+      <div class="prompts">
+      <ul>
+      <li>PostgreSQL における <code>'^[0-9]{3}-[0-9]{4}$'</code>
+      という正規表現の意味を詳しく解説してください。</li>
+      </ul>
+      </div>
+      <hr />
+      <p><strong>第14行目</strong> の <strong>birthday</strong>
+      カラムでは、<code>birthday BETWEEN '1900-01-01' AND CURRENT_DATE</code>
+      という条件により、<strong>1900年1月1日以上、レコードの挿入・更新時点における現在日付以下の日付のみ</strong>
+      を誕生日として格納できるようにしています。</p>
+      <hr />
+      <p><strong>第15行目</strong> の <strong>locale</strong>
+      カラムでは、利用者が選択できる言語コードを <span
+      class="masked"><code>ja</code>、<code>en</code>、<code>de</code>、<code>ru</code>
+      のいずれかに限定</span> しています。これにより、誤った言語コード (たとえば <code>jp</code>
+      など) や、システムが対応していない言語コード (たとえば <code>bo</code> や <code>sux</code>)
+      が格納されることを防いでいます。</p>
+      <div class="prompts">
+      <ul>
+      <li>言語コードの <code>bo</code> と <code>sux</code>
+      について教えてください。これらに対応したシステムをつくろうとおもうのですが…</li>
+      </ul>
+      </div>
+      <hr />
+      <p><strong>第16〜19行目</strong> では、<strong>created_at</strong> と
+      <strong>birthday</strong> の時間的な前後関係や、<strong>created_at</strong>
+      に格納できる日時の範囲に関する制約を設定しています。</p>
+      <p>具体的には、<code>created_at &gt;= birthday</code>
+      によって「<strong>作成日時は誕生日の午前0時以降であること</strong>」を保証し、さらに、<code>created_at &gt;= '2024-12-01'</code>
+      によって「<strong>作成日時は2024年12月1日の午前0時 (システム運用開始日時を想定)
+      以降であること</strong>」を保証しています。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <div class="sourceCode" id="cb27" data-caption="CHECK制約の記述1"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb27-1"><a href="#cb27-1"></a><span class="kw">CHECK</span> (created_at <span class="op">&gt;=</span> birthday <span class="kw">AND</span> created_at <span class="op">&gt;=</span> <span class="st">&#39;2024-12-01&#39;</span>)</span></code></pre></div>
+      <p>のように <strong>AND条件</strong> で結合した CHECK制約は、</p>
+      <div class="sourceCode" id="cb28" data-caption="CHECK制約の記述2"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb28-1"><a href="#cb28-1"></a><span class="kw">CHECK</span> (created_at <span class="op">&gt;=</span> birthday) <span class="kw">CHECK</span> (created_at <span class="op">&gt;=</span> <span class="st">&#39;2024-12-01&#39;</span>)</span></code></pre></div>
+      <p>のように <strong>複数の
+      CHECK制約に分割して記述しても、許容されるデータの条件は同じ</strong> になります。</p>
+      </div>
+      <hr />
+      <p><strong>第20行目</strong> では、<strong>created_at</strong> と <strong>deleted_at</strong>
+      の時間的な前後関係を保証するための制約を設定しています。具体的には、<code>deleted_at &gt; created_at</code>
+      によって「削除日時を設定する場合は、作成日時よりも後の日時でなければならない」という条件を強制しています。</p>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p><strong>deleted_at</strong> には <code>NULL</code>
+      が格納可能であることに注意してください。</p>
+      <p>そして <code>NULL &gt; created_at</code> の評価結果は <code>UNKNOWN</code>
+      であり、<strong>CHECK制約の違反にはならないことに注意してください</strong>。CHECK制約の違反となるのは、条件式の評価結果が
+      <code>FALSE</code> の場合のみです。</p>
+      <p>この例では、まだ削除されていないレコードの <strong>deleted_at</strong> に <code>NULL</code>
+      を格納することを想定しています。</p>
+      </div>
+      <hr />
+      <p><strong>第31行目</strong> の <code>DATE_TRUNC</code> 関数については <a
+      href="lecture05.html#date_trunc関数を利用した時間軸に沿った集計処理">第05回講義</a>
+      を参照してください。</p>
+      <div class="note type-senior">
+      <p><strong>中級者向け: PostgreSQL で格納可能な値を限定する3つの実装パターン</strong></p>
+      <p>PostgreSQL で、あるカラムに格納できる値を
+      <code>admin</code>、<code>user</code>、<code>guest</code> の
+      <strong>いずれかに限定したい場合</strong>、その実現方法には、いくつかの選択肢があります。</p>
+      <p>ひとつは、このセクションで扱ったように、CHECK制約で許容する値を列挙し、格納可能な値を限定する方法です。そのほかにも、<code>CREATE TYPE role AS ENUM ('admin', 'user', 'guest')</code>
+      のように <strong>専用の列挙型 (ENUM型) を定義する方法</strong>
+      や、<strong>ロール情報を管理するマスタテーブルを用意し、外部キー制約によって参照先を限定する方法</strong>
+      (後述) などが挙げられます。</p>
+      <p>これらはいずれも実現可能な選択肢ですが、保守性や拡張性、運用コスト、アプリケーション側からの扱いやすさなどの観点で、それぞれにメリットとデメリットがあります。</p>
+      <div class="prompts">
+      <ul>
+      <li>PostgreSQL
+      において区分値を扱う際、「CHECK制約」「ENUM型」「マスタテーブル＋外部キー制約」による設計の違いを考察してください。特に、柔軟性・運用コスト・データの整合性・アプリケーション側からの扱いやすさの観点で比較してください。</li>
+      </ul>
+      </div>
+      </div>
+      <h3 data-number="5.0.1" id="演習-4"><span class="header-section-number">5.0.1</span> 演習</h3>
+      <ul>
+      <li><strong>init-tables_05.sql</strong> に、CHECK制約に違反するレコードを挿入するような
+      <code>INSERT</code> 文を記述し、実行するとどのような応答になるかを確認してください。</li>
+      </ul>
+      <h3 data-number="5.0.2" id="sqlドリル"><span class="header-section-number">5.0.2</span>
+      SQLドリル💻</h3>
+      <ul>
+      <li><code>ex-01_1.sql</code> 👉 次のようなカラムを持ったテーブル
+      <strong>w09.characters</strong> を定義する <code>CREATE TABLE</code> 文を記述せよ。
+      <ul>
+      <li><strong>character_id</strong>:
+      整数型とし、値を省略したときは、初期値を1000とする自動採番とすること。手動でも設定可能とすること。主キーとすること。</li>
+      <li><strong>public_id</strong>:
+      UUID型として、非NULL制約と一意性制約を設定すること。デフォルト値としてランダムな UUID v4
+      を設定すること。</li>
+      <li><strong>name</strong>: 文字列型で、3文字以上16文字以内の英文字 (大文字・小文字)
+      のみ使用可とすること。非NULL制約と一意性制約を設定すること。</li>
+      <li><strong>hair_color</strong>: <code>#FFFFFF</code> や <code>#3333aa</code>
+      のような形式のカラーコードのみが格納できる7文字の固定長文字列型とすること。非NULL制約を設定すること。</li>
+      <li><strong>hp_max</strong>: 整数型で、値を 0
+      以上に限定すること。非NULL制約を設定すること。</li>
+      <li><strong>hp</strong>: 整数型で、値を 0 以上かつ hp_max
+      以下に限定すること。非NULL制約を設定すること。</li>
+      <li><strong>blood_type</strong>: 文字列型として、格納可能な値は
+      <code>A</code>、<code>B</code>、<code>O</code>、<code>AB</code>
+      のいずれかに限定すること。NULLを許可すること。</li>
+      <li><strong>height_cm</strong>: 固定小数点数型とし、<strong>50.0〜250.0</strong>
+      の範囲の値に限定すること。非NULL制約を設定すること。</li>
+      <li><strong>created_on</strong>: 日付型として、格納できる値を 2025年12月1日
+      (データの登録開始日を想定) 以降、現在日以前にすること。非NULL制約を設定すること。</li>
+      <li><strong>deleted_on</strong>: 日付型として、格納できる値を created_on 以降とすること
+      (未来の日付も格納可能とすること)。NULLを許可すること。</li>
+      </ul></li>
+      </ul>
+      <p>テーブル定義後は、次の <code>INSERT</code> 文が <strong>正常に処理されること</strong>
+      を確認すること。</p>
+      <div class="sourceCode" id="cb29"
+      data-caption="ex-01_1（正常に処理されるべきINSERT処理）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb29-1"><a href="#cb29-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb29-2"><a href="#cb29-2"></a>  characters (character_id, name, hair_color, hp_max, hp, height_cm, created_on)</span>
+<span id="cb29-3"><a href="#cb29-3"></a><span class="kw">VALUES</span></span>
+<span id="cb29-4"><a href="#cb29-4"></a>  (<span class="dv">1</span>, <span class="st">&#39;TEST&#39;</span>, <span class="st">&#39;#000000&#39;</span>, <span class="dv">512</span>, <span class="dv">256</span>, <span class="dv">200</span>, <span class="st">&#39;2025-12-01&#39;</span>);</span>
+<span id="cb29-5"><a href="#cb29-5"></a></span>
+<span id="cb29-6"><a href="#cb29-6"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb29-7"><a href="#cb29-7"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb29-8"><a href="#cb29-8"></a><span class="kw">VALUES</span></span>
+<span id="cb29-9"><a href="#cb29-9"></a>  (<span class="st">&#39;Alice&#39;</span>, <span class="st">&#39;#A1B2C3&#39;</span>, <span class="dv">120</span>, <span class="dv">100</span>, <span class="st">&#39;A&#39;</span>, <span class="fl">162.5</span>, <span class="st">&#39;2025-12-05&#39;</span>),</span>
+<span id="cb29-10"><a href="#cb29-10"></a>  (<span class="st">&#39;Bob&#39;</span>, <span class="st">&#39;#3344FF&#39;</span>, <span class="dv">150</span>, <span class="dv">149</span>, <span class="st">&#39;O&#39;</span>, <span class="fl">175.0</span>, <span class="st">&#39;2025-12-07&#39;</span>);</span></code></pre></div>
+      <p>テーブル定義と正常な挿入を行う SQL に、次の <code>INSERT</code>
+      文を1つずつ追加して実行し、それぞれが <strong>制約違反で失敗すること</strong>
+      を確認すること。</p>
+      <div class="sourceCode" id="cb30" data-caption="ex-01_1（失敗するべきINSERT処理 1）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb30-1"><a href="#cb30-1"></a><span class="co">-- 1. name の一意制約違反（すでに &#39;Alice&#39; が存在すると仮定）</span></span>
+<span id="cb30-2"><a href="#cb30-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb30-3"><a href="#cb30-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb30-4"><a href="#cb30-4"></a><span class="kw">VALUES</span></span>
+<span id="cb30-5"><a href="#cb30-5"></a>  (<span class="st">&#39;Alice&#39;</span>, <span class="st">&#39;#112233&#39;</span>, <span class="dv">100</span>, <span class="dv">80</span>, <span class="st">&#39;A&#39;</span>, <span class="fl">160.0</span>, <span class="st">&#39;2025-12-02&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb31" data-caption="ex-01_1（失敗するべきINSERT処理 2）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb31-1"><a href="#cb31-1"></a><span class="co">-- 2. name が短すぎる（3文字未満で CHECK (name ~ &#39;^[A-Za-z]{3,}$&#39;) に違反）</span></span>
+<span id="cb31-2"><a href="#cb31-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb31-3"><a href="#cb31-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb31-4"><a href="#cb31-4"></a><span class="kw">VALUES</span></span>
+<span id="cb31-5"><a href="#cb31-5"></a>  (<span class="st">&#39;Al&#39;</span>, <span class="st">&#39;#112233&#39;</span>, <span class="dv">100</span>, <span class="dv">80</span>, <span class="st">&#39;A&#39;</span>, <span class="fl">160.0</span>, <span class="st">&#39;2025-12-02&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb32" data-caption="ex-01_1（失敗するべきINSERT処理 3）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb32-1"><a href="#cb32-1"></a><span class="co">-- 3. hair_color が「#」なしで正規表現に違反</span></span>
+<span id="cb32-2"><a href="#cb32-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb32-3"><a href="#cb32-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb32-4"><a href="#cb32-4"></a><span class="kw">VALUES</span></span>
+<span id="cb32-5"><a href="#cb32-5"></a>  (<span class="st">&#39;Charlie&#39;</span>, <span class="st">&#39;112233&#39;</span>, <span class="dv">100</span>, <span class="dv">80</span>, <span class="st">&#39;B&#39;</span>, <span class="fl">170.0</span>, <span class="st">&#39;2025-12-02&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb33" data-caption="ex-01_1（失敗するべきINSERT処理 4）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb33-1"><a href="#cb33-1"></a><span class="co">-- 4. hp_max が負の値（CHECK (hp_max &gt;= 0) に違反）</span></span>
+<span id="cb33-2"><a href="#cb33-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb33-3"><a href="#cb33-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb33-4"><a href="#cb33-4"></a><span class="kw">VALUES</span></span>
+<span id="cb33-5"><a href="#cb33-5"></a>  (<span class="st">&#39;David&#39;</span>, <span class="st">&#39;#445566&#39;</span>, <span class="op">-</span><span class="dv">10</span>, <span class="dv">0</span>, <span class="st">&#39;O&#39;</span>, <span class="fl">165.0</span>, <span class="st">&#39;2025-12-02&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb34" data-caption="ex-01_1（失敗するべきINSERT処理 5）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb34-1"><a href="#cb34-1"></a><span class="co">-- 5. hp が負の値（CHECK (hp &gt;= 0) に違反）</span></span>
+<span id="cb34-2"><a href="#cb34-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb34-3"><a href="#cb34-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb34-4"><a href="#cb34-4"></a><span class="kw">VALUES</span></span>
+<span id="cb34-5"><a href="#cb34-5"></a>  (<span class="st">&#39;Eve&#39;</span>, <span class="st">&#39;#778899&#39;</span>, <span class="dv">100</span>, <span class="op">-</span><span class="dv">5</span>, <span class="st">&#39;AB&#39;</span>, <span class="fl">155.0</span>, <span class="st">&#39;2025-12-02&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb35" data-caption="ex-01_1（失敗するべきINSERT処理 6）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb35-1"><a href="#cb35-1"></a><span class="co">-- 6. hp が hp_max を超えている（CHECK (hp_max &gt;= hp) に違反）</span></span>
+<span id="cb35-2"><a href="#cb35-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb35-3"><a href="#cb35-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb35-4"><a href="#cb35-4"></a><span class="kw">VALUES</span></span>
+<span id="cb35-5"><a href="#cb35-5"></a>  (<span class="st">&#39;Frank&#39;</span>, <span class="st">&#39;#ABCDEF&#39;</span>, <span class="dv">50</span>, <span class="dv">60</span>, <span class="st">&#39;A&#39;</span>, <span class="fl">180.0</span>, <span class="st">&#39;2025-12-02&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb36" data-caption="ex-01_1（失敗するべきINSERT処理 7）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb36-1"><a href="#cb36-1"></a><span class="co">-- 7. blood_type が候補外（IN (&#39;A&#39;,&#39;B&#39;,&#39;O&#39;,&#39;AB&#39;) に違反）</span></span>
+<span id="cb36-2"><a href="#cb36-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb36-3"><a href="#cb36-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb36-4"><a href="#cb36-4"></a><span class="kw">VALUES</span></span>
+<span id="cb36-5"><a href="#cb36-5"></a>  (<span class="st">&#39;Grace&#39;</span>, <span class="st">&#39;#123456&#39;</span>, <span class="dv">100</span>, <span class="dv">50</span>, <span class="st">&#39;C&#39;</span>, <span class="fl">160.0</span>, <span class="st">&#39;2025-12-02&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb37" data-caption="ex-01_1（失敗するべきINSERT処理 8）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb37-1"><a href="#cb37-1"></a><span class="co">-- 8. height_cm が範囲外（50〜250 から外れている）</span></span>
+<span id="cb37-2"><a href="#cb37-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb37-3"><a href="#cb37-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb37-4"><a href="#cb37-4"></a><span class="kw">VALUES</span></span>
+<span id="cb37-5"><a href="#cb37-5"></a>  (<span class="st">&#39;Heidi&#39;</span>, <span class="st">&#39;#654321&#39;</span>, <span class="dv">100</span>, <span class="dv">80</span>, <span class="st">&#39;B&#39;</span>, <span class="fl">49.9</span>, <span class="st">&#39;2025-12-02&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb38" data-caption="ex-01_1（失敗するべきINSERT処理 9）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb38-1"><a href="#cb38-1"></a><span class="co">-- 9. created_on が 2025-12-01 より前（CHECK (created_on &gt;= &#39;2025-12-01&#39;) に違反）</span></span>
+<span id="cb38-2"><a href="#cb38-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb38-3"><a href="#cb38-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on)</span>
+<span id="cb38-4"><a href="#cb38-4"></a><span class="kw">VALUES</span></span>
+<span id="cb38-5"><a href="#cb38-5"></a>  (<span class="st">&#39;Ivan&#39;</span>, <span class="st">&#39;#00FF00&#39;</span>, <span class="dv">100</span>, <span class="dv">80</span>, <span class="st">&#39;O&#39;</span>, <span class="fl">170.0</span>, <span class="st">&#39;2025-11-30&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb39" data-caption="ex-01_1（失敗するべきINSERT処理 10）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb39-1"><a href="#cb39-1"></a><span class="co">-- 10. deleted_on が created_on より前（CHECK (deleted_on &gt;= created_on) に違反）</span></span>
+<span id="cb39-2"><a href="#cb39-2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb39-3"><a href="#cb39-3"></a>  characters (name, hair_color, hp_max, hp, blood_type, height_cm, created_on, deleted_on)</span>
+<span id="cb39-4"><a href="#cb39-4"></a><span class="kw">VALUES</span></span>
+<span id="cb39-5"><a href="#cb39-5"></a>  (<span class="st">&#39;Judy&#39;</span>, <span class="st">&#39;#FF00FF&#39;</span>, <span class="dv">100</span>, <span class="dv">80</span>, <span class="st">&#39;AB&#39;</span>, <span class="fl">165.0</span>, <span class="st">&#39;2025-12-02&#39;</span>, <span class="st">&#39;2025-12-01&#39;</span>);</span></code></pre></div>
+      <h3 data-number="5.0.3" id="定着確認-4"><span class="header-section-number">5.0.3</span>
+      定着確認</h3>
+      <ul>
+      <li><strong>age</strong> カラムが <code>age INTEGER CHECK (age &gt;= 0)</code>
+      のように定義されるとき、このカラムに <code>NULL</code>
+      を挿入することは「できる」か「できない」か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked">できる。<code>null &gt;= 0</code>の評価結果は<code>UNKNOWN</code>であり、制約違反にはならない。</span></li>
+      </ul></li>
+      <li><strong>level</strong> カラムが
+      <code>level INTEGER NOT NULL CHECK (level BETWEEN 0 AND 100)</code>
+      のように定義されるとき、このカラムに格納可能な値は 1 以上 99
+      以下の整数値に制限される。この説明は「適切である」か「適切ではない」か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。<code>BETWEEN</code>
+      は開始値と終了値を含む。</span></li>
+      </ul></li>
+      <li><code>CHECK (gender = 'male' OR gender = 'female')</code>
+      は、<code>CHECK (gender = 'male') CHECK (gender = 'female')</code>
+      と等価である。この説明は「適切である」か「適切ではない」か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない (分解可能なのは <code>AND</code>
+      の場合)。</span></li>
+      </ul></li>
+      <li><strong>users</strong> テーブルに携帯電話番号 (この例では
+      <code>070</code>、<code>080</code>、<code>090</code> から始まる番号を想定) を保持する
+      <strong>mobile_phone</strong>
+      というカラムを作成したい。適切なデータ型とCHECK制約を答えよ。非NULL制約も設定すること。
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>mobile_phone CHAR(13) NOT NULL CHECK (mobile_phone ~ '^0(90|80|70)-[0-9]{4}-[0-9]{4}$')</code>
+      正規表現に関する別解は多数あり。</span></li>
+      </ul></li>
+      <li><strong>users</strong> テーブルに「性別」を保持する <strong>gender</strong>
+      というカラムを作成したい。このカラムには、NULL許容の文字列として
+      <code>male</code>、<code>female</code>、<code>other</code>
+      のいずれかを格納したい。適切なデータ型とCHECK制約を答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>gender VARCHAR(6) CHECK (gender IN ('male', 'female', 'other'))</code>
+      別解は多数あり。</span></li>
+      </ul></li>
+      </ul>
+      <div class="prompts">
+      <ul>
+      <li>PostgreSQL に関する質問です。テーブルの定義において
+      <code>CHECK (gender IN ('male', 'female', 'other'))</code>
+      という制約を設定するとき、データ型として <code>VARCHAR(6)</code> と <code>TEXT</code>
+      のどちらを使用するのが適切でしょうか。<code>VARCHAR</code>
+      型にすると、挿入時に文字長チェックがはいりますが、<code>CHECK (...)</code>
+      が設定されているので冗長であるようにも思います。また、今後、<code>non_binary</code> や
+      <code>prefer_not_to_say</code>
+      などの拡張があった場合に変更が必要そうです。一方で、<code>TEXT</code>
+      にすると「性別に関する短い識別子を格納する」という設計意図がぼける気がします。</li>
+      </ul>
+      </div>
+      <h2 data-number="5.1" id="テーブルレベルのcheck制約"><span
+      class="header-section-number">5.1</span> テーブルレベルのCHECK制約</h2>
+      <p><strong>init-tables_05.sql</strong> と同じ CHECK
+      条件は、カラム定義に併記する代わりに以下のようにまとめて書くこともできます。<strong>from-teacher/09/init-tables_06.sql</strong>
+      を実行し、その結果を確認してください。</p>
+      <div class="sourceCode" id="cb40" data-caption="init-tables_06.sql（CHECK制約）抜粋"
+      data-startFrom="10"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 9;"><span id="cb40-10"><a href="#cb40-10"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> users (</span>
+<span id="cb40-11"><a href="#cb40-11"></a>  user_id <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY,</span>
+<span id="cb40-12"><a href="#cb40-12"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb40-13"><a href="#cb40-13"></a>  zip_code <span class="dt">CHAR</span>(<span class="dv">8</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb40-14"><a href="#cb40-14"></a>  birthday <span class="dt">DATE</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb40-15"><a href="#cb40-15"></a>  locale <span class="dt">VARCHAR</span>(<span class="dv">5</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb40-16"><a href="#cb40-16"></a>  created_at <span class="dt">TIMESTAMP</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb40-17"><a href="#cb40-17"></a>  deleted_at <span class="dt">TIMESTAMP</span>,</span>
+<span id="cb40-18"><a href="#cb40-18"></a>  <span class="co">-- ▼ テーブルレベルの制約</span></span>
+<span id="cb40-19"><a href="#cb40-19"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (user_id),</span>
+<span id="cb40-20"><a href="#cb40-20"></a>  <span class="kw">CHECK</span> (name <span class="op">&lt;&gt;</span> <span class="st">&#39;&#39;</span>),</span>
+<span id="cb40-21"><a href="#cb40-21"></a>  <span class="kw">CHECK</span> (name ~ <span class="st">&#39;^[A-Za-z]*$&#39;</span>),</span>
+<span id="cb40-22"><a href="#cb40-22"></a>  <span class="kw">CHECK</span> (zip_code ~ <span class="st">&#39;^[0-9]{3}-[0-9]{4}$&#39;</span>),</span>
+<span id="cb40-23"><a href="#cb40-23"></a>  <span class="kw">CHECK</span> (birthday <span class="kw">BETWEEN</span> <span class="st">&#39;1900-01-01&#39;</span> <span class="kw">AND</span> <span class="fu">CURRENT_DATE</span>),</span>
+<span id="cb40-24"><a href="#cb40-24"></a>  <span class="kw">CHECK</span> (locale <span class="kw">IN</span> (<span class="st">&#39;ja&#39;</span>, <span class="st">&#39;en&#39;</span>, <span class="st">&#39;de&#39;</span>, <span class="st">&#39;ru&#39;</span>)),</span>
+<span id="cb40-25"><a href="#cb40-25"></a>  <span class="kw">CHECK</span> (created_at <span class="op">&gt;=</span> birthday),</span>
+<span id="cb40-26"><a href="#cb40-26"></a>  <span class="kw">CHECK</span> (created_at <span class="op">&gt;=</span> <span class="st">&#39;2024-12-01&#39;</span>),</span>
+<span id="cb40-27"><a href="#cb40-27"></a>  <span class="kw">CHECK</span> (</span>
+<span id="cb40-28"><a href="#cb40-28"></a>    deleted_at <span class="op">&gt;</span> created_at <span class="kw">OR</span></span>
+<span id="cb40-29"><a href="#cb40-29"></a>    deleted_at <span class="kw">IS</span> <span class="kw">NULL</span></span>
+<span id="cb40-30"><a href="#cb40-30"></a>  )</span>
+<span id="cb40-31"><a href="#cb40-31"></a>);</span></code></pre></div>
+      <h2 data-number="5.2" id="check制約が検証されるタイミングと範囲"><span
+      class="header-section-number">5.2</span> CHECK制約が検証されるタイミングと範囲</h2>
+      <p>ここまでは、レコードの挿入 ( <code>INSERT</code> ) のタイミングで CHECK制約
+      が機能することを確認してきましたが、以下のように、<strong>レコードの更新</strong> (
+      <code>UPDATE</code> ) のタイミングでも CHECK制約 は機能します。</p>
+      <p>また、<strong>第12行目</strong> で <strong>hp</strong> カラムの定義で設定している
+      <code>CHECK (hp_max &gt;= hp)</code> は、<strong>hp</strong> の変更時だけでなく <span
+      class="masked">hp_max を更新した際にも再評価</span>
+      されます。つまり、どちらか一方の値を変更したときでも、常に「<strong>hp_max</strong> は
+      <strong>hp</strong>
+      以上である」という条件が満たされているかどうかが検査される点に注意してください。</p>
+      <div class="sourceCode" id="cb41" data-caption="CHECK制約が検証されるタイミングと範囲"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb41-1"><a href="#cb41-1"></a><span class="kw">SET</span></span>
+<span id="cb41-2"><a href="#cb41-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb41-3"><a href="#cb41-3"></a></span>
+<span id="cb41-4"><a href="#cb41-4"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb41-5"><a href="#cb41-5"></a></span>
+<span id="cb41-6"><a href="#cb41-6"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb41-7"><a href="#cb41-7"></a></span>
+<span id="cb41-8"><a href="#cb41-8"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb41-9"><a href="#cb41-9"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb41-10"><a href="#cb41-10"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb41-11"><a href="#cb41-11"></a>  hp_max <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (hp_max <span class="op">&gt;=</span> <span class="dv">0</span>),</span>
+<span id="cb41-12"><a href="#cb41-12"></a>  hp <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (hp <span class="op">&gt;=</span> <span class="dv">0</span>) <span class="kw">CHECK</span> (hp_max <span class="op">&gt;=</span> hp)</span>
+<span id="cb41-13"><a href="#cb41-13"></a>);</span>
+<span id="cb41-14"><a href="#cb41-14"></a></span>
+<span id="cb41-15"><a href="#cb41-15"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb41-16"><a href="#cb41-16"></a>  characters (character_id, name, hp_max, hp)</span>
+<span id="cb41-17"><a href="#cb41-17"></a><span class="kw">VALUES</span></span>
+<span id="cb41-18"><a href="#cb41-18"></a>  (<span class="dv">1</span>, <span class="st">&#39;Alice&#39;</span>, <span class="dv">200</span>, <span class="dv">180</span>);</span>
+<span id="cb41-19"><a href="#cb41-19"></a></span>
+<span id="cb41-20"><a href="#cb41-20"></a><span class="kw">SELECT</span></span>
+<span id="cb41-21"><a href="#cb41-21"></a>  <span class="op">*</span></span>
+<span id="cb41-22"><a href="#cb41-22"></a><span class="kw">FROM</span></span>
+<span id="cb41-23"><a href="#cb41-23"></a>  characters;</span>
+<span id="cb41-24"><a href="#cb41-24"></a></span>
+<span id="cb41-25"><a href="#cb41-25"></a><span class="kw">SAVEPOINT</span> before_update;</span>
+<span id="cb41-26"><a href="#cb41-26"></a></span>
+<span id="cb41-27"><a href="#cb41-27"></a><span class="co">-- CHECK制約違反により失敗</span></span>
+<span id="cb41-28"><a href="#cb41-28"></a><span class="kw">UPDATE</span> characters</span>
+<span id="cb41-29"><a href="#cb41-29"></a><span class="kw">SET</span></span>
+<span id="cb41-30"><a href="#cb41-30"></a>  hp_max <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb41-31"><a href="#cb41-31"></a><span class="kw">WHERE</span></span>
+<span id="cb41-32"><a href="#cb41-32"></a>  character_id <span class="op">=</span> <span class="dv">1</span>;</span>
+<span id="cb41-33"><a href="#cb41-33"></a></span>
+<span id="cb41-34"><a href="#cb41-34"></a><span class="kw">ROLLBACK</span> <span class="kw">TO</span> <span class="kw">SAVEPOINT</span> before_update;</span>
+<span id="cb41-35"><a href="#cb41-35"></a></span>
+<span id="cb41-36"><a href="#cb41-36"></a><span class="kw">SELECT</span></span>
+<span id="cb41-37"><a href="#cb41-37"></a>  <span class="op">*</span></span>
+<span id="cb41-38"><a href="#cb41-38"></a><span class="kw">FROM</span></span>
+<span id="cb41-39"><a href="#cb41-39"></a>  characters;</span>
+<span id="cb41-40"><a href="#cb41-40"></a></span>
+<span id="cb41-41"><a href="#cb41-41"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div>
+      <p><strong>第28行目</strong> からの <code>UPDATE</code>
+      文は「CHECK制約」に違反して失敗します。<code>ROLLBACK TO SAVEPOINT</code>
+      で更新直前の状態に戻すと、その後の <code>SELECT</code> で <strong>hp_max</strong> が
+      <code>200</code> のままであることを確認できます。</p>
+      <h3 data-number="5.2.1" id="定着確認-5"><span class="header-section-number">5.2.1</span>
+      定着確認</h3>
+      <ul>
+      <li><p>次のように定義されるテーブルにおいて、<strong>hp</strong> カラムで設定している
+      <code>CHECK (hp_max &gt;= hp)</code> は、<strong>hp</strong>
+      カラムの更新時には検査されるが、<strong>hp_max</strong>
+      カラムの更新時には検査されないので注意する必要がある。この説明は「適切である」か「適切ではない」かを答えよ。</p>
+      <div class="sourceCode" id="cb42" data-caption="定着確認"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb42-1"><a href="#cb42-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb42-2"><a href="#cb42-2"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb42-3"><a href="#cb42-3"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb42-4"><a href="#cb42-4"></a>  hp_max <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb42-5"><a href="#cb42-5"></a>  hp <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (hp_max <span class="op">&gt;=</span> hp)</span>
+<span id="cb42-6"><a href="#cb42-6"></a>);</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない</span></li>
+      </ul></li>
+      <li><p>上記のテーブル定義は、次のように書き換えても同様に機能する。この説明は「適切である」か「適切ではない」かを答えよ。</p>
+      <div class="sourceCode" id="cb43" data-caption="定着確認"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb43-1"><a href="#cb43-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb43-2"><a href="#cb43-2"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb43-3"><a href="#cb43-3"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb43-4"><a href="#cb43-4"></a>  hp_max <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (hp_max <span class="op">&gt;=</span> hp),</span>
+<span id="cb43-5"><a href="#cb43-5"></a>  hp <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb43-6"><a href="#cb43-6"></a>);</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切である。hp カラムの定義前にも CHECK
+      で参照可能。</span></li>
+      </ul></li>
+      <li><p>テーブル <strong>events</strong> では、開始日時を
+      <strong>started_at</strong>、終了日時を <strong>finished_at</strong> に格納する。どちらも
+      <code>TIMESTAMP NOT NULL</code>
+      とし、終了日時は開始日時より後でなければならない。<code>CREATE TABLE</code>
+      文に記述するテーブルレベルの <code>CHECK</code> 制約を答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>CHECK (started_at &lt; finished_at)</code></span></li>
+      </ul></li>
+      <li><p>テーブル <strong>bookings</strong> には、<code>capacity INTEGER NOT NULL</code> と
+      <code>reserved INTEGER NOT NULL CHECK (reserved &lt;= capacity)</code>
+      の2つのカラムがある。<strong>capacity</strong> が <code>10</code>、<strong>reserved</strong>
+      が <code>8</code> のレコードが1件ある。<code>UPDATE bookings SET capacity = 7;</code>
+      を実行した後、<strong>capacity</strong> に格納されている値を答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>10</code>。更新後の値で
+      <code>8 &lt;= 7</code> を判定すると <code>FALSE</code> になるため、<code>UPDATE</code>
+      は失敗する。</span></li>
+      </ul></li>
+      <li><p>テーブル <strong>price_ranges</strong> には、<code>min_price INTEGER NOT NULL</code> と
+      <code>max_price INTEGER NOT NULL</code>
+      の2つのカラムがあり、<code>CHECK (min_price &lt;= max_price)</code>
+      が設定されている。<strong>min_price</strong> が <code>200</code>、<strong>max_price</strong>
+      が <code>300</code> のレコードが 1
+      件ある。<code>UPDATE price_ranges SET min_price = 400, max_price = 500;</code>
+      は「成功する」か「失敗する」か答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">成功する。2 つのカラムを同じ
+      <code>UPDATE</code> 文で変更すると、変更後の値の組み合わせで <code>400 &lt;= 500</code>
+      が検査される。</span></li>
+      </ul></li>
+      </ul>
+      <h1 data-number="6" id="外部キー制約-fk制約"><span class="header-section-number">6</span>
+      外部キー制約 (FK制約)</h1>
+      <p><strong>外部キー制約</strong> (FK制約) は、あるカラムに格納する <strong><code>NULL</code>
+      以外の値</strong> を、<strong>参照先テーブルに実在する主キー (あるいは一意キー)
+      の値に限定する</strong> 仕組みです。参照先の指定を必須にする場合は、そのカラムに
+      <code>NOT NULL</code>
+      も設定します。外部キー制約を設定することで、関連づけられたテーブル同士の整合性が自動的に保証されるようになります。</p>
+      <p>たとえば、次のような <strong>jobs</strong> テーブルがあるとします。</p>
+      <p><strong>▼ jobsテーブル</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>job_id</u></th>
+      <th style="text-align: left;">name</th>
+      <th style="text-align: center;">attack_gain</th>
+      <th style="text-align: center;">defense_gain</th>
+      <th style="text-align: center;">magic_gain</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">Fighter</td>
+      <td style="text-align: center;">+3</td>
+      <td style="text-align: center;">+5</td>
+      <td style="text-align: center;">-2</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">Monk</td>
+      <td style="text-align: center;">+4</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">-1</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">Ninja</td>
+      <td style="text-align: center;">+5</td>
+      <td style="text-align: center;">-1</td>
+      <td style="text-align: center;">0</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">Samurai</td>
+      <td style="text-align: center;">+3</td>
+      <td style="text-align: center;">+3</td>
+      <td style="text-align: center;">+2</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">5</td>
+      <td style="text-align: left;">Priest</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">-1</td>
+      <td style="text-align: center;">+4</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">6</td>
+      <td style="text-align: left;">Wizard</td>
+      <td style="text-align: center;">-1</td>
+      <td style="text-align: center;">-3</td>
+      <td style="text-align: center;">+5</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>このとき、以下の <strong>characters</strong> テーブルの <strong>job_id</strong>
+      (以下、<strong>characters.job_id</strong>) に格納できる値を、上記 <strong>jobs</strong>
+      テーブルの <strong>job_id</strong> (主キー)
+      に限定したい場合に「<strong>外部キー制約</strong>」を設定します。</p>
+      <p><strong>▼ charactersテーブル</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>character_id</u></th>
+      <th style="text-align: left;">name</th>
+      <th style="text-align: center;">level</th>
+      <th style="text-align: center;">job_id</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">Alice</td>
+      <td style="text-align: center;">42</td>
+      <td style="text-align: center;">5</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">Bob</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">2</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">Charlie</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">6</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>この例では、外部キー制約と <code>NOT NULL</code>
+      を組み合わせるので、<strong>characters.job_id</strong> には <strong>jobs.job_id</strong>
+      に存在する値 (具体的には <code>1</code> から <code>6</code> のみ)
+      を挿入・更新できます。これにより、<code>0</code> や <code>7</code> などの不正な
+      <strong>job_id</strong> が保存されることを防げます。</p>
+      <hr />
+      <p>たとえば、次のような論理ER図で示されるテーブル同士の関係
+      (＝<strong>外部キー制約による参照関係</strong>) は…</p>
+      <figure>
+      <img src="figs/09/LER-01-1.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>…以下のような、FK制約を含むテーブル定義 ( <code>CREATE TABLE</code> 文)
+      で実装することができます。なお、<strong>characters</strong>
+      テーブルを構成するカラムが、<strong>jobs.job_id</strong> と <strong>users.user_id</strong>
+      を参照する関係上、<span class="masked">jobs テーブルと users
+      テーブルを先に定義しておく必要</span> があります。</p>
+      <div class="sourceCode" id="cb44" data-caption="init-tables_07.sql（FK制約）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb44-1"><a href="#cb44-1"></a><span class="kw">SET</span></span>
+<span id="cb44-2"><a href="#cb44-2"></a>  search_path <span class="kw">TO</span> w09;</span>
+<span id="cb44-3"><a href="#cb44-3"></a></span>
+<span id="cb44-4"><a href="#cb44-4"></a><span class="kw">START</span> <span class="kw">TRANSACTION</span>;</span>
+<span id="cb44-5"><a href="#cb44-5"></a></span>
+<span id="cb44-6"><a href="#cb44-6"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.characters;</span>
+<span id="cb44-7"><a href="#cb44-7"></a></span>
+<span id="cb44-8"><a href="#cb44-8"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.users;</span>
+<span id="cb44-9"><a href="#cb44-9"></a></span>
+<span id="cb44-10"><a href="#cb44-10"></a><span class="kw">DROP</span> <span class="kw">TABLE</span> <span class="cf">IF</span> <span class="kw">EXISTS</span> w09.jobs;</span>
+<span id="cb44-11"><a href="#cb44-11"></a></span>
+<span id="cb44-12"><a href="#cb44-12"></a><span class="co">-- テーブル定義・作成</span></span>
+<span id="cb44-13"><a href="#cb44-13"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> jobs (</span>
+<span id="cb44-14"><a href="#cb44-14"></a>  job_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb44-15"><a href="#cb44-15"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb44-16"><a href="#cb44-16"></a>  attack_gain <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb44-17"><a href="#cb44-17"></a>  defense_gain <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb44-18"><a href="#cb44-18"></a>  magic_gain <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb44-19"><a href="#cb44-19"></a>);</span>
+<span id="cb44-20"><a href="#cb44-20"></a></span>
+<span id="cb44-21"><a href="#cb44-21"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> users (</span>
+<span id="cb44-22"><a href="#cb44-22"></a>  user_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb44-23"><a href="#cb44-23"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb44-24"><a href="#cb44-24"></a>  email <span class="dt">VARCHAR</span>(<span class="dv">32</span>) <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb44-25"><a href="#cb44-25"></a>);</span>
+<span id="cb44-26"><a href="#cb44-26"></a></span>
+<span id="cb44-27"><a href="#cb44-27"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb44-28"><a href="#cb44-28"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb44-29"><a href="#cb44-29"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb44-30"><a href="#cb44-30"></a>  <span class="kw">level</span> <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb44-31"><a href="#cb44-31"></a>  job_id <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> jobs (job_id), <span class="co">-- FK制約</span></span>
+<span id="cb44-32"><a href="#cb44-32"></a>  user_id <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> users (user_id) <span class="co">-- FK制約</span></span>
+<span id="cb44-33"><a href="#cb44-33"></a>);</span>
+<span id="cb44-34"><a href="#cb44-34"></a></span>
+<span id="cb44-35"><a href="#cb44-35"></a><span class="co">-- レコード挿入</span></span>
+<span id="cb44-36"><a href="#cb44-36"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb44-37"><a href="#cb44-37"></a>  jobs (job_id, name, attack_gain, defense_gain, magic_gain)</span>
+<span id="cb44-38"><a href="#cb44-38"></a><span class="kw">VALUES</span></span>
+<span id="cb44-39"><a href="#cb44-39"></a>  (<span class="dv">1</span>, <span class="st">&#39;Fighter&#39;</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="op">-</span><span class="dv">2</span>),</span>
+<span id="cb44-40"><a href="#cb44-40"></a>  (<span class="dv">2</span>, <span class="st">&#39;Monk&#39;</span>, <span class="dv">4</span>, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>),</span>
+<span id="cb44-41"><a href="#cb44-41"></a>  (<span class="dv">3</span>, <span class="st">&#39;Ninja&#39;</span>, <span class="dv">5</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb44-42"><a href="#cb44-42"></a>  (<span class="dv">4</span>, <span class="st">&#39;Samurai&#39;</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">2</span>),</span>
+<span id="cb44-43"><a href="#cb44-43"></a>  (<span class="dv">5</span>, <span class="st">&#39;Priest&#39;</span>, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">4</span>),</span>
+<span id="cb44-44"><a href="#cb44-44"></a>  (<span class="dv">6</span>, <span class="st">&#39;Wizard&#39;</span>, <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">3</span>, <span class="dv">5</span>);</span>
+<span id="cb44-45"><a href="#cb44-45"></a></span>
+<span id="cb44-46"><a href="#cb44-46"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb44-47"><a href="#cb44-47"></a>  users (user_id, email, name)</span>
+<span id="cb44-48"><a href="#cb44-48"></a><span class="kw">VALUES</span></span>
+<span id="cb44-49"><a href="#cb44-49"></a>  (<span class="dv">1</span>, <span class="st">&#39;sarah.s@example.com&#39;</span>, <span class="st">&#39;Sarah Smith&#39;</span>),</span>
+<span id="cb44-50"><a href="#cb44-50"></a>  (<span class="dv">2</span>, <span class="st">&#39;james.m@example.com&#39;</span>, <span class="st">&#39;James Miller&#39;</span>);</span>
+<span id="cb44-51"><a href="#cb44-51"></a></span>
+<span id="cb44-52"><a href="#cb44-52"></a><span class="kw">INSERT</span> <span class="kw">INTO</span></span>
+<span id="cb44-53"><a href="#cb44-53"></a>  characters (name, <span class="kw">level</span>, job_id, user_id)</span>
+<span id="cb44-54"><a href="#cb44-54"></a><span class="kw">VALUES</span></span>
+<span id="cb44-55"><a href="#cb44-55"></a>  (<span class="st">&#39;Alice&#39;</span>, <span class="dv">42</span>, <span class="dv">5</span>, <span class="dv">1</span>),</span>
+<span id="cb44-56"><a href="#cb44-56"></a>  (<span class="st">&#39;Bob&#39;</span>, <span class="dv">33</span>, <span class="dv">2</span>, <span class="dv">2</span>),</span>
+<span id="cb44-57"><a href="#cb44-57"></a>  (<span class="st">&#39;Charlie&#39;</span>, <span class="dv">33</span>, <span class="dv">6</span>, <span class="dv">1</span>);</span>
+<span id="cb44-58"><a href="#cb44-58"></a></span>
+<span id="cb44-59"><a href="#cb44-59"></a><span class="co">-- レコードの確認</span></span>
+<span id="cb44-60"><a href="#cb44-60"></a><span class="kw">SELECT</span></span>
+<span id="cb44-61"><a href="#cb44-61"></a>  <span class="op">*</span></span>
+<span id="cb44-62"><a href="#cb44-62"></a><span class="kw">FROM</span></span>
+<span id="cb44-63"><a href="#cb44-63"></a>  jobs;</span>
+<span id="cb44-64"><a href="#cb44-64"></a></span>
+<span id="cb44-65"><a href="#cb44-65"></a><span class="kw">SELECT</span></span>
+<span id="cb44-66"><a href="#cb44-66"></a>  <span class="op">*</span></span>
+<span id="cb44-67"><a href="#cb44-67"></a><span class="kw">FROM</span></span>
+<span id="cb44-68"><a href="#cb44-68"></a>  users;</span>
+<span id="cb44-69"><a href="#cb44-69"></a></span>
+<span id="cb44-70"><a href="#cb44-70"></a><span class="kw">SELECT</span></span>
+<span id="cb44-71"><a href="#cb44-71"></a>  <span class="op">*</span></span>
+<span id="cb44-72"><a href="#cb44-72"></a><span class="kw">FROM</span></span>
+<span id="cb44-73"><a href="#cb44-73"></a>  characters;</span>
+<span id="cb44-74"><a href="#cb44-74"></a></span>
+<span id="cb44-75"><a href="#cb44-75"></a><span class="kw">COMMIT</span>;</span></code></pre></div>
+      <p><strong>第31行目</strong> と <strong>第32行目</strong>
+      で「外部キー制約」を設定しています。これらの制約により、次のような動作が保証されます。</p>
+      <ul>
+      <li><strong>jobs.job_id</strong> に存在しない値を、<strong>characters.job_id</strong>
+      に挿入・更新することができなくなります。</li>
+      <li><strong>users.user_id</strong> に存在しない値を、<strong>characters.user_id</strong>
+      に挿入・更新することができなくなります。</li>
+      <li><strong>characters.job_id</strong> で参照しているレコードを <span class="masked">jobs
+      から削除できなくなります</span>。</li>
+      <li><strong>characters.user_id</strong> で参照しているレコードを <span class="masked">users
+      から削除できなくなります</span>。</li>
+      </ul>
+      <h3 data-number="6.0.1" id="演習-5"><span class="header-section-number">6.0.1</span> 演習</h3>
+      <ul>
+      <li><strong>init-tables_07.sql</strong> の <strong>第55行目</strong> を
+      <code>('Alice', 42, 10, 1),</code>
+      のように書き換えると、レコードの挿入に失敗することを確認してください
+      (どのようなエラーメッセージが表示されるかを確認してください)。確認後、変更は元に戻しておいてください。
+      <ul>
+      <li>同様に <code>('Alice', 42, 5, 10),</code>
+      に書き換えたときについても確認してください。</li>
+      </ul></li>
+      <li><strong>init-tables_07.sql</strong>
+      を一度正常に実行した後、<code>DROP TABLE IF EXISTS w09.characters;</code> と
+      <code>DROP TABLE IF EXISTS w09.users;</code>
+      の順番を入れ替えて再実行すると、<code>users</code> の削除に失敗することを確認してください
+      (どのようなエラーメッセージが表示されるかを確認してください)。確認後、変更は元に戻しておいてください。</li>
+      <li><strong>init-tables_07.sql</strong> の最後に
+      <code>DELETE FROM users WHERE user_id=1;</code>
+      を追加すると処理に失敗することを確認してください。</li>
+      <li><strong>init-tables_07.sql</strong> の最後に <code>DELETE FROM jobs WHERE job_id=5;</code>
+      を追加すると処理に失敗することを確認してください。</li>
+      </ul>
+      <h3 data-number="6.0.2" id="定着確認-6"><span class="header-section-number">6.0.2</span>
+      定着確認</h3>
+      <ul>
+      <li>次に示すリレーショナルモデルを SQL の <code>CREATE</code>
+      で実装したい。外部キー制約が適切に設定可能となるように、<strong>users</strong>、<strong>characters</strong>、<strong>jobs</strong>
+      のテーブルを定義する適切な順番を答えよ。なお、<code>ALTER TABLE</code>
+      による後付けの制約追加は考えないものとする。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">users👉jobs👉characters。あるいは
+      jobs👉users👉characters</span></li>
+      </ul></li>
+      </ul>
+      <figure>
+      <img src="figs/09/LER-01-1.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <ul>
+      <li><p>テーブル <strong>products</strong> の <strong>category_id</strong>
+      を整数型とし、テーブル <strong>categories</strong> の主キー <strong>category_id</strong>
+      を参照する外部キーとして定義したい。すべての商品にカテゴリの指定を必須とする。<code>CREATE TABLE products</code>
+      文に記述する <strong>category_id</strong> のカラム定義を答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>category_id INTEGER NOT NULL REFERENCES categories (category_id)</code></span></li>
+      </ul></li>
+      <li><p>🏅 応用情報技術者試験 平成 30 年度春期 午前 <a
+      href="https://www.ap-siken.com/kakomon/30_haru/q28.html">問28</a></p></li>
+      <li><p>🏅 ITパスポート試験 平成 30 年度秋期 <a
+      href="https://www.itpassportsiken.com/kakomon/30_aki/q73.html">問73</a></p></li>
+      <li><p>🏅 基本情報技術者試験 平成 29 年度春期 午後 <a
+      href="https://www.fe-siken.com/kakomon/29_haru/pm03.html">問3 設問2</a></p></li>
+      </ul>
+      <h2 data-number="6.1" id="on-delete-cascade-指定"><span
+      class="header-section-number">6.1</span> ON DELETE CASCADE 指定</h2>
+      <p>外部キー制約では、以下の <strong>第31〜32行目</strong> のように
+      <code>ON DELETE CASCADE</code> を付与することで、<strong>参照先 (親テーブル)
+      のレコードが削除されたとき</strong>、そのレコードを参照している
+      <u>子テーブル側のレコードが自動的に削除されるように設定</u> することができます。</p>
+      <div class="sourceCode" id="cb45" data-caption="ON DELETE CASCADE 指定"
+      data-startFrom="27"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 26;"><span id="cb45-27"><a href="#cb45-27"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb45-28"><a href="#cb45-28"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb45-29"><a href="#cb45-29"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb45-30"><a href="#cb45-30"></a>  <span class="kw">level</span> <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb45-31"><a href="#cb45-31"></a>  job_id <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> jobs (job_id) <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">CASCADE</span>, <span class="co">-- ◀ 注目</span></span>
+<span id="cb45-32"><a href="#cb45-32"></a>  user_id <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> users (user_id) <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">CASCADE</span> <span class="co">-- ◀ 注目</span></span>
+<span id="cb45-33"><a href="#cb45-33"></a>);</span></code></pre></div>
+      <p>たとえば、jobs テーブルから <code>job_id = 5</code>
+      のレコードが削除されると、それを参照している characters テーブルのレコード (Alice)
+      も自動的に削除され、結果的に参照整合性が保証されます。</p>
+      <ul>
+      <li><code>ON DELETE CASCADE</code>
+      が逆に作用することはありません。つまり、<strong>characters</strong>
+      テーブルのレコードを削除したとき、<strong>jobs</strong> や <strong>users</strong>
+      のレコードが影響を受けること (削除されること) は一切ありません。</li>
+      </ul>
+      <h3 data-number="6.1.1" id="演習-6"><span class="header-section-number">6.1.1</span> 演習</h3>
+      <ul>
+      <li><strong>init-tables_07.sql</strong> の <strong>characters</strong> の FK制約に
+      <code>ON DELETE CASCADE</code> を指定してください。そのうえで…
+      <ul>
+      <li><code>DELETE FROM jobs WHERE job_id=5</code> により、<strong>characters</strong> の
+      <code>Alice</code> のレコードが自動削除されることを確認してください。</li>
+      <li><code>DELETE FROM users WHERE user_id=2</code> により <code>Bob</code>
+      のレコードが自動削除されることを実際に確認してください。</li>
+      <li><a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/09/init-fk_01.sql">実装例
+      (init-fk_01.sql)</a></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="6.2" id="on-delete-set-null-指定"><span
+      class="header-section-number">6.2</span> ON DELETE SET NULL 指定</h2>
+      <p>外部キー制約では、以下の <strong>第31〜32行目</strong> のように
+      <code>ON DELETE SET NULL</code> を付与することで、参照先 (親テーブル)
+      のレコードが削除されたとき、その値を参照している子テーブル側の外部キーを <span
+      class="masked">NULL に書き換える</span> ように設定することもできます。</p>
+      <p>参照先のレコードを削除した後も、参照が切れた状態で子テーブルのレコードを残したいときに用います。なお、<code>NULL</code>
+      に書き換えるカラムに <span class="masked">非NULL制約</span>
+      があると、書き換えが制約違反となり、親テーブルのレコードの削除は失敗します。</p>
+      <div class="sourceCode" id="cb46" data-caption="ON DELETE SET NULL 指定"
+      data-startFrom="27"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 26;"><span id="cb46-27"><a href="#cb46-27"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> characters (</span>
+<span id="cb46-28"><a href="#cb46-28"></a>  character_id <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb46-29"><a href="#cb46-29"></a>  name <span class="dt">VARCHAR</span>(<span class="dv">16</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb46-30"><a href="#cb46-30"></a>  <span class="kw">level</span> <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb46-31"><a href="#cb46-31"></a>  job_id <span class="dt">INTEGER</span> <span class="kw">REFERENCES</span> jobs (job_id) <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">SET</span> <span class="kw">NULL</span>, <span class="co">-- ◀ 注目</span></span>
+<span id="cb46-32"><a href="#cb46-32"></a>  user_id <span class="dt">INTEGER</span> <span class="kw">REFERENCES</span> users (user_id) <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">SET</span> <span class="kw">NULL</span> <span class="co">-- ◀ 注目</span></span>
+<span id="cb46-33"><a href="#cb46-33"></a>);</span></code></pre></div>
+      <p>たとえば、jobs テーブルから <code>job_id = 5</code>
+      のレコードが削除された場合、これを参照している characters テーブルの <strong>job_id</strong>
+      は <code>NULL</code>
+      に更新されます。キャラクタ自体は残しつつ、「職業情報だけが失われた状態」を表現できるため、履歴保持や一時的な未所属状態のモデル化に適しています。</p>
+      <ul>
+      <li><code>ON DELETE SET NULL</code>
+      が逆に作用することはありません。つまり、<strong>characters</strong>
+      テーブルのレコードを削除したり、<code>NULL</code> にしたとき、<strong>jobs</strong> や
+      <strong>users</strong> が影響を受けることは一切ありません。</li>
+      </ul>
+      <h3 data-number="6.2.1" id="演習-7"><span class="header-section-number">6.2.1</span> 演習</h3>
+      <ul>
+      <li><strong>init-tables_07.sql</strong> の <strong>characters</strong> の FK制約に
+      <code>ON DELETE SET NULL</code> を指定 (同時に <code>NOT NULL</code> 制約解除)
+      してください。そのうえで…
+      <ul>
+      <li><code>DELETE FROM jobs WHERE job_id=5</code> により、<strong>characters</strong> の
+      <code>Alice</code> のレコードの <strong>job_id</strong> カラムが <code>NULL</code>
+      になることを確認してください。</li>
+      <li><code>DELETE FROM users WHERE user_id=2</code> により <code>Bob</code> のレコードの
+      <strong>user_id</strong> カラムが <code>NULL</code> になることを確認してください。</li>
+      <li><a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/09/init-fk_02.sql">実装例
+      (init-fk_02.sql)</a></li>
+      </ul></li>
+      </ul>
+      <h3 data-number="6.2.2" id="定着確認-7"><span class="header-section-number">6.2.2</span>
+      定着確認</h3>
+      <ul>
+      <li><p>テーブル <strong>books</strong> の <strong>publisher_id</strong> には、テーブル
+      <strong>publishers</strong> の主キー <strong>publisher_id</strong>
+      を参照する外部キー制約が設定されている。参照先のレコードが削除されたときの動作を指定する
+      <code>ON DELETE</code> 句は省略されている。<strong>books</strong> テーブルに
+      <strong>publisher_id</strong> が <code>5</code>
+      のレコードが存在するとき、<code>DELETE FROM publishers WHERE publisher_id = 5;</code>
+      を実行すると「成功する」か「失敗する」か答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">失敗する</span></li>
+      <li><strong>解説</strong>: <span class="masked"><code>ON DELETE</code>
+      句を省略した場合、デフォルトの動作は <code>NO ACTION</code> となります。参照元である books
+      テーブルに、削除対象のレコードを参照しているレコードが存在するため、削除すると参照整合性が損なわれます。そのため、外部キー制約違反となり、削除は失敗します。</span></li>
+      </ul></li>
+      <li><p>🏅 応用情報技術者試験 令和 7 年度春期 午前 <a
+      href="https://www.ap-siken.com/s/kakomon/07_haru/q27.html">問27</a></p></li>
+      <li><p>🏅 データベーススペシャリスト試験 令和 6 年度秋期 午後Ⅰ <a
+      href="https://ipa.kinocode.jp/db/questions/db-2024-autumn-pm1-03">問3 設問1 (3)</a>
+      (発展。<code>SET NULL</code> と <code>RESTRICT</code>)</p></li>
+      </ul>
+      <h3 data-number="6.2.3" id="sqlドリル-1"><span class="header-section-number">6.2.3</span>
+      SQLドリル💻</h3>
+      <ul>
+      <li><code>ex-02_1.sql</code> 👉 次に示す「論理ER図」と「仕様」に基づく <strong>w09</strong>
+      のテーブル群を定義する SQL文 を記述せよ。
+      <ul>
+      <li>特に指示がない限り、非キーのカラムには「非NULL制約」を設定すること。FKカラムについては論理ER図の任意性と仕様に基づき「非NULL制約」の有無を適切に設定すること。</li>
+      <li>論理ER図のなかで水色背景のカラムは主キーであることを意味する。</li>
+      </ul></li>
+      </ul>
+      <figure>
+      <img src="figs/09/LER-ex-02-1.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <ul>
+      <li><strong>仕様</strong>
+      <ul>
+      <li>users.user_id, articles.article_id, comments.comment_id, categories.category_id:
+      デフォルト値を自動採番 (開始値は 1001)
+      とすること。また、手動でも値を設定できるようにすること。</li>
+      <li>users.name : 3文字以上を強制すること。</li>
+      <li>users.email : 一意性制約を付加すること。</li>
+      <li>*.created_at : デフォルト値として現在日時を設定すること。ただし、小数秒を 0
+      に揃えた値とすること。</li>
+      <li>*.updated_at : 〃</li>
+      <li>articles.created_at ≦ articles.updated_at とすること。</li>
+      <li>comments.created_at ≦ comments.updated_at とすること。</li>
+      <li>categories.name : 3文字以上を強制すること。一意性制約を付加すること。</li>
+      <li>記事が削除されても、その記事に関連づいたコメントは<u>消えないように</u>すること。</li>
+      <li>カテゴリが削除されたら、そのカテゴリとの対応を article_categories
+      から削除すること。ただし、そのカテゴリに属していた記事は<u>消えないように</u>すること。</li>
+      <li>ユーザが削除されると、そのユーザが作成した記事とコメントが<u>自動的に削除されるように</u>すること。</li>
+      </ul></li>
+      </ul>
+      <h1 data-number="7" id="授業時間外学習の指示-宿題"><span
+      class="header-section-number">7</span> 授業時間外学習の指示 (宿題)</h1>
+      <p>🚨<strong>本科目は「学修単位科目」であり、1回の講義あたり「4時間相当」の授業時間外学習が求められる科目です</strong>🏃</p>
+      <ul>
+      <li>次回の講義で「<strong>小テスト❼</strong>」を実施します。
+      <ul>
+      <li>主に <strong>SQLドリル</strong>、<strong>定着確認</strong>、<strong>演習</strong>
+      から出題します。</li>
+      </ul></li>
+      </ul>
+      <hr />
+      <ul>
+      <li>この講義資料を再読・熟読し「不明な用語」や「理解が不十分な用語」があればインターネットや、ChatGPTなどの生成AIを利用して解決してください。また、興味関心を持ったトピックについて、ウェブ、生成AI、YouTube動画などを利用して知識を広げ、理解を深めてください。
+      <ul>
+      <li>特に <strong>プロンプト例</strong>
+      を示しているものについては、実際に生成AIにプロンプトを投げ、さらに対話を重ねることで、知識の幅を広げるだけでなく、理解をより深く確かなものにしてください。</li>
+      </ul></li>
+      <li>講義資料内の「<strong>演習</strong>」や「<strong>SQLドリル</strong>」に再度取り組んでください。特に、<strong>SQLドリル</strong>💻
+      は、授業時間中に1回取り組むだけでは定着しないので注意してください。</li>
+      </ul>
+      <!-- ---------------------------------------- -->
+    </main>
+
+    <footer class="markdown-body">
+      <p><a href="https://takeshiwada1980.github.io/DB-2026/">講義資料の Index に移動</a></p>
+    </footer>
+  </body>
+</html>
