@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+
+    <script>
+      MathJax = {
+        chtml: {
+          displayAlign: "left",
+          displayIndent: "1em",
+        },
+      };
+    </script>
+
+     <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+type="text/javascript"></script> 
+
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+
+    <title>第08回 4I-データベース工学</title>
+  </head>
+
+  <body>
+    <button
+      type="button"
+      class="openbtn"
+      aria-label="目次を開く"
+      aria-controls="g-nav"
+      aria-expanded="false"
+    >
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="g-nav" aria-hidden="true">
+      <div id="g-nav-list">
+        <!-- ---------------------------------------- -->
+         <ul>
+<li><a href="#連絡" id="toc-連絡"><span class="toc-section-number">1</span> 連絡</a>
+<ul>
+<li><a href="#後期中間成績について" id="toc-後期中間成績について"><span
+class="toc-section-number">1.1</span> 後期中間成績について</a></li>
+</ul></li>
+<li><a href="#問題1-の解説" id="toc-問題1-の解説"><span class="toc-section-number">2</span> 問題1
+の解説</a>
+<ul>
+<li><a href="#section" id="toc-section"><span class="toc-section-number">2.1</span> (02)</a></li>
+<li><a href="#section-1" id="toc-section-1"><span class="toc-section-number">2.2</span>
+(08)</a></li>
+<li><a href="#section-2" id="toc-section-2"><span class="toc-section-number">2.3</span>
+(17)</a></li>
+<li><a href="#section-3" id="toc-section-3"><span class="toc-section-number">2.4</span>
+(19)</a></li>
+</ul></li>
+<li><a href="#問題3-の解説" id="toc-問題3-の解説"><span class="toc-section-number">3</span> 問題3
+の解説</a></li>
+<li><a href="#問題4-の解説" id="toc-問題4-の解説"><span class="toc-section-number">4</span> 問題4
+の解説</a>
+<ul>
+<li><a href="#非正規形" id="toc-非正規形"><span class="toc-section-number">4.1</span>
+非正規形</a></li>
+<li><a href="#第1正規形" id="toc-第1正規形"><span class="toc-section-number">4.2</span>
+第1正規形</a></li>
+<li><a href="#第2正規形" id="toc-第2正規形"><span class="toc-section-number">4.3</span>
+第2正規形</a></li>
+<li><a href="#第3正規形" id="toc-第3正規形"><span class="toc-section-number">4.4</span>
+第3正規形</a></li>
+</ul></li>
+<li><a href="#問題5-の解説" id="toc-問題5-の解説"><span class="toc-section-number">5</span> 問題5
+の解説</a>
+<ul>
+<li><a href="#の解答例と解答のポイント" id="toc-の解答例と解答のポイント"><span
+class="toc-section-number">5.1</span> (28) の解答例と解答のポイント</a></li>
+<li><a href="#の解答例と解答のポイント-1" id="toc-の解答例と解答のポイント-1"><span
+class="toc-section-number">5.2</span> (29) の解答例と解答のポイント</a></li>
+<li><a href="#の解答例と解答のポイント-2" id="toc-の解答例と解答のポイント-2"><span
+class="toc-section-number">5.3</span> (30) の解答例と解答のポイント</a></li>
+<li><a href="#の解答例と解答のポイント-3" id="toc-の解答例と解答のポイント-3"><span
+class="toc-section-number">5.4</span> (31) の解答例と解答のポイント</a></li>
+<li><a href="#の解答例と解答のポイント-4" id="toc-の解答例と解答のポイント-4"><span
+class="toc-section-number">5.5</span> (32) の解答例と解答のポイント</a></li>
+<li><a href="#の解答例と解答のポイント-5" id="toc-の解答例と解答のポイント-5"><span
+class="toc-section-number">5.6</span> (33) の解答例と解答のポイント</a></li>
+<li><a href="#の解答例と解答のポイント-6" id="toc-の解答例と解答のポイント-6"><span
+class="toc-section-number">5.7</span> (34) の解答例と解答のポイント</a></li>
+</ul></li>
+</ul> 
+        <!-- ---------------------------------------- -->
+      </div>
+    </nav>
+
+    <header class="markdown-body">
+      <p>2026-4I データベース工学 第08回 講義資料</p>
+      <p>2026年11月25日 (水) 1時限 後期中間試験</p>
+    </header>
+
+    <main class="markdown-body">
+      <!-- ---------------------------------------- -->
+      <h1 data-number="1" id="連絡"><span class="header-section-number">1</span> 連絡</h1>
+      <ul>
+      <li>試験問題と解答例は、Teams にアップしています。</li>
+      </ul>
+      <h2 data-number="1.1" id="後期中間成績について"><span class="header-section-number">1.1</span>
+      後期中間成績について</h2>
+      <p>シラバス記載のように「試験<strong>45%</strong>、小テスト<strong>35%</strong>、課題<strong>20%</strong>の割合で総合して評価」します。</p>
+      <p>具体的には、以下を合計し、小数点第1位を四捨五入して整数値としたものを「後期中間成績」とします
+      (個人成績通知の発行は12月中旬です)。ただし、欠課時数が <strong>10時間超</strong>
+      の場合は、これらに関わらず 0点 となります。</p>
+      <ol type="1">
+      <li><strong><em>試験</em></strong> : 後期中間試験 (100点満点) を <strong>45点換算</strong>
+      (小数点第3位を四捨五入)。</li>
+      <li><strong><em>小テスト</em></strong> : 小テスト①～⑥の合計点 (60満点) を
+      <strong>35点換算</strong> (小数点第3位を四捨五入)。</li>
+      <li><strong><em>課題</em></strong> : 課題1 (20点満点) を <strong>20点換算</strong>
+      (小数点第3位を四捨五入)。</li>
+      </ol>
+      <p>後期中間試験は、<a href="lecture07.html#出題内容と範囲">第07回講義</a>
+      の「出題内容と範囲」に示したように、基本的に「定着確認」および「SQLドリル」から出題しています。</p>
+      <h1 data-number="2" id="問題1-の解説"><span class="header-section-number">2</span> 問題1
+      の解説</h1>
+      <p>「問題1」の解説と補足です。</p>
+      <h2 data-number="2.1" id="section"><span class="header-section-number">2.1</span> (02)</h2>
+      <p>正答は <strong>①②③⑦⑩</strong> です。Oracle Database、MariaDB、SQLite、MySQL、Microsoft
+      Access は、リレーショナルモデルに基づいてデータをテーブルとして管理する <strong>R</strong>DBMS
+      となります。👉 <a href="lecture01.html#主要なrdbms">第01回講義「主要なRDBMS」</a></p>
+      <ul>
+      <li><strong>④ Excel</strong> は、表計算ソフトウェアです。</li>
+      <li><strong>⑤ Redis</strong> は、キーを指定して値を保存・取得するキーバリュー型のデータストア
+      (KVS) です。</li>
+      <li><strong>⑨ MongoDB</strong> は、データをドキュメント単位で管理するドキュメント指向の DBMS
+      です。</li>
+      <li><strong>⑥ Prisma</strong> は、プログラミング3で使用した TypeScript 用の ORM
+      (Object-Relational Mapper) です。</li>
+      <li><strong>⑧ SQLAlchemy</strong> は、4年前期の実験実習で使用したように Python
+      からデータベースを操作するための SQL ツールキットで、ORM の機能も備えています。</li>
+      </ul>
+      <h2 data-number="2.2" id="section-1"><span class="header-section-number">2.2</span> (08)</h2>
+      <p>「<strong>ページネーション</strong>」、「<strong>ページング処理</strong>」、「<strong>オフセットページネーション</strong>」が正答です。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>今回の試験に限り、「カーソルページネーション」も (おまけで)
+      正答として扱っていますが、ページネーションの具体的な実現方法としては区別する必要があります。</p>
+      <p>問題文のように <code>LIMIT</code> と <code>OFFSET</code>
+      を組み合わせる方法は「<strong>オフセットページネーション</strong>」となります。これに対して、前ページの最後の行のキー値を基準に次のページの行を取得する方法を「<strong>カーソルページネーション</strong>」と呼びます。</p>
+      </div>
+      <div class="prompts">
+      <ul>
+      <li>RDBMS
+      の文脈における「オフセットページネーション」と「カーソルページネーション」の仕組みと違いについて解説してください。</li>
+      </ul>
+      </div>
+      <h2 data-number="2.3" id="section-2"><span class="header-section-number">2.3</span> (17)</h2>
+      <p><code>CEIL(-1.255)</code> は <span
+      class="masked"><code>-1</code></span>、<code>FLOOR(-1.255)</code> は <span
+      class="masked"><code>-2</code></span> を返します。</p>
+      <ul>
+      <li><code>CEIL(x)</code> は、<code>x</code> 以上の整数のうち、最も小さい値を返します
+      (切り上げ)。</li>
+      <li><code>FLOOR(x)</code> は、<code>x</code> 以下の整数のうち、最も大きい値を返します
+      (切り下げ)。</li>
+      </ul>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>「負の数」で迷ったときは、数直線上の順序を確認してください。</p>
+      <p><code>-2 &lt; -1.255 &lt; -1</code> なので、切り上げると右側の
+      <code>-1</code>、切り下げると左側の <code>-2</code> になります。</p>
+      <ul>
+      <li>参考: 第03回講義の <a href="lecture03.html#定着確認-8">定着確認</a></li>
+      </ul>
+      </div>
+      <h2 data-number="2.4" id="section-3"><span class="header-section-number">2.4</span> (19)</h2>
+      <p>正答は <code>&lt;&gt;</code> です。標準 SQL で2つの値が等しくないかを調べるには
+      <code>&lt;&gt;</code> を使うので、条件式は <code>job &lt;&gt; 'Fighter'</code>
+      となります。</p>
+      <p>空欄に <code>IS NOT</code> を書くと <code>job IS NOT 'Fighter'</code> となり、PostgreSQL
+      では「構文エラー」となります。<code>IS NOT NULL</code> は、値が <code>NULL</code>
+      でないことを調べるための述語です。</p>
+      <ul>
+      <li>参考: 第04回講義の <a
+      href="lecture04.html#where句でよく利用する述語">WHERE句でよく利用する述語</a></li>
+      </ul>
+      <h1 data-number="3" id="問題3-の解説"><span class="header-section-number">3</span> 問題3
+      の解説</h1>
+      <p>課題1の <a href="lecture06.html#演習4">演習4</a>
+      をもとに出題しました。試験では、各書籍に必ず1人以上の著者を登録する条件を設定しています。残念ながら、完答できた学生は数名にとどまりました😔</p>
+      <h1 data-number="4" id="問題4-の解説"><span class="header-section-number">4</span> 問題4
+      の解説</h1>
+      <p>問題4 <strong>(27)</strong> は、旅行予約サイトの <strong>tour_list</strong>
+      テーブルを第3正規形 (3NF)
+      に分解する問題でした。訪問先の並びを含めて元の表の内容を復元できるように、複数のテーブルに分解する必要があります。</p>
+      <ul>
+      <li>表 (テーブル) では、<u>下線</u>で「主キー」を示します。</li>
+      </ul>
+      <h2 data-number="4.1" id="非正規形"><span class="header-section-number">4.1</span>
+      非正規形</h2>
+      <p>問題文では、次のような <strong>tour_list</strong>
+      テーブルが与えられています。1行が1件のツアーを表し、<strong>spot1</strong>、<strong>spot2</strong>、<strong>spot3</strong>
+      に訪問先を立ち寄る順に記録しています。</p>
+      <p><strong>tour_list</strong> テーブル</p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>id</u></th>
+      <th style="text-align: left;">tour_name</th>
+      <th style="text-align: left;">spot1</th>
+      <th style="text-align: left;">spot2</th>
+      <th style="text-align: left;">spot3</th>
+      <th style="text-align: right;">fee</th>
+      <th style="text-align: left;">company_name</th>
+      <th style="text-align: left;">company_tel</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">バグ散歩</td>
+      <td style="text-align: left;">バグ坂</td>
+      <td style="text-align: left;">ログ池</td>
+      <td style="text-align: left;"></td>
+      <td style="text-align: right;">2800</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">フリーズ体験</td>
+      <td style="text-align: left;">フリーズ橋</td>
+      <td style="text-align: left;"></td>
+      <td style="text-align: left;"></td>
+      <td style="text-align: right;">2400</td>
+      <td style="text-align: left;">ノイマンツアーズ</td>
+      <td style="text-align: left;">64-200</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">パッチ旅</td>
+      <td style="text-align: left;">エラー塔</td>
+      <td style="text-align: left;">パッチ屋</td>
+      <td style="text-align: left;"></td>
+      <td style="text-align: right;">3000</td>
+      <td style="text-align: left;">ノイマンツアーズ</td>
+      <td style="text-align: left;">64-200</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">再起動ツアー</td>
+      <td style="text-align: left;">バグ坂</td>
+      <td style="text-align: left;">フリーズ橋</td>
+      <td style="text-align: left;">リブート門</td>
+      <td style="text-align: right;">4200</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>spot1</strong> から <strong>spot3</strong>
+      は、いずれも「訪問先」を記録するカラムです。このように、同じ種類の情報を記録するカラムが繰り返し設けられているため、非正規形となっています。また、旅行会社の情報にも重複があります。たとえば、チューリング観光の電話番号は
+      <strong>ツアー1</strong> と <strong>ツアー4</strong> の両方の行に記録されています。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>どこから手を付ければよいか迷った人は、まず、問題文に登場する「ツアー」「旅行会社」「訪問先」を書き出し、それらの関係を線でつないでみてください。簡単な
+      ER 図を描くだけでも、どの情報をどのテーブルに持たせるべきかが整理しやすくなります。</p>
+      <figure>
+      <img src="figs/08/p-27.png" alt="第3正規形に分解したテーブルの論理ER図" />
+      <figcaption aria-hidden="true">第3正規形に分解したテーブルの論理ER図</figcaption>
+      </figure>
+      <p>なお、このER図では、各ツアーには1件以上の訪問先が登録されるものとしています。</p>
+      </div>
+      <h2 data-number="4.2" id="第1正規形"><span class="header-section-number">4.2</span>
+      第1正規形</h2>
+      <p>訪問先を列方向から行方向に展開し、<strong>1行で「あるツアーが、ある訪問先に立ち寄ること」</strong>を表すようにします。元の
+      <strong>id</strong> は <strong>tour_id</strong> として使い、訪問先には
+      <strong>spot_id</strong> を付けます。元の
+      <strong>spot1</strong>、<strong>spot2</strong>、<strong>spot3</strong>
+      の位置は、<strong>visit_order</strong> に 1、2、3
+      として記録します。空欄に対応する行は作成しません。</p>
+      <p><strong>tour_list</strong> テーブル (第1正規形)</p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>tour_id</u></th>
+      <th style="text-align: left;">tour_name</th>
+      <th style="text-align: center;"><u>spot_id</u></th>
+      <th style="text-align: left;">spot_name</th>
+      <th style="text-align: center;">visit_order</th>
+      <th style="text-align: right;">fee</th>
+      <th style="text-align: left;">company_name</th>
+      <th style="text-align: left;">company_tel</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">バグ散歩</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">バグ坂</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: right;">2800</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">バグ散歩</td>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">ログ池</td>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: right;">2800</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">フリーズ体験</td>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">フリーズ橋</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: right;">2400</td>
+      <td style="text-align: left;">ノイマンツアーズ</td>
+      <td style="text-align: left;">64-200</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">パッチ旅</td>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">エラー塔</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: right;">3000</td>
+      <td style="text-align: left;">ノイマンツアーズ</td>
+      <td style="text-align: left;">64-200</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">パッチ旅</td>
+      <td style="text-align: center;">5</td>
+      <td style="text-align: left;">パッチ屋</td>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: right;">3000</td>
+      <td style="text-align: left;">ノイマンツアーズ</td>
+      <td style="text-align: left;">64-200</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">再起動ツアー</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">バグ坂</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: right;">4200</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">再起動ツアー</td>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">フリーズ橋</td>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: right;">4200</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">再起動ツアー</td>
+      <td style="text-align: center;">6</td>
+      <td style="text-align: left;">リブート門</td>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: right;">4200</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>同じツアーに同じ訪問先が2回以上登録されることはないので、<strong>tour_id</strong> と
+      <strong>spot_id</strong>
+      の組を複合主キーにできます。たとえば、ツアー2とツアー4に登場する「フリーズ橋」には、同じ
+      <strong>spot_id</strong> を使います。</p>
+      <h2 data-number="4.3" id="第2正規形"><span class="header-section-number">4.3</span>
+      第2正規形</h2>
+      <p>第1正規形の表を見ると、ツアー名、参加料金、旅行会社名、電話番号は <strong>tour_id</strong>
+      だけで決まります。訪問先の名前は <strong>spot_id</strong>
+      だけで決まります。いずれも複合主キーの一部に対する <a
+      href="lecture07.html#部分関数従属と完全関数従属">部分関数従属</a> となります。</p>
+      <ul>
+      <li><strong>tours</strong> に、ツアーごとの情報を記録します。</li>
+      <li><strong>spots</strong> に、訪問先ごとの情報を記録します。</li>
+      <li><strong>tour_spots</strong> には、<strong>tour_id</strong> と <strong>spot_id</strong>
+      の組、および <strong>visit_order</strong>
+      を記録します。たとえば、同じ「フリーズ橋」でもツアー2では1番目、ツアー4では2番目なので、訪問順はこの組に対応づけて保存します。</li>
+      </ul>
+      <p>ここで、旅行会社に <strong>company_id</strong>
+      を割り当てます。問題文では、旅行会社名と電話番号がともに同じ行は同じ会社を表すと指示されています。そのため、同じ名前の別会社も区別できるように、旅行会社名と電話番号の組を確認して番号を割り当てます。この時点の
+      <strong>tours</strong> には、会社名と電話番号も残っています。</p>
+      <p><strong>tours</strong> テーブル (第2正規形)</p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>tour_id</u></th>
+      <th style="text-align: left;">name</th>
+      <th style="text-align: right;">fee</th>
+      <th style="text-align: center;">company_id</th>
+      <th style="text-align: left;">company_name</th>
+      <th style="text-align: left;">company_tel</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">バグ散歩</td>
+      <td style="text-align: right;">2800</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">フリーズ体験</td>
+      <td style="text-align: right;">2400</td>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">ノイマンツアーズ</td>
+      <td style="text-align: left;">64-200</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">パッチ旅</td>
+      <td style="text-align: right;">3000</td>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">ノイマンツアーズ</td>
+      <td style="text-align: left;">64-200</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">再起動ツアー</td>
+      <td style="text-align: right;">4200</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      </tbody>
+      </table>
+      <h2 data-number="4.4" id="第3正規形"><span class="header-section-number">4.4</span>
+      第3正規形</h2>
+      <p>上の <strong>tours</strong> テーブルにある関数従属を、次のように表せます。</p>
+      <p><span class="math inline">\(\{\mathrm{tour\_id}\} \rightarrow \{\mathrm{company\_id}\}
+      \rightarrow \{\mathrm{company\_name},\ \mathrm{company\_tel}\}\)</span></p>
+      <p>たとえば、ツアー1とツアー4はどちらも <strong>company_id</strong> が 1
+      で、会社名と電話番号は共通です。この <a
+      href="lecture07.html#推移的関数従属">推移的関数従属</a> を解消するため、会社名と電話番号を
+      <strong>companies</strong> に移し、<strong>tours</strong> には参照先を示す
+      <strong>company_id</strong> を残します。</p>
+      <p><strong>companies</strong> テーブル</p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>company_id</u></th>
+      <th style="text-align: left;">name</th>
+      <th style="text-align: left;">tel</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">チューリング観光</td>
+      <td style="text-align: left;">86-404</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">ノイマンツアーズ</td>
+      <td style="text-align: left;">64-200</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>tours</strong> テーブル</p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>tour_id</u></th>
+      <th style="text-align: left;">name</th>
+      <th style="text-align: right;">fee</th>
+      <th style="text-align: center;">company_id</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">バグ散歩</td>
+      <td style="text-align: right;">2800</td>
+      <td style="text-align: center;">1</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">フリーズ体験</td>
+      <td style="text-align: right;">2400</td>
+      <td style="text-align: center;">2</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">パッチ旅</td>
+      <td style="text-align: right;">3000</td>
+      <td style="text-align: center;">2</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">再起動ツアー</td>
+      <td style="text-align: right;">4200</td>
+      <td style="text-align: center;">1</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>spots</strong> テーブル</p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>spot_id</u></th>
+      <th style="text-align: left;">name</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: left;">バグ坂</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: left;">ログ池</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: left;">フリーズ橋</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: left;">エラー塔</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">5</td>
+      <td style="text-align: left;">パッチ屋</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">6</td>
+      <td style="text-align: left;">リブート門</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>tour_spots</strong> テーブル</p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>tour_id</u></th>
+      <th style="text-align: center;"><u>spot_id</u></th>
+      <th style="text-align: center;">visit_order</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">1</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: center;">2</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: center;">1</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: center;">1</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: center;">5</td>
+      <td style="text-align: center;">2</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">1</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: center;">2</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: center;">6</td>
+      <td style="text-align: center;">3</td>
+      </tr>
+      </tbody>
+      </table>
+      <ul>
+      <li><strong>tours.company_id</strong> は <strong>companies.company_id</strong>
+      を参照します。</li>
+      <li><strong>tour_spots.tour_id</strong> は <strong>tours.tour_id</strong> を参照します。</li>
+      <li><strong>tour_spots.spot_id</strong> は <strong>spots.spot_id</strong> を参照します。</li>
+      </ul>
+      <p>たとえば、ツアー4の訪問先を <strong>visit_order</strong> の順にたどると「バグ坂 →
+      フリーズ橋 → リブート門」となります。<strong>company_id</strong> が 1
+      なので、旅行会社はチューリング観光、電話番号は 86-404
+      です。分解したあとも、訪問順を含めて元の表の情報を復元できることを確認してください。</p>
+      <h1 data-number="5" id="問題5-の解説"><span class="header-section-number">5</span> 問題5
+      の解説</h1>
+      <p>問題5 <strong>(28)</strong> ～ <strong>(34)</strong> では、これまでの SQL ドリルで扱った
+      SQL を、<u>与えられた条件に応じて修正したり、組み合わせたりできるか</u> を問いました。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>SQL 演習環境リポジトリの <code>from-teacher/08/</code> に、実行できる解答例 (SQL 文)
+      を配置しています。解答例を実行する場合は、まず <a
+      href="lecture04.html#教材の更新の取得">教材の更新</a> を行い、続いて <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/setup.sql">setup.sql</a>
+      を実行して <strong>exam1.users</strong> テーブルを準備してください。<code>setup.sql</code>
+      は既存の <strong>exam1</strong> スキーマを削除して作り直します。</p>
+      </div>
+      <h2 data-number="5.1" id="の解答例と解答のポイント"><span
+      class="header-section-number">5.1</span> (28) の解答例と解答のポイント</h2>
+      <p>ソート (整列) における昇順/降順、複数のソートキーの指定、ソートにおける <code>NULL</code>
+      の扱い、関数の呼び出し方についての知識と理解があり、それを実際に SQL
+      文として記述できるかを確認する問題でした。</p>
+      <ul>
+      <li>解答例: <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-28.sql">p-28.sql</a></li>
+      </ul>
+      <p><code>ORDER BY</code>
+      句には、「誕生月の昇順」、「誕生年の降順」、「氏名の昇順」を順に指定します。複数のソートキーを「カンマ」で区切って指定する書き方と、<code>NULLS FIRST</code>
+      を使って <code>NULL</code> を先頭に置く書き方の組み合わせがポイントになります。</p>
+      <ul>
+      <li>第04回講義 <a href="lecture04.html#sqlドリル">ex-01_1</a></li>
+      <li>第04回講義 <a href="lecture04.html#sqlドリル-1">ex-02_1</a></li>
+      </ul>
+      <p><code>DATE_PART</code>
+      関数を用いて日付から「年」や「月」を数値として取得する方法については、第03回講義の SQL
+      ドリルで練習しました。</p>
+      <ul>
+      <li>第03回講義 <a href="lecture03.html#sqlドリル-7">ex-08_1</a></li>
+      <li>第03回講義 <a href="lecture03.html#sqlドリル-7">ex-08_2</a></li>
+      </ul>
+      <h2 data-number="5.2" id="の解答例と解答のポイント-1"><span
+      class="header-section-number">5.2</span> (29) の解答例と解答のポイント</h2>
+      <p><strong>COALESCE</strong> 関数、文字列の結合、出力カラムへの別名 (エイリアス) の指定
+      についての知識と理解があり、それを実際に SQL 文として記述できるかを確認する問題でした。</p>
+      <ul>
+      <li>解答例: <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-29.sql">p-29.sql</a></li>
+      </ul>
+      <p>残業時間の値に「時間」を付けて「18時間」のように出力するには、文字列連結演算子
+      <code>||</code> を使用します。数値と文字列を連結する書き方は、第03回講義の SQL
+      ドリルで練習しました。</p>
+      <ul>
+      <li>第03回講義 <a href="lecture03.html#sqlドリル-3">ex-04_1</a></li>
+      </ul>
+      <p>残業時間が <code>NULL</code> の場合は、文字列を連結した結果も <code>NULL</code>
+      になります。「未記録」と表示するには、<code>COALESCE(ot_hours || '時間', '未記録')</code>
+      のように、<strong>COALESCE</strong>
+      の第1引数に文字列を連結した結果、第2引数に「未記録」を指定します。</p>
+      <ul>
+      <li>第03回講義 <a href="lecture03.html#sqlドリル-5">ex-06_1</a></li>
+      </ul>
+      <p><code>CASE</code> 式を用いた解答も正答としています。</p>
+      <h2 data-number="5.3" id="の解答例と解答のポイント-2"><span
+      class="header-section-number">5.3</span> (30) の解答例と解答のポイント</h2>
+      <p><code>CASE</code> 式、<code>IN</code> 演算子についての知識と理解があり、それを実際に SQL
+      文として記述できるかを確認する問題でした。</p>
+      <ul>
+      <li>解答例: <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-30.sql">p-30.sql</a></li>
+      </ul>
+      <p>第03回講義の SQL ドリルで <code>IN</code>
+      を使い、複数の職をまとめて判定する処理を扱いました。</p>
+      <ul>
+      <li>第03回講義 <a href="lecture03.html#sqlドリル-4">ex-05_1</a></li>
+      </ul>
+      <p><code>CASE</code> 式には、「A班」を返す <code>WHEN</code> と「B班」を返す <code>WHEN</code>
+      を記述し、それ以外は <code>ELSE</code> で「未割当」とします。2つの <code>WHEN</code> と
+      <code>ELSE</code> を使って3通りに分類する書き方も、第03回講義の SQL
+      ドリルで練習しました。また、文字列の値は、シングルクォートで囲んで記述することもポイントとなります。</p>
+      <ul>
+      <li>第03回講義 <a href="lecture03.html#sqlドリル-4">ex-05_2</a></li>
+      </ul>
+      <h2 data-number="5.4" id="の解答例と解答のポイント-3"><span
+      class="header-section-number">5.4</span> (31) の解答例と解答のポイント</h2>
+      <p>代表的な集約関数
+      (<code>SUM</code>、<code>AVG</code>、<code>COUNT</code>)、<code>ROUND</code>
+      関数についての知識と理解があり、それを実際に SQL
+      文として記述できるかを確認する問題でした。</p>
+      <ul>
+      <li>解答例: <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-31.sql">p-31.sql</a></li>
+      </ul>
+      <p>問題文で示した <code>WHERE ot_hours IS NOT NULL</code>
+      によって、集計の対象は残業時間が記録されているレコードになります。残業時間が 0
+      時間のレコードも集計に含まれます。記録人数は <code>COUNT(*)</code>
+      で求められます。<strong>name</strong> には <code>NOT NULL</code>
+      制約があり、<strong>id</strong> は主キーなので、<code>COUNT(name)</code> や
+      <code>COUNT(id)</code> でも同じ人数になります。</p>
+      <p>条件で対象を絞り込んで合計、平均、人数を求める方法は、第05回講義の SQL
+      ドリルで練習しました。平均を小数第1位まで表示するには、<code>ROUND</code> の第2引数に
+      <code>1</code> を指定します。</p>
+      <ul>
+      <li>第05回講義 <a href="lecture05.html#sqlドリル-6">ex-03_3</a></li>
+      <li>第05回講義 <a href="lecture05.html#sqlドリル-6">ex-03_4</a></li>
+      </ul>
+      <p>第05回講義の SQL
+      ドリルでは、集約関数で求めた最大値と最小値の差を計算しました。この問題における「目安との差」は、残業時間の合計から「記録人数×20時間」を引いて求めます。</p>
+      <ul>
+      <li>第05回講義 <a href="lecture05.html#sqlドリル-7">ex-03_5</a></li>
+      </ul>
+      <h2 data-number="5.5" id="の解答例と解答のポイント-4"><span
+      class="header-section-number">5.5</span> (32) の解答例と解答のポイント</h2>
+      <p><code>INSERT INTO</code> 文を使ったレコードの挿入についての知識と理解があり、それを実際に
+      SQL 文として記述できるかを確認する問題でした。</p>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p>問題用紙の p.5 に示したテーブル初期化用の <code>INSERT</code>
+      文が、複数のレコードを挿入する書き方の参考になります。この問題に解答できなかった人は、かなり理解不足
+      (学習不足) であると言わざるを得ません。</p>
+      </div>
+      <ul>
+      <li>解答例: <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-32.sql">p-32.sql</a></li>
+      </ul>
+      <p>第04回講義の SQL ドリルと同じように、挿入先のカラムは
+      <strong>name</strong>、<strong>id</strong> の順に指定し、ほかのカラムの指定は省略します。1つの
+      <code>INSERT</code> 文で2件のレコードを挿入するので、<code>VALUES</code>
+      には「氏名、ID」の順に値を並べた組を2つ記述します。</p>
+      <ul>
+      <li>第04回講義 <a href="lecture04.html#sqlドリル-5">ex-06_2</a></li>
+      </ul>
+      <h2 data-number="5.6" id="の解答例と解答のポイント-5"><span
+      class="header-section-number">5.6</span> (33) の解答例と解答のポイント</h2>
+      <p><code>UPDATE</code>
+      文でカラムの現在値を使ってレコードを更新する方法と、<code>RETURNING</code>
+      句についての知識と理解があり、それを実際に SQL 文として記述できるかを確認する問題でした。</p>
+      <ul>
+      <li>解答例: <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-33.sql">p-33.sql</a></li>
+      </ul>
+      <p><code>UPDATE</code> 文の <code>WHERE</code> 句で更新対象の部署を指定し、<code>SET</code>
+      句で残業時間の現在値に2時間を加えます。条件に該当するレコードの現在値に加算する書き方は、第05回講義の
+      SQL ドリルで練習しました。</p>
+      <ul>
+      <li>第05回講義 <a href="lecture05.html#sqlドリル-3">ex-02_3</a></li>
+      </ul>
+      <p>更新したレコードの値を同じ <code>UPDATE</code> 文で取得するには、文末に
+      <code>RETURNING</code>
+      句を記述します。ここでは、ID、氏名、更新後の残業時間の3つを指定します。この書き方は、第05回講義の補足と定着確認で扱いました。また、小テスト❺でも
+      <code>RETURNING</code> 句の記述問題を出題していました。</p>
+      <ul>
+      <li>第05回講義 <a href="lecture05.html#補足-returning-句">補足「RETURNING 句」</a></li>
+      </ul>
+      <h2 data-number="5.7" id="の解答例と解答のポイント-6"><span
+      class="header-section-number">5.7</span> (34) の解答例と解答のポイント</h2>
+      <ul>
+      <li>解答例: <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/08/p-34.sql">p-34.sql</a></li>
+      </ul>
+      <p>部署ごとの人数に加えて、全体の人数も求めるので、<code>ROLLUP</code>
+      を使用します。全体の集計行かどうかは <code>GROUPING</code>
+      で判定し、全体の行には「Total」と表示します。</p>
+      <ul>
+      <li>第05回講義 <a href="lecture05.html#sqlドリル-10">ex-04_4</a></li>
+      </ul>
+      <p>部署別の集計行で <strong>dept</strong> が <code>NULL</code>
+      の場合は「Unassigned」と表示します。第05回講義の SQL
+      ドリルでギルドの無所属グループに名前を付けたときと同じように、<code>COALESCE</code>
+      を使用します。</p>
+      <ul>
+      <li>第05回講義 <a href="lecture05.html#sqlドリル-8">ex-04_1</a></li>
+      </ul>
+      <p>集計した人数で絞り込むには <code>HAVING</code>
+      句を使います。この問題では、<code>COUNT(*) &gt;= 2</code>
+      で2人以上の部署を残します。未所属の行も全体の行も、集計時の <strong>dept</strong> は
+      <code>NULL</code> になるので、<code>OR dept IS NULL</code>
+      を加えると、人数にかかわらず両方の行を表示できます。</p>
+      <ul>
+      <li>第05回講義 <a href="lecture05.html#sqlドリル-13">ex-05_1</a></li>
+      </ul>
+      <!-- ---------------------------------------- -->
+    </main>
+
+    <footer class="markdown-body">
+      <p><a href="https://takeshiwada1980.github.io/DB-2026/">講義資料の Index に移動</a></p>
+    </footer>
+  </body>
+</html>
