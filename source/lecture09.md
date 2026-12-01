@@ -28,13 +28,30 @@ var:
 - [SQL演習環境の動作確認](lecture04.html#sql演習環境の動作確認-前回復習) @ 第04回講義
 - [教材の更新の取得](lecture04.html#教材の更新の取得) @ 第04回講義
 
-第07回では、`SET search_path TO w07;` を指定してから、スキーマ名を省略して `characters` などのテーブルを参照しました。今回は、制約やカラム構成を変えながら試せるように、同じデータベース **playground** に第09回講義用の **w09** スキーマを作成してください。
+今回の講義では、データベース **playground** に新たに **w09** スキーマを作成し、そのスキーマ内でテーブルの制約やカラム構成を変更しながら動作確認や演習を進めていきます。次の SQL 文を実行して **w09** スキーマを作成してください。
+
+```sql{.numberLines caption="from-teacher/09/setup.sql（w09スキーマの作成）"}
+CREATE SCHEMA IF NOT EXISTS w09;
+
+SET
+  search_path TO w09;
+
+SHOW search_path;
+```
+
+::: {.balloon .char-01 .face-05 .tone-blue}
+
+演習環境では `npm run db:up` で PostgreSQL コンテナを起動後、以下のコマンドで SQL を実行することができました。
 
 ```bash
 npm run sql from-teacher/09/setup.sql
 ```
 
-次のような実行結果が表示されれば、**w09** スキーマが問題なく作成されています。
+もしくは、VSCode で対象のファイルがアクティブな状態で `[Ctrl]+[Shift]+[B]` でも実行ができました。
+
+:::
+
+実行後、次のような結果が表示されれば、**w09** スキーマが問題なく作成されています。
 
 ```
 CREATE SCHEMA
@@ -46,7 +63,7 @@ SET
 
 ::: {.balloon .char-01 .face-05 .tone-blue}
 
-SQL ファイルを実行するたびに新しい接続になるので、SQLドリルに取り組む際など、**自分で記述する SQL ファイルの先頭には `SET search_path TO w09;` を記述** するようにしてください。
+SQL ファイルを実行するたびに新しい接続に切り替わるので、SQLドリルに取り組む際には、SQL ファイルの先頭に、都度、`SET search_path TO w09;` を記述するようにしてください。
 
 :::
 
