@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+
+    <script>
+      MathJax = {
+        chtml: {
+          displayAlign: "left",
+          displayIndent: "1em",
+        },
+      };
+    </script>
+
+    
+
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+
+    <title>第10回 4I-データベース工学</title>
+  </head>
+
+  <body>
+    <button
+      type="button"
+      class="openbtn"
+      aria-label="目次を開く"
+      aria-controls="g-nav"
+      aria-expanded="false"
+    >
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="g-nav" aria-hidden="true">
+      <div id="g-nav-list">
+        <!-- ---------------------------------------- -->
+         <ul>
+<li><a href="#連絡と準備" id="toc-連絡と準備"><span class="toc-section-number">1</span>
+連絡と準備</a>
+<ul>
+<li><a href="#ハンズオン学習の準備" id="toc-ハンズオン学習の準備"><span
+class="toc-section-number">1.1</span> ハンズオン学習の準備</a></li>
+<li><a href="#今後の講義の流れ" id="toc-今後の講義の流れ"><span
+class="toc-section-number">1.2</span> 今後の講義の流れ</a></li>
+</ul></li>
+<li><a href="#準備" id="toc-準備"><span class="toc-section-number">2</span> 準備</a></li>
+<li><a href="#サブクエリ-副問い合わせ" id="toc-サブクエリ-副問い合わせ"><span
+class="toc-section-number">3</span> サブクエリ (副問い合わせ)</a>
+<ul>
+<li><a href="#where句におけるサブクエリの利用" id="toc-where句におけるサブクエリの利用"><span
+class="toc-section-number">3.1</span> WHERE句におけるサブクエリの利用</a></li>
+<li><a href="#select句におけるサブクエリの利用" id="toc-select句におけるサブクエリの利用"><span
+class="toc-section-number">3.2</span> SELECT句におけるサブクエリの利用</a></li>
+<li><a href="#サブクエリを利用する場合の注意点" id="toc-サブクエリを利用する場合の注意点"><span
+class="toc-section-number">3.3</span> サブクエリを利用する場合の注意点</a></li>
+</ul></li>
+<li><a href="#内部結合" id="toc-内部結合"><span class="toc-section-number">4</span> 内部結合</a>
+<ul>
+<li><a href="#内部結合の概要" id="toc-内部結合の概要"><span class="toc-section-number">4.1</span>
+内部結合の概要</a></li>
+<li><a href="#内部結合のsql構文" id="toc-内部結合のsql構文"><span
+class="toc-section-number">4.2</span> 内部結合のSQL構文</a></li>
+<li><a href="#内部結合のsql構文-エイリアス使用" id="toc-内部結合のsql構文-エイリアス使用"><span
+class="toc-section-number">4.3</span> 内部結合のSQL構文 (エイリアス使用)</a></li>
+<li><a href="#つ以上のテーブルの内部結合" id="toc-つ以上のテーブルの内部結合"><span
+class="toc-section-number">4.4</span> 3つ以上のテーブルの内部結合</a></li>
+</ul></li>
+<li><a href="#授業時間外学習の指示" id="toc-授業時間外学習の指示"><span
+class="toc-section-number">5</span> 授業時間外学習の指示</a></li>
+</ul> 
+        <!-- ---------------------------------------- -->
+      </div>
+    </nav>
+
+    <header class="markdown-body">
+      <p>2026-4I データベース工学 第10回 講義資料</p>
+      <p>2026年12月09日 (水) 1時限</p>
+    </header>
+
+    <main class="markdown-body">
+      <!-- ---------------------------------------- -->
+      <h1 data-number="1" id="連絡と準備"><span class="header-section-number">1</span>
+      連絡と準備</h1>
+      <ul>
+      <li><strong>小テスト❼</strong> を実施します。
+      <ul>
+      <li>シラバス記載のように、「小テスト」は最終評価の <span class="masked">35%</span>
+      に相当します。</li>
+      <li>遅刻・欠席等により追試験を希望する場合は <a
+      href="lecture01.html#成績評価法と履修上の注意">第01回講義で案内した手続き</a>
+      をしてください。</li>
+      </ul></li>
+      </ul>
+      <h2 data-number="1.1" id="ハンズオン学習の準備"><span class="header-section-number">1.1</span>
+      ハンズオン学習の準備</h2>
+      <p>次の手順でSQL演習環境を立ち上げ、教材の更新を取得してください。</p>
+      <ul>
+      <li><a href="lecture04.html#sql演習環境の動作確認-前回復習">SQL演習環境の動作確認</a> @
+      第04回講義</li>
+      <li><a href="lecture04.html#教材の更新の取得">教材の更新の取得</a> @ 第04回講義</li>
+      </ul>
+      <h2 data-number="1.2" id="今後の講義の流れ"><span class="header-section-number">1.2</span>
+      今後の講義の流れ</h2>
+      <p><a href="lecture07.html">第07回講義</a>
+      では、データの冗長性を抑え、効率的かつ整合性のあるデータ構造を実現するために、データを適切な複数のテーブルに分解する
+      <strong>正規化</strong> (Normalization) について学びました。</p>
+      <p>また、そのようなデータ構造を実際にデータベース上に構築するためのテーブル定義 (
+      <code>CREATE TABLE</code> 文)
+      と、<strong>テーブル間の参照整合性を保証するための外部キー制約</strong> (
+      <code>REFERENCES</code> ) について学びました。</p>
+      <p>ここからの講義では、複数のテーブルに分散して格納されているデータを組み合わせ、<strong>目的とする情報を引き出すためのクエリ</strong>
+      (問い合わせ) について学んでいきます。具体的には、<strong>サブクエリ</strong> (副問い合わせ) や
+      <strong>内部結合</strong>・<strong>外部結合</strong>
+      を利用したデータ取得について学んでいきます。</p>
+      <div class="prompts">
+      <ul>
+      <li>RDB
+      における「外部キー制約」ってなんでしたっけ？ド忘れしてしまったので、簡単に解説してください。<code>REFERENCES</code>
+      キーワードを使ってカラムレベルで制約を設定する方法についても、ザックリと復習したいので解説してください。</li>
+      </ul>
+      </div>
+      <h1 data-number="2" id="準備"><span class="header-section-number">2</span> 準備</h1>
+      <p>今回も、データベース <strong>playground</strong>
+      のなかでスキーマを分けて演習します。第09回の <strong>w09</strong> に続き、今回は
+      <strong>w10</strong> スキーマを使用していきます。演習環境の
+      <i class="fa-brands fa-github"></i><a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/10/create-tables.sql">from-teacher/10/create-tables.sql</a>
+      を実行して、<strong>w10</strong> スキーマと次の 7 個のテーブルを作成してください。</p>
+      <ul>
+      <li>items</li>
+      <li>jobs</li>
+      <li>characters</li>
+      <li>guilds</li>
+      <li>guild_characters</li>
+      <li>character_items</li>
+      <li>gold_transfers</li>
+      </ul>
+      <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run sql from-teacher/10/create-tables.sql</span></code></pre></div>
+      <p>実行後、<strong>create-tables.sql</strong>
+      を読解して「<strong>各テーブルがどのようなカラムを持っているか</strong>」、「<strong>外部キー制約によってどのように紐付いているか</strong>」を確認してください。第09回で学んだ主キー、外部キー制約、自動採番、デフォルト値、CHECK
+      制約を組み合わせたテーブル定義になっています。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>SQL ファイルを実行するたびに新しい接続に切り替わるので、サンプルコードの動作確認や、SQL
+      ドリルに取り組む際は、各ファイルの先頭に <code>SET search_path TO w10;</code>
+      を記述するようにしてください。</p>
+      <p>これにより、スキーマ名を省略して <code>w10.characters</code> を <code>characters</code>
+      のように記述することができます。</p>
+      </div>
+      <div class="prompts">
+      <ul>
+      <li><p>RDBに関する質問です。SQL
+      ファイルのなかに「XXXのマスタテーブル」や「XXXに関するトランザクションテーブル」というコメントが書かれていました。「マスタテーブル」と「トランザクションテーブル」とは何ですか？何か性質や役割が違うのですか？</p></li>
+      <li><p>「マスタテーブル」と「トランザクションテーブル」という文脈において、それらは SQL の
+      <code>START TRANSACTION</code> や <code>COMMIT</code> とは関係がありますか？</p></li>
+      </ul>
+      </div>
+      <p>つづいて <i class="fa-brands fa-github"></i><a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/10/insert-records.sql">from-teacher/10/insert-records.sql</a>
+      を実行して、各テーブルにレコードを挿入してください
+      (※意図的にレコードを挿入していないテーブルもあります)。また、<strong>insert-records.sql</strong>
+      を読解してください。</p>
+      <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run sql from-teacher/10/insert-records.sql</span></code></pre></div>
+      <p>実行後、<strong>characters</strong> にはレコードが 19 件、<strong>jobs</strong> には 6
+      件、<strong>items</strong> には 12 件、<strong>character_items</strong> には 38
+      件あることを確認してください。やり直す場合は <strong>insert-records.sql</strong>
+      を再実行すると、w10
+      の7テーブルのデータと自動採番を初期化して、同じ初期データに戻すことができます。</p>
+      <h3 data-number="2.0.1" id="演習"><span class="header-section-number">2.0.1</span> 演習</h3>
+      <ul>
+      <li><i class="fa-brands fa-github"></i><a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/10/create-tables.sql">create-tables.sql</a>
+      の内容に基づき「論理ER図」を作成してください。
+      <ul>
+      <li><strong>作成例</strong> : <a href="figs/10/LER-01.png">こちら</a></li>
+      </ul></li>
+      </ul>
+      <h3 data-number="2.0.2" id="定着確認"><span class="header-section-number">2.0.2</span>
+      定着確認</h3>
+      <p><strong>create-tables.sql</strong>
+      で定義されるテーブル群について、次の各問いに答えよ。主に前回の学習内容 (FK制約など)
+      に関する定着の確認問題です。</p>
+      <ul>
+      <li>あるアイテム (たとえば <code>Potion</code>)
+      を所持しているキャラが存在する場合、<strong>items</strong> テーブルから、そのアイテム (＝
+      <code>Potion</code>)
+      のレコードを削除することはできない。この解釈は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong> : <span class="masked">適切である。</span></li>
+      <li><strong>解説</strong> : <span class="masked"><code>character_items.item_id</code> は
+      <code>items.item_id</code> を参照していますが、<code>ON DELETE CASCADE</code> も
+      <code>SET NULL</code>
+      も設定していません。そのため、参照先を消そうとすると「FK違反」により削除に失敗します。</span></li>
+      </ul></li>
+      <li>ギルドを所有するあるキャラクタについて、<strong>gold_transfers</strong>
+      テーブルには、そのキャラを送信元または送信先とするレコードが <strong>存在しない</strong>
+      とする。このキャラを <strong>characters</strong> テーブルから削除する <code>DELETE</code>
+      文を実行すると、キャラと、そのキャラが所有している <u><strong>guilds</strong>
+      テーブルのギルド</u>
+      の両方が削除される。この解釈は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong> : <span class="masked">適切である。</span></li>
+      <li><strong>解説</strong> : <span class="masked"><code>guilds.owner_id</code> は
+      <code>characters.character_id</code> を <code>ON DELETE CASCADE</code>
+      で参照しているため、キャラを削除すると、そのキャラが所有するギルドも自動的に削除されます。</span></li>
+      </ul></li>
+      <li>ギルドを所有するあるキャラクタについて、<strong>gold_transfers</strong>
+      テーブルには、そのキャラを送信元または送信先とするレコードが <strong>存在する</strong>
+      とする。このキャラを <strong>characters</strong> テーブルから削除する <code>DELETE</code>
+      文を実行すると、キャラと、そのキャラが所有している <u><strong>guilds</strong>
+      テーブルのギルド</u>
+      の両方が削除される。この解釈は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong> : <span class="masked">適切ではない。</span></li>
+      <li><strong>解説</strong> : <span class="masked"><code>gold_transfers.from_character_id</code>
+      と <code>gold_transfers.to_character_id</code> は <code>characters.character_id</code>
+      を参照しており、<code>ON DELETE</code>
+      は未指定です。そのため、送受信履歴から参照されているキャラは「FK違反」により削除できず、そのキャラが所有するギルドも削除されません。</span></li>
+      </ul></li>
+      <li><strong>guilds</strong> テーブルからギルドを削除すると、<strong>guild_characters</strong>
+      テーブルのなかで、そのギルドを参照したレコードも自動的に削除される。この解釈は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong> : <span class="masked">適切である。</span></li>
+      </ul></li>
+      <li><strong>jobs</strong> テーブルのあるジョブについて、そのジョブを参照するキャラクタが
+      <strong>characters</strong> テーブルに存在するとする。このジョブを削除する <code>DELETE</code>
+      文を実行すると、そのジョブを参照しているキャラクタのレコードも自動的に削除される。この解釈は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong> : <span class="masked">適切ではない。</span></li>
+      <li><strong>解説</strong> : <span class="masked"><code>characters.job_id</code> は
+      <code>jobs.job_id</code> を参照していますが、<code>ON DELETE CASCADE</code>
+      は設定されていません。そのため、キャラクタのレコードは削除されず、ジョブの削除自体が「FK違反」により失敗します。</span></li>
+      </ul></li>
+      <li><strong>characters</strong>
+      テーブルから、あるキャラクタの削除が成功したとき、そのキャラが所有していたギルドも
+      <strong>guilds</strong> から自動的に削除され、さらに <strong>guild_characters</strong>
+      テーブルで、そのギルドを参照していたレコードも自動的に削除される。この解釈は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong> : <span class="masked">適切である。</span></li>
+      </ul></li>
+      <li><strong>gold_transfers</strong> テーブルには、<strong>from_character_id</strong> と
+      <strong>to_character_id</strong> の両方が <code>NULL</code>
+      のレコードを挿入することはできない。この解釈は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong> : <span class="masked">適切である。</span></li>
+      </ul></li>
+      <li><strong>gold_transfers</strong> テーブルには、<strong>from_character_id</strong> と
+      <strong>to_character_id</strong>
+      が同じ値のレコードを挿入することはできない。この解釈は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong> : <span class="masked">適切である。</span></li>
+      </ul></li>
+      </ul>
+      <h3 data-number="2.0.3" id="sqlドリル"><span class="header-section-number">2.0.3</span>
+      SQLドリル💻</h3>
+      <p>後期中間試験前までの内容 (単体テーブルを対象とした <code>SELECT</code> 文)
+      に関する復習です。</p>
+      <ul>
+      <li><code>ex-01_1.sql</code> 👉 <strong>items</strong>
+      テーブルのすべてのレコードについて、次に示すようなカラムを出力する SQL
+      文を記述せよ。ただし、<strong>item_id</strong> の昇順で整列すること。</li>
+      </ul>
+      <pre><code> item_id |       name       | price | weight_kg |     description      
+---------+------------------+-------+-----------+----------------------
+       1 | Potion           |   200 |       0.2 | 単体HPを小回復
+       2 | High Potion      |   600 |       0.2 | 単体HPを中回復
+       3 | Mega Potion      |  1200 |       0.3 | 単体HPを大回復
+       4 | Giga Potion      |  4000 |       0.3 | 単体HPを完全回復
+       5 | Mana Potion      |  1000 |       0.1 | 単体MPを小回復
+       6 | High Mana Potion |  5000 |       0.2 | 単体MPを大回復
+       7 | Antidote         |   300 |       0.1 | 毒状態を回復
+       8 | Paralyze Cure    |   600 |       0.1 | 麻痺状態を回復
+       9 | Angel Feather    |  1200 |       0.1 | 戦闘不能を回復
+      10 | Chimera Wing     |   500 |       0.1 | 指定の街に瞬間移動
+      11 | Torch            |   820 |       1.5 | 洞窟内を明るく照らす
+      12 | Climbing Rope    |  1000 |       1.5 | 崖や段差を乗り越える</code></pre>
+      <ul>
+      <li><code>ex-01_2.sql</code> 👉 <strong>jobs</strong>
+      テーブルのすべてのレコードについて、次に示すようなカラムを出力する SQL
+      文を記述せよ。ただし、<strong>job_id</strong> の昇順で整列すること。</li>
+      </ul>
+      <pre><code> job_id |  name   
+--------+---------
+      1 | Fighter
+      2 | Monk
+      3 | Ninja
+      4 | Samurai
+      5 | Priest
+      6 | Wizard</code></pre>
+      <ul>
+      <li><code>ex-01_3.sql</code> 👉 <strong>character_items</strong>
+      テーブルのすべてのレコードについて、次に示すようなカラムを出力する SQL
+      文を記述せよ。ただし、第1キーを <strong>item_id</strong> (昇順)、第2キーを
+      <strong>character_id</strong> (昇順) として整列すること。</li>
+      </ul>
+      <pre><code> item_id | character_id | qty 
+---------+--------------+-----
+       1 |            1 |   2
+       1 |            4 |   1
+       1 |            7 |  10
+       1 |            9 |   1
+       1 |           15 |   2
+       2 |            5 |   2
+       2 |           14 |   1
+       3 |            2 |   1
+       3 |           12 |   1
+ ～～以下略～～</code></pre>
+      <ul>
+      <li><code>ex-01_4.sql</code> 👉 <strong>character_items</strong>
+      テーブルから、各アイテムを所持するキャラの人数、各アイテムの所持総数
+      (＝全キャラの所持数の合計) を集計して出力する SQL
+      文を記述せよ。ただし、<strong>item_id</strong> の昇順で整列すること。
+      <ul>
+      <li><strong>character_items</strong> には、<strong>item_id</strong> が <code>4</code> または
+      <code>8</code>
+      のレコードが存在しないため、これらのアイテムは集計結果に含まれないことに注意すること。</li>
+      <li><strong>ヒント</strong>: <span class="masked">GROUP BY 句、集約関数 SUM、COUNT
+      を利用</span></li>
+      </ul></li>
+      </ul>
+      <pre><code> item_id | 所持キャラ数 | 所持総数 
+---------+--------------+----------
+       1 |            5 |       16
+       2 |            2 |        3
+       3 |            3 |        3
+       5 |            3 |        9
+       6 |            3 |        4
+       7 |            5 |        8
+       9 |            5 |        6
+      10 |            6 |        7
+      11 |            5 |        9
+      12 |            1 |        1
+(10 行)</code></pre>
+      <ul>
+      <li><code>ex-01_5.sql</code> 👉 <strong>character_items</strong>
+      テーブルから、各アイテムの所持総数を集計して出力せよ。ただし、次のように所持総数が 6
+      個以上のレコードについて、<strong>item_id</strong> の昇順で整列して出力する SQL 文を記述せよ。
+      <ul>
+      <li><strong>ヒント</strong>: <span class="masked">HAVING 句を利用</span></li>
+      </ul></li>
+      </ul>
+      <pre><code> item_id | 所持総数 
+---------+----------
+       1 |       16
+       5 |        9
+       7 |        8
+       9 |        6
+      10 |        7
+      11 |        9
+(6 行)</code></pre>
+      <ul>
+      <li><code>ex-01_6.sql</code> 👉 <strong>jobs</strong> テーブルから name が <code>Priest</code>
+      であるジョブの <strong>job_id</strong> を出力する SQL 文を記述せよ。
+      <ul>
+      <li><strong>ヒント</strong>: <span class="masked">WHERE 句を利用</span></li>
+      </ul></li>
+      </ul>
+      <pre><code> job_id 
+--------
+      5
+(1 行)</code></pre>
+      <h1 data-number="3" id="サブクエリ-副問い合わせ"><span class="header-section-number">3</span>
+      サブクエリ (副問い合わせ)</h1>
+      <p>SQLにおける <strong>サブクエリ</strong> (<strong>副問い合わせ</strong>) とは、ある SQL
+      文の内部に「入れ子」として記述される <code>SELECT</code>
+      文のことを意味します。これにより、1つのクエリのなかで「<strong>複数のテーブルにまたがる検索条件や、集計結果</strong>」を扱うことが可能になります。</p>
+      <p>サブクエリは、主に <span class="masked">「WHERE 句」や「SELECT 句」</span>
+      などの一部として利用されます。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>このセクションの学習内容は、教科書『SQL 第2版 ゼロからはじめるデータベース操作』の
+      <strong>第5章の「5-2 サブクエリ」「5-3 相関サブクエリ」(pp.162–174)</strong>
+      に対応しています。</p>
+      <p>ウェブテキストと並行して教科書を読み、掲載されている SQL
+      文を実際に記述・実行することで、学習内容への理解をさらに深めることができます。</p>
+      </div>
+      <h2 data-number="3.1" id="where句におけるサブクエリの利用"><span
+      class="header-section-number">3.1</span> WHERE句におけるサブクエリの利用</h2>
+      <p>たとえば、正規化によって「キャラクタデータ」と「ジョブデータ」が別々のテーブルに分解されている状況を考えます。このとき「<u><strong>ジョブが『Wizard』または『Priest』であるキャラの名前を取得したい</strong></u>」という要求があるとします。</p>
+      <p>この要求を原始的に実現しようとすると
+      (＝<strong>「サブクエリ」や「結合」を使用せずに実現しようとすると</strong>) 、まずは jobs
+      に対して該当する <strong>job_id</strong> を取得するために、次のような SQL
+      を発行する必要があります。</p>
+      <div class="sourceCode" id="cb9" data-caption="Wizard と Priest の job_id を取得"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1"></a><span class="kw">SELECT</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a>  job_id</span>
+<span id="cb9-3"><a href="#cb9-3"></a><span class="kw">FROM</span></span>
+<span id="cb9-4"><a href="#cb9-4"></a>  jobs</span>
+<span id="cb9-5"><a href="#cb9-5"></a><span class="kw">WHERE</span></span>
+<span id="cb9-6"><a href="#cb9-6"></a>  name <span class="kw">IN</span> (<span class="st">&#39;Wizard&#39;</span>, <span class="st">&#39;Priest&#39;</span>);</span></code></pre></div>
+      <p>この SQL の実行結果から、以下のように Wizard と Priest に対応する <strong>job_id</strong>
+      (ここでは <code>5</code> と <code>6</code>) が得られます。</p>
+      <pre><code> job_id 
+--------
+      5
+      6
+(2 行)</code></pre>
+      <p>つづいて、取得した <strong>job_id</strong> をもとに、<strong>characters</strong>
+      テーブルに対して次のような SQL
+      文を発行し、<strong>条件に一致するキャラクタ情報を取得する</strong> という
+      <u><strong>2段階の手順</strong></u> を踏むことになります。</p>
+      <div class="sourceCode" id="cb11"
+      data-caption="job_id が 5 と 6 のキャラクタの character_id, name, job_id を取得"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1"></a><span class="kw">SELECT</span></span>
+<span id="cb11-2"><a href="#cb11-2"></a>  character_id,</span>
+<span id="cb11-3"><a href="#cb11-3"></a>  name,</span>
+<span id="cb11-4"><a href="#cb11-4"></a>  job_id</span>
+<span id="cb11-5"><a href="#cb11-5"></a><span class="kw">FROM</span></span>
+<span id="cb11-6"><a href="#cb11-6"></a>  characters</span>
+<span id="cb11-7"><a href="#cb11-7"></a><span class="kw">WHERE</span></span>
+<span id="cb11-8"><a href="#cb11-8"></a>  job_id <span class="kw">IN</span> (<span class="dv">5</span>, <span class="dv">6</span>) <span class="co">-- 先の実行結果から手作業で値を転記</span></span>
+<span id="cb11-9"><a href="#cb11-9"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb11-10"><a href="#cb11-10"></a>  character_id;</span></code></pre></div>
+      <p>▼ 実行結果</p>
+      <pre><code> character_id |  name   | job_id
+--------------+---------+--------
+            1 | Marvin  |      5
+            3 | Charlie |      6
+            6 | Alice   |      5
+           11 | Ellen   |      6
+           13 | Mallet  |      6
+           15 | Trent   |      5
+           18 | Carol   |      5
+           19 | Jack    |      6
+(8 行)</code></pre>
+      <p>このような手続きは煩雑になりやすく、特に <strong>第07行目</strong> から
+      <strong>第08行目</strong> の <code>WHERE job_id IN (5, 6)</code> に示すように、最初の SQL
+      の実行結果を手作業で転記する必要があり、転記ミスが発生する可能性もあります。</p>
+      <div class="balloon char-01 face-04 tone-blue">
+      <p>ここでは <strong>job_id</strong> として、2 個の整数値 (<code>5</code> と <code>6</code>)
+      を転記していますが、1000 個の UUIDを転記するような状況は現実的ではありません。</p>
+      </div>
+      <p>このような場合に活用できるのが「<strong>サブクエリ</strong>」です。サブクエリを利用すると
+      <span class="masked">あるクエリの実行結果を、別のクエリの検索条件として直接利用すること</span>
+      ができます。これにより、以下のように、先ほどの 2 段階の処理を 1 つの SQL
+      文で実現できるようになります。</p>
+      <div class="sourceCode" id="cb13" data-caption="WHERE句にサブクエリを用いた例"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1"></a><span class="kw">SELECT</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a>  character_id,</span>
+<span id="cb13-3"><a href="#cb13-3"></a>  name,</span>
+<span id="cb13-4"><a href="#cb13-4"></a>  job_id</span>
+<span id="cb13-5"><a href="#cb13-5"></a><span class="kw">FROM</span></span>
+<span id="cb13-6"><a href="#cb13-6"></a>  characters</span>
+<span id="cb13-7"><a href="#cb13-7"></a><span class="kw">WHERE</span></span>
+<span id="cb13-8"><a href="#cb13-8"></a>  job_id <span class="kw">IN</span> (</span>
+<span id="cb13-9"><a href="#cb13-9"></a>    <span class="kw">SELECT</span></span>
+<span id="cb13-10"><a href="#cb13-10"></a>      job_id</span>
+<span id="cb13-11"><a href="#cb13-11"></a>    <span class="kw">FROM</span></span>
+<span id="cb13-12"><a href="#cb13-12"></a>      jobs</span>
+<span id="cb13-13"><a href="#cb13-13"></a>    <span class="kw">WHERE</span></span>
+<span id="cb13-14"><a href="#cb13-14"></a>      name <span class="kw">IN</span> (<span class="st">&#39;Wizard&#39;</span>, <span class="st">&#39;Priest&#39;</span>)</span>
+<span id="cb13-15"><a href="#cb13-15"></a>  )</span>
+<span id="cb13-16"><a href="#cb13-16"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb13-17"><a href="#cb13-17"></a>  character_id;</span></code></pre></div>
+      <p>上記の SQL の <strong>第09行目</strong> から <strong>第14行目</strong>
+      のように、親クエリの内部に「入れ子」として記述された <code>SELECT</code> 文を
+      <strong><em>サブクエリ</em></strong> (subquery) といいます。サブクエリは必ず <span
+      class="masked">括弧で囲む必要がある</span> ので注意してください。</p>
+      <ul>
+      <li><strong>第09行目</strong> から <strong>第14行目</strong>
+      を抜き出しても、それ自体が単独で実行可能な <code>SELECT</code>
+      文になっていることを確認してください。</li>
+      </ul>
+      <p>実際に SQL 文を実行し、以下のように先ほどと同じ結果が得られることを確認してください。</p>
+      <pre><code> character_id |  name   | job_id
+--------------+---------+--------
+            1 | Marvin  |      5
+            3 | Charlie |      6
+            6 | Alice   |      5
+           11 | Ellen   |      6
+           13 | Mallet  |      6
+           15 | Trent   |      5
+           18 | Carol   |      5
+           19 | Jack    |      6
+(8 行)</code></pre>
+      <h2 data-number="3.2" id="select句におけるサブクエリの利用"><span
+      class="header-section-number">3.2</span> SELECT句におけるサブクエリの利用</h2>
+      <p>サブクエリは <code>WHERE</code> 句 だけではなく、<code>SELECT</code> 句
+      のなかでも利用することができます。<code>SELECT</code> 句で利用すれば、先の結果セットに <span
+      class="masked">Wizard や Priest といった「ジョブ名」の情報をあわせて出力すること</span>
+      も可能になります。</p>
+      <p>このような処理は、後のセクションで学ぶ <strong>結合</strong> ( <code>JOIN</code> )
+      を使用することで、より簡潔に記述することもできます。ただし、実行効率は、データ量や実行計画などに依存します。</p>
+      <div class="sourceCode" id="cb15" data-caption="SELECT句にサブクエリを用いた例"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1"></a><span class="kw">SELECT</span></span>
+<span id="cb15-2"><a href="#cb15-2"></a>  character_id,</span>
+<span id="cb15-3"><a href="#cb15-3"></a>  name,</span>
+<span id="cb15-4"><a href="#cb15-4"></a>  job_id,</span>
+<span id="cb15-5"><a href="#cb15-5"></a>  (</span>
+<span id="cb15-6"><a href="#cb15-6"></a>    <span class="kw">SELECT</span></span>
+<span id="cb15-7"><a href="#cb15-7"></a>      name</span>
+<span id="cb15-8"><a href="#cb15-8"></a>    <span class="kw">FROM</span></span>
+<span id="cb15-9"><a href="#cb15-9"></a>      jobs</span>
+<span id="cb15-10"><a href="#cb15-10"></a>    <span class="kw">WHERE</span></span>
+<span id="cb15-11"><a href="#cb15-11"></a>      job_id <span class="op">=</span> characters.job_id</span>
+<span id="cb15-12"><a href="#cb15-12"></a>  ) <span class="kw">AS</span> job_name</span>
+<span id="cb15-13"><a href="#cb15-13"></a><span class="kw">FROM</span></span>
+<span id="cb15-14"><a href="#cb15-14"></a>  characters</span>
+<span id="cb15-15"><a href="#cb15-15"></a><span class="kw">WHERE</span></span>
+<span id="cb15-16"><a href="#cb15-16"></a>  job_id <span class="kw">IN</span> (</span>
+<span id="cb15-17"><a href="#cb15-17"></a>    <span class="kw">SELECT</span></span>
+<span id="cb15-18"><a href="#cb15-18"></a>      job_id</span>
+<span id="cb15-19"><a href="#cb15-19"></a>    <span class="kw">FROM</span></span>
+<span id="cb15-20"><a href="#cb15-20"></a>      jobs</span>
+<span id="cb15-21"><a href="#cb15-21"></a>    <span class="kw">WHERE</span></span>
+<span id="cb15-22"><a href="#cb15-22"></a>      name <span class="kw">IN</span> (<span class="st">&#39;Wizard&#39;</span>, <span class="st">&#39;Priest&#39;</span>)</span>
+<span id="cb15-23"><a href="#cb15-23"></a>  )</span>
+<span id="cb15-24"><a href="#cb15-24"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb15-25"><a href="#cb15-25"></a>  job_id,</span>
+<span id="cb15-26"><a href="#cb15-26"></a>  character_id;</span></code></pre></div>
+      <p>実行結果は次のようになります。</p>
+      <pre><code> character_id |  name   | job_id | job_name 
+--------------+---------+--------+----------
+            1 | Marvin  |      5 | Priest
+            6 | Alice   |      5 | Priest
+           15 | Trent   |      5 | Priest
+           18 | Carol   |      5 | Priest
+            3 | Charlie |      6 | Wizard
+           11 | Ellen   |      6 | Wizard
+           13 | Mallet  |      6 | Wizard
+           19 | Jack    |      6 | Wizard
+(8 行)</code></pre>
+      <p>なお、この SQL の <strong>第11行目</strong> のように <u>外側 (親側) のクエリのカラム
+      (<strong>characters.job_id</strong>) の参照を含むサブクエリ</u> は
+      <strong><em>相関サブクエリ</em></strong> (<strong>Correlated Subquery</strong>)
+      と呼ばれます。</p>
+      <ul>
+      <li>外側のクエリで処理されるキャラクタに応じて、サブクエリの検索条件が変化します。</li>
+      </ul>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p><strong>第17行目</strong> から <strong>第22行目</strong>
+      にかけてのサブクエリは、外側のクエリで処理されるレコードに依存せず、抜き出して単独でも実行できるため、<strong>相関サブクエリではありません</strong>。非相関サブクエリ
+      (Non-correlated Subquery) とも呼ばれます。</p>
+      </div>
+      <div class="prompts">
+      <ul>
+      <li>SQLに関する質問です。「サブクエリ」と「相関サブクエリ」の違いがいまいち分かりません。SELECT句に用いるものを「サブクエリ」、WHERE句に用いるものを「相関サブクエリ」というのですか🤔</li>
+      </ul>
+      </div>
+      <h3 data-number="3.2.1" id="定着確認-1"><span class="header-section-number">3.2.1</span>
+      定着確認</h3>
+      <ul>
+      <li><p>サブクエリのうち、外側 (親側) のクエリのカラムを参照して評価されるものを特に (　　　)
+      という。括弧にあてはまる最も適切な語を答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">相関サブクエリ</span></li>
+      </ul></li>
+      <li><p>サブクエリは <code>WHERE</code> 句のみで使用可能であり、その他の <code>SELECT</code>
+      句などでは使用することはできない。この説明は「適切である」か「適切ではない」かを答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
+      </ul></li>
+      <li><p><strong>w10</strong> スキーマの <strong>characters</strong> テーブルには
+      <strong>character_id</strong>、<strong>name</strong>、<strong>job_id</strong>
+      があり、<strong>job_id</strong> は <strong>jobs</strong> テーブルの主キー
+      <strong>job_id</strong> を参照している。<strong>jobs</strong> テーブルの <strong>name</strong>
+      にはジョブ名が格納されている。各キャラクタのジョブ名を <strong>job_name</strong>
+      として取得する次の SQL について、空欄に入る条件式を答えよ。</p>
+      <div class="sourceCode" id="cb17" data-caption="定着確認"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb17-1"><a href="#cb17-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
+<span id="cb17-2"><a href="#cb17-2"></a></span>
+<span id="cb17-3"><a href="#cb17-3"></a><span class="kw">SELECT</span></span>
+<span id="cb17-4"><a href="#cb17-4"></a>  character_id,</span>
+<span id="cb17-5"><a href="#cb17-5"></a>  name,</span>
+<span id="cb17-6"><a href="#cb17-6"></a>  job_id,</span>
+<span id="cb17-7"><a href="#cb17-7"></a>  (</span>
+<span id="cb17-8"><a href="#cb17-8"></a>    <span class="kw">SELECT</span></span>
+<span id="cb17-9"><a href="#cb17-9"></a>      name</span>
+<span id="cb17-10"><a href="#cb17-10"></a>    <span class="kw">FROM</span></span>
+<span id="cb17-11"><a href="#cb17-11"></a>      jobs</span>
+<span id="cb17-12"><a href="#cb17-12"></a>    <span class="kw">WHERE</span></span>
+<span id="cb17-13"><a href="#cb17-13"></a>      【空欄】</span>
+<span id="cb17-14"><a href="#cb17-14"></a>  ) <span class="kw">AS</span> job_name</span>
+<span id="cb17-15"><a href="#cb17-15"></a><span class="kw">FROM</span></span>
+<span id="cb17-16"><a href="#cb17-16"></a>  characters</span>
+<span id="cb17-17"><a href="#cb17-17"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb17-18"><a href="#cb17-18"></a>  character_id;</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>job_id = characters.job_id</code>
+      (または <code>jobs.job_id = characters.job_id</code>)</span></li>
+      </ul></li>
+      <li><p><strong>w10</strong> スキーマの <strong>guilds</strong> テーブルには
+      <strong>guild_id</strong>、<strong>name</strong>、<strong>owner_id</strong>
+      があり、<strong>owner_id</strong> は <strong>characters</strong> テーブルの主キー
+      <strong>character_id</strong> を参照している。<strong>characters</strong> テーブルの
+      <strong>name</strong> にはキャラクタ名が格納されている。各ギルドの所有者の名前を
+      <strong>owner_name</strong> として取得する次の SQL について、空欄に入る条件式を答えよ。</p>
+      <div class="sourceCode" id="cb18" data-caption="定着確認"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
+<span id="cb18-2"><a href="#cb18-2"></a></span>
+<span id="cb18-3"><a href="#cb18-3"></a><span class="kw">SELECT</span></span>
+<span id="cb18-4"><a href="#cb18-4"></a>  guild_id,</span>
+<span id="cb18-5"><a href="#cb18-5"></a>  name,</span>
+<span id="cb18-6"><a href="#cb18-6"></a>  owner_id,</span>
+<span id="cb18-7"><a href="#cb18-7"></a>  (</span>
+<span id="cb18-8"><a href="#cb18-8"></a>    <span class="kw">SELECT</span></span>
+<span id="cb18-9"><a href="#cb18-9"></a>      name</span>
+<span id="cb18-10"><a href="#cb18-10"></a>    <span class="kw">FROM</span></span>
+<span id="cb18-11"><a href="#cb18-11"></a>      characters</span>
+<span id="cb18-12"><a href="#cb18-12"></a>    <span class="kw">WHERE</span></span>
+<span id="cb18-13"><a href="#cb18-13"></a>      【空欄】</span>
+<span id="cb18-14"><a href="#cb18-14"></a>  ) <span class="kw">AS</span> owner_name</span>
+<span id="cb18-15"><a href="#cb18-15"></a><span class="kw">FROM</span></span>
+<span id="cb18-16"><a href="#cb18-16"></a>  guilds</span>
+<span id="cb18-17"><a href="#cb18-17"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb18-18"><a href="#cb18-18"></a>  guild_id;</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>character_id = guilds.owner_id</code>
+      (または <code>characters.character_id = guilds.owner_id</code>)</span></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="3.3" id="サブクエリを利用する場合の注意点"><span
+      class="header-section-number">3.3</span> サブクエリを利用する場合の注意点</h2>
+      <p>サブクエリを記述する際には「<strong>外側のクエリが、サブクエリの実行結果としてどのようなデータを期待しているか</strong>」を意識する必要があります。</p>
+      <p>これまでの例では、サブクエリの実行結果を「<strong>単一のスカラー値</strong>」または「<strong>スカラー値の集合</strong>」として利用してきました。いずれの場合も、サブクエリが返す結果セットのカラム数は
+      1 である必要がありました。</p>
+      <p>そのため、サブクエリが <strong>複数のカラム</strong>
+      を返すように記述すると、次のようなエラーが発生します。</p>
+      <pre><code>psql:&lt;stdin&gt;:XX: ERROR:  副問い合わせは1列のみを返さなければなりません</code></pre>
+      <p>英語環境では、次のように表示されます。</p>
+      <pre><code>psql:&lt;stdin&gt;:XX: ERROR:  subquery must return only one column</code></pre>
+      <hr />
+      <p>また、カラム数が 1
+      であっても、サブクエリが返すレコード数によってはエラーが発生します。実際に、単一のスカラー値が期待される箇所で、サブクエリが
+      <strong>複数のレコード</strong> を返すと、次のようなエラーが発生します。</p>
+      <pre><code>psql:&lt;stdin&gt;:XX: ERROR:  式として使用された副問い合わせが2行以上の行を返しました</code></pre>
+      <p>英語環境では、次のように表示されます。</p>
+      <pre><code>psql:&lt;stdin&gt;:XX: ERROR:  more than one row returned by a subquery used as an expression</code></pre>
+      <p>たとえば、<code>WHERE job_id IN ( SELECT ... )</code> では、複数の <strong>job_id</strong>
+      を検索条件として利用できるため、サブクエリが複数のレコードを返しても問題ありません。</p>
+      <p>一方、<code>WHERE job_id = ( SELECT ... )</code> では、<strong>job_id</strong>
+      と比較するための単一の値が必要になります。そのため、サブクエリは最大で 1
+      レコードを返すように記述する必要があります。該当するレコードが存在しない場合は、サブクエリの値は
+      <code>NULL</code> となります。</p>
+      <div class="note type-senior">
+      <p><strong>補足</strong></p>
+      <p>ここまでの説明では、サブクエリの実行結果を単一の値や値の集合として利用するケースを扱ってきました。</p>
+      <p>サブクエリの実行結果は「表」として利用することもできます。たとえば、<code>FROM ( SELECT ... )</code>
+      のように記述する場合は、<strong>複数のカラムや複数のレコードで構成される結果セットを、外側のクエリの検索対象として利用できます</strong>。</p>
+      </div>
+      <div class="prompts">
+      <ul>
+      <li>SQL
+      において、サブクエリの実行結果を「スカラー値」や「スカラー値の集合」として扱うとは、どういうことですか？
+      サブクエリが返す結果セットのカラム数やレコード数に着目して、丁寧に解説してください。</li>
+      <li>SQL の <code>FROM</code>
+      句にサブクエリを記述すると、その実行結果を「表」として利用できると聞きました。どのような場面で役立つのか、具体例を交えて解説してください。</li>
+      </ul>
+      </div>
+      <h3 data-number="3.3.1" id="定着確認-2"><span class="header-section-number">3.3.1</span>
+      定着確認</h3>
+      <ul>
+      <li><p>次の SQL
+      において、サブクエリが返す結果セットの「カラム数」と、複数のレコードを返すことが「許容される」か「許容されない」かを答えよ。</p>
+      <div class="sourceCode" id="cb23" data-caption="定着確認"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb23-1"><a href="#cb23-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
+<span id="cb23-2"><a href="#cb23-2"></a></span>
+<span id="cb23-3"><a href="#cb23-3"></a><span class="kw">SELECT</span> name</span>
+<span id="cb23-4"><a href="#cb23-4"></a><span class="kw">FROM</span> characters</span>
+<span id="cb23-5"><a href="#cb23-5"></a><span class="kw">WHERE</span> job_id <span class="op">=</span> (</span>
+<span id="cb23-6"><a href="#cb23-6"></a>  <span class="kw">SELECT</span> job_id</span>
+<span id="cb23-7"><a href="#cb23-7"></a>  <span class="kw">FROM</span> jobs</span>
+<span id="cb23-8"><a href="#cb23-8"></a>  <span class="kw">WHERE</span> name <span class="op">=</span> <span class="st">&#39;Priest&#39;</span></span>
+<span id="cb23-9"><a href="#cb23-9"></a>);</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked">カラム数は「1」、複数レコードを返すことは「許容されない」。<code>=</code>
+      で比較するための単一の値が必要。</span></li>
+      </ul></li>
+      <li><p>上記の問題について、サブクエリが返す値が <code>NULL</code>
+      のときの挙動として、最も適切なものを選び、番号で答えよ。</p>
+      <ol type="1">
+      <li><code>NULL</code> とは比較できないため、エラーになる。</li>
+      <li><code>WHERE</code> 句の条件が <code>TRUE</code>
+      となり、すべてのレコードが取得される。</li>
+      <li><code>WHERE</code> 句の条件が <code>FALSE</code> となり、結果は 0 レコードになる。</li>
+      <li><code>WHERE</code> 句の条件が <code>UNKNOWN</code> となり、結果は 0 レコードになる。</li>
+      </ol>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">4</span></li>
+      <li><strong>解説</strong>: <span class="masked"><code>job_id = NULL</code> の評価結果は
+      <code>UNKNOWN</code> となります。<code>WHERE</code> 句では、条件の評価結果が <code>TRUE</code>
+      のレコードだけが取得されるため、エラーにはならず、結果は0レコードになります。</span></li>
+      </ul></li>
+      <li><p>次の SQL
+      において、サブクエリが返す結果セットの「カラム数」と、複数のレコードを返すことが「許容される」か「許容されない」かを答えよ。</p>
+      <div class="sourceCode" id="cb24" data-caption="定着確認"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb24-1"><a href="#cb24-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
+<span id="cb24-2"><a href="#cb24-2"></a></span>
+<span id="cb24-3"><a href="#cb24-3"></a><span class="kw">SELECT</span> name</span>
+<span id="cb24-4"><a href="#cb24-4"></a><span class="kw">FROM</span> characters</span>
+<span id="cb24-5"><a href="#cb24-5"></a><span class="kw">WHERE</span> job_id <span class="kw">IN</span> (</span>
+<span id="cb24-6"><a href="#cb24-6"></a>  <span class="kw">SELECT</span> job_id</span>
+<span id="cb24-7"><a href="#cb24-7"></a>  <span class="kw">FROM</span> jobs</span>
+<span id="cb24-8"><a href="#cb24-8"></a>  <span class="kw">WHERE</span> name <span class="kw">IN</span> (<span class="st">&#39;Wizard&#39;</span>, <span class="st">&#39;Priest&#39;</span>)</span>
+<span id="cb24-9"><a href="#cb24-9"></a>);</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked">カラム数は「1」、複数レコードを返すことも「許容される」。<code>IN</code>
+      は、集合に対して job_id が含まれるかを判定。</span></li>
+      </ul></li>
+      <li><p>次の SQL
+      において、サブクエリが返す結果セットの「カラム数」と、複数のレコードを返すことが「許容される」か「許容されない」かを答えよ。</p>
+      <div class="sourceCode" id="cb25" data-caption="定着確認"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb25-1"><a href="#cb25-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
+<span id="cb25-2"><a href="#cb25-2"></a></span>
+<span id="cb25-3"><a href="#cb25-3"></a><span class="kw">SELECT</span></span>
+<span id="cb25-4"><a href="#cb25-4"></a>  name,</span>
+<span id="cb25-5"><a href="#cb25-5"></a>  (</span>
+<span id="cb25-6"><a href="#cb25-6"></a>    <span class="kw">SELECT</span> name</span>
+<span id="cb25-7"><a href="#cb25-7"></a>    <span class="kw">FROM</span> jobs</span>
+<span id="cb25-8"><a href="#cb25-8"></a>    <span class="kw">WHERE</span> job_id <span class="op">=</span> characters.job_id</span>
+<span id="cb25-9"><a href="#cb25-9"></a>  ) <span class="kw">AS</span> job_name</span>
+<span id="cb25-10"><a href="#cb25-10"></a><span class="kw">FROM</span> characters;</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span
+      class="masked">カラム数は「1」、複数レコードを返すことは「許容されない」。外側の各レコードの
+      <strong>job_name</strong> に出力する単一の値が必要。</span></li>
+      </ul></li>
+      <li><p>次の SQL は、サブクエリが返すレコードが 1
+      件だけであってもエラーになる。その原因を答えよ。</p>
+      <div class="sourceCode" id="cb26" data-caption="定着確認"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb26-1"><a href="#cb26-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
+<span id="cb26-2"><a href="#cb26-2"></a></span>
+<span id="cb26-3"><a href="#cb26-3"></a><span class="kw">SELECT</span> name</span>
+<span id="cb26-4"><a href="#cb26-4"></a><span class="kw">FROM</span> characters</span>
+<span id="cb26-5"><a href="#cb26-5"></a><span class="kw">WHERE</span> job_id <span class="kw">IN</span> (</span>
+<span id="cb26-6"><a href="#cb26-6"></a>  <span class="kw">SELECT</span> job_id, name</span>
+<span id="cb26-7"><a href="#cb26-7"></a>  <span class="kw">FROM</span> jobs</span>
+<span id="cb26-8"><a href="#cb26-8"></a>  <span class="kw">WHERE</span> name <span class="op">=</span> <span class="st">&#39;Priest&#39;</span></span>
+<span id="cb26-9"><a href="#cb26-9"></a>);</span></code></pre></div>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">サブクエリが <strong>job_id</strong> と
+      <strong>name</strong>
+      の2カラムを返すため。ここでは、複数のレコードを返すことはできるが、カラム数は 1
+      である必要がある。</span></li>
+      </ul></li>
+      <li><p>🏅 応用情報技術者試験 令和 4 年度秋期 午前 <a
+      href="https://www.ap-siken.com/kakomon/04_aki/q28.html">問28</a></p></li>
+      <li><p>🏅 基本情報技術者試験 平成 28 年度秋期 午後 <a
+      href="https://www.fe-siken.com/kakomon/28_aki/pm03.html">問3 設問3</a></p></li>
+      </ul>
+      <h3 data-number="3.3.2" id="sqlドリル-1"><span class="header-section-number">3.3.2</span>
+      SQLドリル💻</h3>
+      <p>やや難易度の高い問題も含まれているため、数分考えても解決しない場合は、<i class="fa-brands fa-github"></i><a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/10/drill">解答例</a>
+      を参照して理解してください。そのうえで、必ず自分で SQL を書き直してみてください。</p>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p>解答例を見て「分かった」と感じても、実際に SQL
+      を記述できない場合、それは理解できているのではなく <strong>理解したという錯覚</strong>
+      に陥っているだけです。注意してください。</p>
+      </div>
+      <ul>
+      <li><p><code>ex-02_1.sql</code> 👉 <strong>items</strong>
+      テーブルから「どのキャラも所持していないアイテム」を抽出し、次のような結果セットを得るような
+      SQL 文を記述せよ (<strong>item_id</strong> の昇順で整列すること)。ただし、結合 (
+      <code>JOIN</code> ) ではなくサブクエリを用いた SQL 文とすること。</p>
+      <pre><code>item_id |     name      |   description    
+---------+---------------+------------------
+      4 | Giga Potion   | 単体HPを完全回復
+      8 | Paralyze Cure | 麻痺状態を回復</code></pre></li>
+      <li><p><code>ex-02_2.sql</code> 👉 <strong>items</strong>
+      テーブルから「全キャラクタを通算した所持数量の合計が 5
+      個以下であるアイテム」を抽出し、次のような結果セットを得るような SQL
+      文を記述せよ。ただし、結合ではなくサブクエリを用いた SQL 文とすること。</p>
+      <pre><code>item_id |       name       |     description      
+---------+------------------+----------------------
+      2 | High Potion      | 単体HPを中回復
+      3 | Mega Potion      | 単体HPを大回復
+      4 | Giga Potion      | 単体HPを完全回復
+      6 | High Mana Potion | 単体MPを大回復
+      8 | Paralyze Cure    | 麻痺状態を回復
+     12 | Climbing Rope    | 崖や段差を乗り越える</code></pre></li>
+      <li><p><code>ex-02_3.sql</code> 👉 <strong>characters</strong>
+      テーブルから、どのギルドにも所属していないキャラクタを抽出し、次のような結果セットを得るような
+      SQL 文を記述せよ。ただし、結合ではなくサブクエリを用いた SQL 文とすること。</p>
+      <pre><code>character_id |  name   |     deleted_at      
+--------------+---------+---------------------
+            3 | Charlie | 
+            4 | Tom     | 
+            5 | Ivan    |
+            9 | Walter  | 2023-08-31 07:10:00
+           18 | Carol   |</code></pre></li>
+      <li><p><code>ex-02_4.sql</code> 👉 <strong>characters</strong> テーブルから「ジョブが Wizard
+      または Priest のキャラクタ (ただし、<strong>deleted_at</strong> が <code>NULL</code> のみ)
+      」を抽出し、次のような結果セットを得るような SQL
+      文を記述せよ。ただし、結合ではなくサブクエリを用いた SQL 文とすること。</p>
+      <pre><code>character_id |  name   | job_id | deleted_at 
+--------------+---------+--------+------------
+            1 | Marvin  |      5 |
+            3 | Charlie |      6 |
+            6 | Alice   |      5 |
+           11 | Ellen   |      6 |
+           13 | Mallet  |      6 |
+           18 | Carol   |      5 |
+           19 | Jack    |      6 |</code></pre></li>
+      <li><p><code>ex-02_5.sql</code> 👉 <strong>items</strong>
+      テーブルから「所持しているキャラクタの人数が 2
+      名以下であるアイテム」を抽出し、次のような結果セットを得るような SQL
+      文を記述せよ。ただし、結合ではなくサブクエリを用いた SQL 文とすること。</p>
+      <ul>
+      <li><p><strong>ヒント</strong>: サブクエリで COUNT と HAVING を利用</p>
+      <pre><code>item_id |     name      |     description      
+---------+---------------+----------------------
+      2 | High Potion   | 単体HPを中回復
+      4 | Giga Potion   | 単体HPを完全回復
+      8 | Paralyze Cure | 麻痺状態を回復
+     12 | Climbing Rope | 崖や段差を乗り越える</code></pre></li>
+      </ul></li>
+      <li><p><code>ex-02_6.sql</code> 👉 <strong>items</strong>
+      テーブルから「重量が最大のもの」を抽出し、次のような結果セットを得るような SQL
+      文を記述せよ。ただし、結合ではなくサブクエリを用いた SQL 文とすること。</p>
+      <pre><code>item_id |     name      | weight_kg |     description      
+---------+---------------+-----------+----------------------
+      11 | Torch         |       1.5 | 洞窟内を明るく照らす
+      12 | Climbing Rope |       1.5 | 崖や段差を乗り越える</code></pre></li>
+      <li><p><code>ex-02_7.sql</code> 👉
+      各キャラクタが所持するアイテム種類数を集計し、次のような結果セットを得るような SQL
+      を記述せよ。ただし、結合ではなくサブクエリを用いた SQL とすること。</p>
+      <ul>
+      <li><strong>ヒント</strong>: SELECT句で相関サブクエリを使用</li>
+      </ul>
+      <pre><code>character_id |  name   | item_kinds 
+--------------+---------+------------
+            1 | Marvin  |          3
+            2 | Zach    |          2
+            3 | Charlie |          2
+            4 | Tom     |          1
+            5 | Ivan    |          2
+            6 | Alice   |          3
+            7 | Trudy   |          3
+            8 | Bob     |          0
+            9 | Walter  |          4
+～～以下略～～</code></pre></li>
+      </ul>
+      <h1 data-number="4" id="内部結合"><span class="header-section-number">4</span> 内部結合</h1>
+      <p>先のセクションでは、データが複数のテーブルに分散して存在しているとき、それらを組み合わせて情報を引き出すための方法のひとつとして「<strong>サブクエリ</strong>」について学びました。</p>
+      <p>同様に、複数のテーブルを対象に情報を引き出す方法として「<strong>結合</strong>」があります。結合には、大きくわけて</p>
+      <ol type="1">
+      <li><strong>内部結合</strong> ( <code>INNER JOIN</code> )</li>
+      <li><strong>外部結合</strong> ( <code>OUTER JOIN</code> )</li>
+      <li><strong>直積</strong> ( <code>CROSS JOIN</code> )</li>
+      </ol>
+      <p>の 3 つが存在します。</p>
+      <p>まずは、シンプルで使用頻度も高い「<strong><u>内部結合</u></strong>」について学んでいきます。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>このセクションの学習内容は、教科書『SQL 第2版 ゼロからはじめるデータベース操作』の
+      <strong>第7章の「7-2 結合」(pp.233–238)</strong> に対応しています。</p>
+      <p>ウェブテキストと並行して教科書を読み、掲載されている SQL
+      文を実際に記述・実行することで、学習内容への理解をさらに深めることができます。</p>
+      </div>
+      <h2 data-number="4.1" id="内部結合の概要"><span class="header-section-number">4.1</span>
+      内部結合の概要</h2>
+      <p><strong>内部結合</strong> (<code>INNER JOIN</code>)
+      は、指定した結合条件に基づいて、<strong>複数のテーブルから条件を満たす行どうしを組み合わせた表を生成します</strong>。内部結合には、次のような特徴があります。</p>
+      <ul>
+      <li>結合条件を満たす行の組 (＝結合条件の評価結果が <code>TRUE</code> となる行の組)
+      のみが結果セットに含まれる。</li>
+      <li><strong>テーブル間で対応するデータが揃っている行だけを取得したい場合</strong>
+      に利用される。</li>
+      </ul>
+      <p>文章だけではイメージしづらいため、ここからは具体例を見ていきます。以下では、次に示す
+      <strong>jobs</strong> と <strong>characters</strong> の 2
+      つのテーブルが存在するものとします。</p>
+      <p><strong>▼ jobs テーブル</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>job_id</u></th>
+      <th style="text-align: center;">name</th>
+      <th style="text-align: center;">attack_gain</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">Fighter</td>
+      <td style="text-align: center;">3</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: center;">Monk</td>
+      <td style="text-align: center;">4</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: center;">Ninja</td>
+      <td style="text-align: center;">5</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: center;">Samurai</td>
+      <td style="text-align: center;">3</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">5</td>
+      <td style="text-align: center;">Priest</td>
+      <td style="text-align: center;">0</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">6</td>
+      <td style="text-align: center;">Wizard</td>
+      <td style="text-align: center;">-1</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>▼ characters テーブル</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;"><u>character_id</u></th>
+      <th style="text-align: center;">name</th>
+      <th style="text-align: center;">level</th>
+      <th style="text-align: center;">job_id</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">Marvin</td>
+      <td style="text-align: center;">35</td>
+      <td style="text-align: center;">5</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: center;">Zach</td>
+      <td style="text-align: center;">62</td>
+      <td style="text-align: center;">3</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: center;">Charlie</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;"></td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: center;">Tom</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">1</td>
+      </tr>
+      </tbody>
+      </table>
+      <ul>
+      <li>ここでは、内部結合の仕組みを説明するために、演習用の <strong>w10.characters</strong>
+      とは異なり、<strong>characters.job_id</strong>
+      に「非NULL制約」は設定されていないものとします。</li>
+      </ul>
+      <p>各テーブルの主キーは下線で示しています。また、<strong>characters.job_id</strong>
+      には、次のような <strong>外部キー制約</strong> が設定されているものとします。</p>
+      <div class="sourceCode" id="cb34" data-caption="外部キー制約"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb34-1"><a href="#cb34-1"></a>job_id <span class="dt">INTEGER</span> <span class="kw">REFERENCES</span> jobs (job_id)</span></code></pre></div>
+      <p>このとき、<code>characters.job_id = jobs.job_id</code> を結合条件として
+      <strong>内部結合</strong> を行うと、次のような結果セットが得られます。</p>
+      <p><strong>▼ 内部結合の結果セット</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th style="text-align: center;">character_id</th>
+      <th style="text-align: center;">character_name</th>
+      <th style="text-align: center;">level</th>
+      <th style="text-align: center;">job_id</th>
+      <th style="text-align: center;">job_name</th>
+      <th style="text-align: center;">attack_gain</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">Marvin</td>
+      <td style="text-align: center;">35</td>
+      <td style="text-align: center;">5</td>
+      <td style="text-align: center;">Priest</td>
+      <td style="text-align: center;">0</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: center;">Zach</td>
+      <td style="text-align: center;">62</td>
+      <td style="text-align: center;">3</td>
+      <td style="text-align: center;">Ninja</td>
+      <td style="text-align: center;">5</td>
+      </tr>
+      <tr>
+      <td style="text-align: center;">4</td>
+      <td style="text-align: center;">Tom</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">Fighter</td>
+      <td style="text-align: center;">3</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>内部結合では、<strong>対応づけに成功した行の組だけ</strong> (＝結合条件の評価結果が
+      <code>TRUE</code> となる行の組だけ)
+      が結果セットに含まれます。そのため、次の点に注意してください。</p>
+      <ul>
+      <li>どのキャラからも参照されていないジョブ (Monk や Wizard など)
+      は、結果セットに含まれません。</li>
+      <li><strong>job_id</strong> が <code>NULL</code> であるキャラクタ (Charlie)
+      も、結果セットに含まれません。
+      <ul>
+      <li><code>NULL</code> を含む <code>=</code> による比較の結果は <code>UNKNOWN</code>
+      となるため、結合条件を満たしません。</li>
+      </ul></li>
+      </ul>
+      <p>このような特性から、内部結合は、SQLドリルの <code>ex-02_1.sql</code>
+      のように「<strong>どのキャラも所持していないアイテムを抽出する</strong>」あるいは「<strong>どのキャラも就いていないジョブを抽出する</strong>」といった、対応するデータが存在しない行を直接抽出する用途には適していません。この点が、次回講義で扱う
+      <strong>外部結合</strong> との大きな違いになります。</p>
+      <p>なお、ここでは、<strong>主キー</strong> (<strong>jobs.job_id</strong>) と
+      <strong>それを参照する外部キー</strong> (<strong>characters.job_id</strong>)
+      の値が等しいことを結合条件としていますが、結合条件に使用するカラムが、必ずしも主キーと外部キーの関係にある必要はありません。</p>
+      <h3 data-number="4.1.1" id="定着確認-3"><span class="header-section-number">4.1.1</span>
+      定着確認</h3>
+      <ul>
+      <li>内部結合では、結合条件の評価結果が <code>FALSE</code> または <code>UNKNOWN</code>
+      となる行は結果セットに含まれない。この説明は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切である。</span></li>
+      </ul></li>
+      <li>CHECK 制約では、条件の評価結果が <code>FALSE</code>
+      となる場合に制約違反となる。一方、評価結果が <code>UNKNOWN</code>
+      となる場合は制約違反とはならない。この説明は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切である。</span></li>
+      </ul></li>
+      <li>内部結合は、主キーと、それを参照している外部キーのみが、結合条件に使用可能である。この説明は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="4.2" id="内部結合のsql構文"><span class="header-section-number">4.2</span>
+      内部結合のSQL構文</h2>
+      <p><strong>内部結合</strong>は SQL の <code>FROM</code> 句において、<code>INNER JOIN</code> と
+      <code>ON</code> というキーワードを用いて指定します。たとえば、characters と jobs
+      を「<strong>job_id</strong>」で内部結合する場合、次のような SQL を記述します。</p>
+      <ul>
+      <li>演習環境で実行し、実際に、どのような結果セットが得られるかを確認してください。</li>
+      </ul>
+      <div class="sourceCode" id="cb35"
+      data-caption="select-join_01.sql（job_idによるcharactersとjobsの内部結合）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb35-1"><a href="#cb35-1"></a><span class="kw">SELECT</span></span>
+<span id="cb35-2"><a href="#cb35-2"></a>  character_id,</span>
+<span id="cb35-3"><a href="#cb35-3"></a>  characters.name, <span class="co">-- ◀ 注目</span></span>
+<span id="cb35-4"><a href="#cb35-4"></a>  <span class="kw">level</span>,</span>
+<span id="cb35-5"><a href="#cb35-5"></a>  jobs.job_id, <span class="co">-- ◀ 注目</span></span>
+<span id="cb35-6"><a href="#cb35-6"></a>  jobs.name, <span class="co">-- ◀ 注目</span></span>
+<span id="cb35-7"><a href="#cb35-7"></a>  attack_gain</span>
+<span id="cb35-8"><a href="#cb35-8"></a><span class="kw">FROM</span></span>
+<span id="cb35-9"><a href="#cb35-9"></a>  characters</span>
+<span id="cb35-10"><a href="#cb35-10"></a>  <span class="kw">INNER</span> <span class="kw">JOIN</span> jobs <span class="kw">ON</span> characters.job_id <span class="op">=</span> jobs.job_id; <span class="co">-- ◀ 注目</span></span></code></pre></div>
+      <ul>
+      <li>基本的に内部結合では <code>characters INNER JOIN jobs</code>
+      と記述しても、<code>JOIN</code> 前後のテーブルの順番を入れ替えて
+      <code>jobs INNER JOIN characters</code> と記述しても結合される行の組合せは同じとなります
+      (結合の順番は結果に影響しません)。
+      <ul>
+      <li>ただし、テーブルの記述順が内部的な実行計画に影響を与えることがあります。また、<code>ORDER BY</code>
+      句を指定しない場合、結果セットの <span class="masked">並び順</span>
+      が変わることがあります。</li>
+      </ul></li>
+      </ul>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p>ここで、注意してほしいのが <code>SELECT</code> 句の記述です。<strong>name</strong> や
+      <strong>job_id</strong>
+      のように<u>両方のテーブルに「同名のカラム」が存在している場合</u>は「<strong><u>どちらのテーブルに存在するカラムであるか</u></strong>」を明示する必要があります。</p>
+      <p>もし、<strong>第03行目</strong> で、<code>characters.name</code> ではなく <code>name</code>
+      だけを指定すると、次のようなエラーが発生します。</p>
+      <pre><code>psql:&lt;stdin&gt;:XX: ERROR:  列参照&quot;name&quot;は曖昧です</code></pre>
+      </div>
+      <p>一方で、<strong>level</strong>
+      のように、結合対象のテーブル間でカラム名が重複していない場合は、そのまま指定することができます。ただし、将来的にカラムが追加される可能性があることや、可読性・識別性の観点から
+      <span class="masked">テーブル名を明示する書き方が推奨</span>
+      されます。その際、実務では次のセクションで説明するように、テーブルの別名
+      (<strong>エイリアス</strong>) が用いられます。</p>
+      <div class="balloon char-01 face-04 tone-blue">
+      <p>ここでは 2つのテーブルを結合していますが、実務では
+      <strong>数個から十数個のテーブルを同時に結合すること</strong>
+      もあります。このような状況でテーブル名を省略してカラムを指定すると SQL
+      の可読性や保守性が著しく低下します。</p>
+      </div>
+      <p>なお、SQL標準 (PostgreSQL を含む) では、<code>INNER JOIN</code> を <code>JOIN</code>
+      のように省略表記することもできます。</p>
+      <div class="prompts">
+      <ul>
+      <li>RDB における「実行計画」とはなんですか。初心者向けにざっくりと概要を教えてください。</li>
+      </ul>
+      </div>
+      <h3 data-number="4.2.1" id="定着確認-4"><span class="header-section-number">4.2.1</span>
+      定着確認</h3>
+      <ul>
+      <li>内部結合 (<code>INNER JOIN</code>) においては、<code>table_1 INNER JOIN table_2</code> と
+      <code>table_2 INNER JOIN table_1</code>
+      のように、結合するテーブルの記述順を入れ替えたとき、結果セットの正味の内容が変わる。この説明は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
+      </ul></li>
+      <li>内部結合 (<code>INNER JOIN</code>)
+      では、3つ以上のテーブルを同時に結合することはできない。この説明は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
+      </ul></li>
+      <li>標準SQLでは <code>OUTER JOIN</code> を <code>JOIN</code>
+      のように略表記できる。この説明は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
+      </ul></li>
+      <li><strong>characters</strong> テーブル と <strong>jobs</strong>
+      テーブルの両方に、<strong>name</strong>
+      という同名のカラムが存在する。この2つのテーブルを内部結合するとき、<code>SELECT</code> 句で
+      <strong>characters</strong> の <code>name</code> を指定する書き方を答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked"><code>characters.name</code></span></li>
+      </ul></li>
+      </ul>
+      <p>次の2問では、内部結合を <code>FROM A, B WHERE A.id = B.id</code>
+      の形で記述しています。この書き方は、<code>FROM A JOIN B ON A.id = B.id</code>
+      と同じ意味になります。</p>
+      <ul>
+      <li><p>🏅 基本情報技術者試験 平成 31 年度春期 午前 <a
+      href="https://www.fe-siken.com/kakomon/31_haru/q29.html">問29</a></p></li>
+      <li><p>🏅 基本情報技術者試験 平成 28 年度秋期 午前 <a
+      href="https://www.fe-siken.com/kakomon/28_aki/q29.html">問29</a></p></li>
+      </ul>
+      <h2 data-number="4.3" id="内部結合のsql構文-エイリアス使用"><span
+      class="header-section-number">4.3</span> 内部結合のSQL構文 (エイリアス使用)</h2>
+      <p>さきほどの <strong>select-join_01.sql</strong> は、PostgreSQL
+      では、次のように記述することもできます。本科目では保守性と可読性の関係から、原則として
+      <code>INNER JOIN</code> を <code>JOIN</code> と略記し、テーブルには 1 から 2 文字のエイリアス
+      (別名) を設定していきます。</p>
+      <div class="sourceCode" id="cb37"
+      data-caption="select-join_02.sql (結合におけるエイリアスの使用)"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb37-1"><a href="#cb37-1"></a><span class="kw">SELECT</span></span>
+<span id="cb37-2"><a href="#cb37-2"></a>  c.character_id,</span>
+<span id="cb37-3"><a href="#cb37-3"></a>  c.name,</span>
+<span id="cb37-4"><a href="#cb37-4"></a>  c.<span class="kw">level</span>,</span>
+<span id="cb37-5"><a href="#cb37-5"></a>  j.job_id,</span>
+<span id="cb37-6"><a href="#cb37-6"></a>  j.name,</span>
+<span id="cb37-7"><a href="#cb37-7"></a>  j.attack_gain</span>
+<span id="cb37-8"><a href="#cb37-8"></a><span class="kw">FROM</span></span>
+<span id="cb37-9"><a href="#cb37-9"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb37-10"><a href="#cb37-10"></a>  <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id;</span></code></pre></div>
+      <p>ここでは <code>AS c</code> や <code>AS j</code>
+      のように、テーブルに「<strong>1文字のエイリアス (別名)</strong>」を指定していますが <span
+      class="masked">エイリアスは必ずしも1文字である必要はありません</span>。ただし、結合条件やカラムの参照などで繰り返し記述することになるため、実務でも
+      1 ～ 2 文字程度の短いエイリアスがよく用いられます。</p>
+      <h3 data-number="4.3.1" id="定着確認-5"><span class="header-section-number">4.3.1</span>
+      定着確認</h3>
+      <p>過去問では、テーブルの別名を指定する <code>AS</code>
+      が省略されている場合もあります。たとえば、<code>FROM 社員 S1</code> は
+      <code>FROM 社員 AS S1</code> と同じ意味になります。</p>
+      <ul>
+      <li><p>🏅 応用情報技術者試験 平成 23 年度特別 午前 <a
+      href="https://www.ap-siken.com/kakomon/23_toku/q30.html">問30</a></p></li>
+      <li><p>🏅 データベーススペシャリスト試験 令和 2 年度秋期 午前Ⅱ <a
+      href="https://www.db-siken.com/kakomon/02_aki/am2_10.html">問10</a>
+      (相関サブクエリの復習)</p></li>
+      </ul>
+      <h3 data-number="4.3.2" id="sqlドリル-2"><span class="header-section-number">4.3.2</span>
+      SQLドリル💻</h3>
+      <p><strong>create-tables.sql</strong> および <strong>insert-records.sql</strong> で初期化した
+      <strong>items</strong>、<strong>jobs</strong>、<strong>characters</strong>、<strong>guilds</strong>、<strong>guild_characters</strong>、<strong>character_items</strong>、<strong>gold_transfers</strong>
+      を対象として、次の要求を満たす SQL を記述せよ。</p>
+      <ul>
+      <li><p><code>ex-03_1.sql</code> 👉 <strong>characters</strong> と <strong>guilds</strong>
+      テーブルから、次のような結果セットを得るような SQL 文を記述せよ (<strong>guild_id</strong>
+      の昇順で整列すること)。ただし、内部結合を用いた SQL文 とすること。</p>
+      <pre><code>guild_id |  name  | owner_name | owner_level 
+----------+--------+------------+-------------
+        1 | Yamato | Marvin     |          35
+        2 | D.D.D  | Ellen      |          51
+        3 | hameln | Bob        |          33</code></pre></li>
+      <li><p><code>ex-03_2.sql</code> 👉 <code>ex-03_1.sql</code> と同じ結果セットを得る SQL
+      文を記述せよ。ただし、<u>結合を使用せず、サブクエリ (相関サブクエリ) を用いた SQL文
+      とすること</u>。</p></li>
+      <li><p><code>ex-03_3.sql</code> 👉 <strong>characters</strong> と
+      <strong>character_items</strong> テーブルから、次のような結果セットを得るような SQL
+      文を記述せよ (<strong>character_id</strong>、<strong>item_id</strong>
+      の昇順で整列すること)。ただし、内部結合を用いた SQL 文とすること。</p>
+      <pre><code>character_id |  name   | item_id | qty 
+--------------+---------+---------+-----
+            1 | Marvin  |       1 |   2
+            1 | Marvin  |       7 |   1
+            1 | Marvin  |      10 |   1
+            2 | Zach    |       3 |   1
+            2 | Zach    |      11 |   2
+～以下略～</code></pre></li>
+      <li><p><code>ex-03_4.sql</code> 👉 ジョブが <code>Wizard</code> または <code>Priest</code>
+      のキャラクタ (ただし、<strong>deleted_at</strong> が <code>NULL</code> のキャラクタのみ)
+      を抽出し、次のような結果セットを得るような SQL 文を記述せよ。ただし、内部結合を用いた SQL
+      文とすること。</p>
+      <ul>
+      <li><code>ex-02_4.sql</code>
+      では、同様の処理を「サブクエリ」を用いて実装をしている。両者を比較せよ。</li>
+      </ul>
+      <pre><code>character_id |  name   |  job   | deleted_at 
+--------------+---------+--------+------------
+            1 | Marvin  | Priest |
+            3 | Charlie | Wizard |
+            6 | Alice   | Priest |
+          11 | Ellen   | Wizard |
+          13 | Mallet  | Wizard |
+          18 | Carol   | Priest |
+          19 | Jack    | Wizard |</code></pre></li>
+      <li><p><code>ex-03_5.sql</code> 👉 全キャラクタを通算した所持数量の合計が 6
+      個以上であるアイテムを抽出し、次のような結果セットを得る SQL
+      文を記述せよ。ただし、内部結合を用いた SQL 文とすること。</p>
+      <ul>
+      <li>参考: <code>ex-01_5.sql</code> でも同様の処理をしている。</li>
+      </ul>
+      <pre><code>item_id |     name      | 所持総数 
+---------+---------------+----------
+      1 | Potion        |       16
+      5 | Mana Potion   |        9
+      7 | Antidote      |        8
+      9 | Angel Feather |        6
+      10 | Chimera Wing  |        7
+      11 | Torch         |        9</code></pre></li>
+      <li><p><code>ex-03_6.sql</code> 👉
+      各ジョブに就いているキャラクタの人数を集計し、次のような結果セットを得る SQL
+      文を記述せよ。ただし、論理削除済みのキャラクタは除外し (<strong>characters.deleted_at</strong>
+      が <code>NULL</code> のキャラクタのみを集計対象とし)、<strong>job_id</strong>
+      の昇順に整列すること。</p>
+      <pre><code>job_id |   job   | count 
+--------+---------+-------
+      1 | Fighter |     4
+      2 | Monk    |     2
+      3 | Ninja   |     2
+      4 | Samurai |     2
+      5 | Priest  |     3
+      6 | Wizard  |     4</code></pre></li>
+      <li><p><code>ex-03_7.sql</code> 👉 <code>ex-03_6.sql</code>
+      に、次のように全ジョブの合計人数を加えた結果セットを得るような SQL を記述せよ。</p>
+      <ul>
+      <li>ヒント: 全体集計には <code>ROLLUP</code> を利用 (<a
+      href="lecture05.html#rollupによる全体集計">第05回講義</a>)</li>
+      </ul>
+      <pre><code>job_id |   job   | count 
+--------+---------+-------
+      1 | Fighter |     4
+      2 | Monk    |     2
+      3 | Ninja   |     2
+      4 | Samurai |     2
+      5 | Priest  |     3
+      6 | Wizard  |     4
+        | (Total) |    17</code></pre></li>
+      </ul>
+      <h2 data-number="4.4" id="つ以上のテーブルの内部結合"><span
+      class="header-section-number">4.4</span> 3つ以上のテーブルの内部結合</h2>
+      <p>内部結合 ( <code>INNER JOIN</code> )
+      では、<strong>3つ以上のテーブル</strong>を対象に結合することもできます。例として、次に示す論理ER図のような関係をもつ
+      <strong>characters</strong>、<strong>character_items</strong>、<strong>items</strong> という 3
+      つのテーブルを結合することを考えていきます。</p>
+      <figure>
+      <img src="figs/10/LER-02.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>ここで <strong>character_items</strong>
+      は、キャラクタとアイテムの関係を表す「<strong>中間テーブル</strong>」となっています。これらの3つのテーブルを結合し、キャラクタ名、アイテム名、所持数の一覧を得るには、以下のような
+      SQL を記述します。</p>
+      <ul>
+      <li><strong>第08行目</strong> から <strong>第10行目</strong>
+      が「内部結合」に関する記述になります。複数の JOIN
+      が連続すると、構文のまとまりが把握しづらくなります。各 JOIN と、それに対応する ON
+      句をひとまとまりとして捉え、じっくりと読み解いてください。</li>
+      </ul>
+      <div class="sourceCode" id="cb44" data-caption="select-join_03.sql"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb44-1"><a href="#cb44-1"></a><span class="kw">SELECT</span></span>
+<span id="cb44-2"><a href="#cb44-2"></a>  c.character_id,</span>
+<span id="cb44-3"><a href="#cb44-3"></a>  c.name <span class="kw">AS</span> <span class="ot">&quot;character&quot;</span>,</span>
+<span id="cb44-4"><a href="#cb44-4"></a>  i.item_id,</span>
+<span id="cb44-5"><a href="#cb44-5"></a>  i.name <span class="kw">AS</span> <span class="ot">&quot;item&quot;</span>,</span>
+<span id="cb44-6"><a href="#cb44-6"></a>  ci.qty</span>
+<span id="cb44-7"><a href="#cb44-7"></a><span class="kw">FROM</span></span>
+<span id="cb44-8"><a href="#cb44-8"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb44-9"><a href="#cb44-9"></a>  <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> c.character_id <span class="op">=</span> ci.character_id</span>
+<span id="cb44-10"><a href="#cb44-10"></a>  <span class="kw">JOIN</span> items <span class="kw">AS</span> i <span class="kw">ON</span> i.item_id <span class="op">=</span> ci.item_id</span>
+<span id="cb44-11"><a href="#cb44-11"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb44-12"><a href="#cb44-12"></a>  c.character_id,</span>
+<span id="cb44-13"><a href="#cb44-13"></a>  i.item_id;</span></code></pre></div>
+      <p>実行結果は、次のようになります。実際に試してみてください。</p>
+      <pre><code> character_id | character | item_id |       item       | qty 
+--------------+-----------+---------+------------------+-----
+            1 | Marvin    |       1 | Potion           |   2
+            1 | Marvin    |       7 | Antidote         |   1
+            1 | Marvin    |      10 | Chimera Wing     |   1
+            2 | Zach      |       3 | Mega Potion      |   1
+            2 | Zach      |      11 | Torch            |   2
+            3 | Charlie   |       6 | High Mana Potion |   1
+            3 | Charlie   |       9 | Angel Feather    |   2
+            4 | Tom       |       1 | Potion           |   1
+ ～以下略～</code></pre>
+      <p>先に述べたように、内部結合は「<strong>どの組み合わせで結合するか
+      (結合条件)</strong>」が同じであれば、<code>FROM</code>
+      句の書き方をある程度入れ替えても、結果セットの正味の内容は同じものとなります
+      (結果セットに含まれるデータは変わりません)。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>たとえば、 <strong>第08行目</strong> から <strong>第10行目</strong>
+      を以下のように書き換えても、結合される行の組合せは変わらず、同じ結果セットが得られます。</p>
+      <div class="sourceCode" id="cb46" data-caption="内部結合の別記述" data-startFrom="8"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 7;"><span id="cb46-8"><a href="#cb46-8"></a>character_items <span class="kw">AS</span> ci</span>
+<span id="cb46-9"><a href="#cb46-9"></a><span class="kw">JOIN</span> items <span class="kw">AS</span> i <span class="kw">ON</span> ci.item_id <span class="op">=</span> i.item_id</span>
+<span id="cb46-10"><a href="#cb46-10"></a><span class="kw">JOIN</span> characters <span class="kw">AS</span> c <span class="kw">ON</span> ci.character_id <span class="op">=</span> c.character_id</span></code></pre></div>
+      <p>ただし、 <code>ORDER BY</code>
+      を指定していない場合は、行の並び順は変わる可能性があります。</p>
+      </div>
+      <h3 data-number="4.4.1" id="sqlドリル-3"><span class="header-section-number">4.4.1</span>
+      SQLドリル💻</h3>
+      <ul>
+      <li><code>ex-04_1.sql</code> 👉 次に示すような結果セットを得る SQL 文を記述せよ。
+      <ul>
+      <li>整列順は、<strong>guild_id</strong> を昇順とし、同一ギルド内では 所有者 → 非所有者
+      の順に並べ、さらに level を降順で整列すること。</li>
+      <li>論理削除済みのキャラクタは集計から除外すること。</li>
+      </ul>
+      <pre><code>guild_id | guild  | member | level | is_owner 
+----------+--------+--------+-------+----------
+        1 | Yamato | Marvin |    35 | *
+        1 | Yamato | Dave   |    68 |
+        1 | Yamato | Trudy  |    48 |
+        1 | Yamato | Alice  |    42 |
+        2 | D.D.D  | Ellen  |    51 | *
+        2 | D.D.D  | Mallet |    64 |
+        2 | D.D.D  | Zach   |    62 |
+        2 | D.D.D  | Wendy  |    56 |
+        2 | D.D.D  | Eve    |    46 |
+        2 | D.D.D  | Alice  |    42 |
+        3 | hameln | Bob    |    33 | *
+        3 | hameln | Steve  |    70 |
+        3 | hameln | Dave   |    68 |
+        3 | hameln | Jack   |    61 |
+        3 | hameln | Oscar  |    44 |
+(15 行)</code></pre></li>
+      <li><code>ex-04_2.sql</code> 👉 次に示すような結果セットを得る SQL 文を記述せよ。
+      <ul>
+      <li>整列順は、所属人数の降順とすること。</li>
+      <li>論理削除済みのキャラクタは集計から除外すること。</li>
+      <li>内部結合のみで実装する方法、相関サブクエリを併用する方法などがあります。</li>
+      </ul>
+      <pre><code>guild_id |  name  | owner  | member_count | avg_level 
+----------+--------+--------+--------------+-----------
+        2 | D.D.D  | Ellen  |            6 |      53.5
+        3 | hameln | Bob    |            5 |      55.2
+        1 | Yamato | Marvin |            4 |      48.3
+(3 行)</code></pre></li>
+      <li><code>ex-04_3.sql</code> 👉
+      次に示すようにギルドごとにジョブ別の人数を集計した結果セットを得る SQL 文を記述せよ。
+      <ul>
+      <li>第1キーを <strong>guild_id</strong> (昇順)、第2キーを <strong>job_id</strong> (昇順)
+      とすること。</li>
+      <li>論理削除済みのキャラクタは集計から除外すること。</li>
+      </ul>
+      <pre><code>guild_id | guild  |   job   | count 
+----------+--------+---------+-------
+        1 | Yamato | Fighter |     1
+        1 | Yamato | Samurai |     1
+        1 | Yamato | Priest  |     2
+        2 | D.D.D  | Fighter |     1
+        2 | D.D.D  | Ninja   |     2
+        2 | D.D.D  | Priest  |     1
+        2 | D.D.D  | Wizard  |     2
+        3 | hameln | Fighter |     1
+        3 | hameln | Monk    |     1
+        3 | hameln | Samurai |     2
+        3 | hameln | Wizard  |     1
+(11 行)</code></pre></li>
+      </ul>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>0人のジョブも表示したい場合、次回講義で扱う <strong>外部結合</strong> を使用します。</p>
+      </div>
+      <h1 data-number="5" id="授業時間外学習の指示"><span class="header-section-number">5</span>
+      授業時間外学習の指示</h1>
+      <p>🚨<strong>本科目は「学修単位科目」であり、1回の講義あたり「4時間相当」の授業時間外学習が求められる科目です</strong>🏃</p>
+      <ul>
+      <li>次回の講義で「<strong>小テスト❽</strong>」を実施します。
+      <ul>
+      <li>主に <strong>SQLドリル</strong>、<strong>定着確認</strong>、<strong>演習</strong>
+      から出題します。</li>
+      </ul></li>
+      <li><strong>外部結合</strong> ( <code>OUTER JOIN</code> ) について予習しておいてください。
+      <ul>
+      <li>教科書『SQL 第2版 ゼロからはじめるデータベース操作』の <strong>第7章の「7-2
+      結合」のなかの「外部結合」(pp.239–241)</strong> に対応しています。</li>
+      </ul></li>
+      <li>次のYouTube動画がおすすめです。時間があるときに視聴してください。
+      <ul>
+      <li><a
+      href="https://www.youtube.com/watch?v=ft-OviQjSgA">AIが代わりに書く時代に「SQLを学ぶ意味」はあるのか</a>
+      4分17秒</li>
+      <li><a
+      href="https://www.youtube.com/watch?v=RjIYL-g53_g">やらかし注意。SQLでやるな、NoSQLでやるな、を完全整理</a>
+      6分25秒</li>
+      </ul></li>
+      </ul>
+      <hr />
+      <ul>
+      <li>この講義資料を再読・熟読し「不明な用語」や「理解が不十分な用語」があればインターネットや、ChatGPTなどの生成AIを利用して解決してください。また、興味関心を持ったトピックについて、ウェブ、生成AI、YouTube動画などを利用して知識を広げ、理解を深めてください。
+      <ul>
+      <li>特に
+      「<strong>プロンプト例</strong>」を示しているものについては、実際に生成AIにプロンプトを投げ、さらに対話を重ねることで、知識の幅を広げるだけでなく、理解をより深く確かなものにしてください。</li>
+      </ul></li>
+      <li>講義資料内の「<strong>演習</strong>」や「<strong>SQLドリル</strong>」に再度取り組んでください。特に、<strong>SQLドリル</strong>💻
+      は、授業時間中に1回取り組むだけでは定着しないので注意してください。</li>
+      </ul>
+      <!-- ---------------------------------------- -->
+    </main>
+
+    <footer class="markdown-body">
+      <p><a href="https://takeshiwada1980.github.io/DB-2026/">講義資料の Index に移動</a></p>
+    </footer>
+  </body>
+</html>

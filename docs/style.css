@@ -356,6 +356,11 @@ div.note > pre {
   margin-block-end: 0.7em;
 }
 
+/* 箇条書きの本文とコードブロックの間にも、通常と同じ上余白を確保する。 */
+.markdown-body li > pre {
+  margin-block-start: 0.7em;
+}
+
 /* ------- プログラムコード::文字 ------- */
 
 .markdown-body code {
