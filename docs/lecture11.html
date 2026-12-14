@@ -82,11 +82,7 @@ id="toc-内部結合と外部結合を混在させた場合の注意点"><span c
 <li><a href="#完全外部結合-full-outer-join" id="toc-完全外部結合-full-outer-join"><span
 class="toc-section-number">4</span> 完全外部結合 (FULL OUTER JOIN)</a></li>
 <li><a href="#直積-cross-join" id="toc-直積-cross-join"><span class="toc-section-number">5</span>
-直積 (CROSS JOIN)</a>
-<ul>
-<li><a href="#定着確認-結合結果の行数" id="toc-定着確認-結合結果の行数"><span
-class="toc-section-number">5.1</span> 定着確認 (結合結果の行数)</a></li>
-</ul></li>
+直積 (CROSS JOIN)</a></li>
 <li><a href="#非正規化-正規化崩し" id="toc-非正規化-正規化崩し"><span
 class="toc-section-number">6</span> 非正規化 (正規化崩し)</a></li>
 <li><a href="#授業時間外学習の指示" id="toc-授業時間外学習の指示"><span
@@ -117,91 +113,97 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       </ul>
       <h2 data-number="1.1" id="今回の講義の概要と達成目標"><span
       class="header-section-number">1.1</span> 今回の講義の概要と達成目標</h2>
-      <p><a href="lecture09.html#外部キー制約-fk制約">第09回</a>
-      では、外部キー制約を設定して、characters の <code>job_id</code> から jobs
-      の行を参照する方法を学びました。また、<a href="lecture09.html#on-delete-set-null-指定">ON
-      DELETE SET NULL の例</a> では、<code>job_id</code> に <code>NULL</code>
-      を許す場合を扱いました。</p>
-      <p><a href="lecture10.html#内部結合">第10回</a> では、両方の <code>job_id</code>
-      が等しい行を内部結合して、キャラクタ名の横にジョブ名を表示しました。第10回のテーブルでは
-      <code>job_id</code> が必須でしたが、今回は
-      <strong>ジョブ未設定のキャラクタも登録できるテーブル</strong> で、同じ内部結合を試します。</p>
-      <p>では、ジョブ未設定のキャラクタも含めて名簿を表示したい場合や、所属者が 0
-      人のジョブも集計に載せたい場合は、どう記述すればよいでしょうか。今回は、<strong>どの表の行を残したいか</strong>
-      を手掛かりに、外部結合を考えていきます。</p>
-      <p>今回の講義を終えると、次のことができるようになります。</p>
+      <p><a href="lecture10.html#内部結合">第10回講義</a> では、<strong>内部結合</strong> (
+      <code>INNER JOIN</code> ) という <strong>テーブルの結合処理</strong> について学びました。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>内部結合は、<strong>結合条件を満たす行の組み合わせだけ</strong>を結果セットとして得る結合方法でした。</p>
+      <p>例えば「キャラクタ」と「その所持アイテム」の一覧を取得する場合、<strong>内部結合</strong>では
+      <span class="masked">アイテムを何も持っていないキャラクタ</span>
+      を結果セットに含めることはできませんでした。</p>
+      <p>しかし、実際には、アイテムを持っていないキャラクタも含めて一覧を取得したいことがあるハズです。また、2
+      つのテーブルの行の組み合わせを、条件を設けずに片っ端から取得したいこともあるハズです。</p>
+      <p>そのようなときに必要になるのが、今回の講義で学ぶ <strong>外部結合</strong> や
+      <strong>直積</strong> です。</p>
+      </div>
+      <p>今回の講義では、新たに次の4種類のテーブル結合について学んでいきます。</p>
       <ul>
-      <li>対応相手がいなくても残す必要がある行を要件から判断し、左・右・完全外部結合を選んでクエリを記述できる。</li>
-      <li>複数のテーブルを結合する SQL
-      を読み、条件と結合の組み合わせをもとに、どの行が残り、どのカラムが <code>NULL</code>
-      になるかを説明できる。</li>
-      <li>外部結合と集約関数を組み合わせて、対応する明細が 0 件の場合も含めた集計ができる。</li>
-      <li>2つの表から全組み合わせが必要なときに直積を使用し、元の表の行数から結果の行数を求められる。</li>
+      <li><strong>左外部結合</strong> ( <code>LEFT OUTER JOIN</code> )</li>
+      <li><strong>右外部結合</strong> ( <code>RIGHT OUTER JOIN</code> )</li>
+      <li><strong>完全外部結合</strong> ( <code>FULL OUTER JOIN</code> )</li>
+      <li><strong>直積</strong> ( <code>CROSS JOIN</code> )</li>
+      </ul>
+      <p>それぞれの結合処理の特性を理解し、次のことができるようになることを目指します。</p>
+      <ul>
+      <li>取得したいデータの要件に応じて、適切な結合方法 (内部結合、外部結合、直積)
+      を選択し、クエリを記述できる。</li>
+      <li>SQL
+      に記述された結合方法と結合条件を読み解き、どのような行が結果セットに含まれ、どのカラムの値が
+      <code>NULL</code> になるかを説明できる。</li>
+      <li>外部結合と集約関数を組み合わせて、対応する明細データが 0
+      件の場合も含めた集計ができる。</li>
+      <li>直積を利用して 2
+      つのテーブルの行の全組み合わせを取得し、結合前の各テーブルの行数から結果セットの行数を求めることができる。</li>
       </ul>
       <h2 data-number="1.2" id="ハンズオン学習の準備"><span class="header-section-number">1.2</span>
       ハンズオン学習の準備</h2>
-      <ol type="1">
-      <li><p><a href="lecture04.html#sql演習環境の動作確認-前回復習">SQL演習環境の動作確認</a> と <a
-      href="lecture04.html#教材の更新の取得">教材の更新の取得</a>
-      の手順に従って、演習環境を準備してください。以降の <code>npm run sql</code>
-      は、演習用リポジトリ <strong>DB-2026-PostgreSQL</strong> のルートで実行します。</p></li>
-      <li><p>演習環境の <i class="fa-brands fa-github"></i> <a
-      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/11/init-n_db.sql">from-teacher/11/init-n_db.sql</a>
-      を実行してください。データベース <strong>playground</strong> の <strong>w11</strong>
-      スキーマに、characters、jobs、items、character_items
-      の4つのテーブルが作成され、初期データが入ります。このファイルを再実行すると、w11
-      のこの4つのテーブルが初期状態に戻ります。</p>
-      <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run sql from-teacher/11/init-n_db.sql</span></code></pre></div></li>
-      <li><p><strong>init-n_db.sql</strong> を読み、characters の <code>job_id</code> に
-      <code>NULL</code> を入れられることと、character_items
-      の2つの外部キーが何を参照しているかを確認してください。初期データにはキャラクタ5人とジョブ6種類があり、Zach
-      の <code>job_id</code> は <code>NULL</code> です。</p></li>
-      </ol>
-      <!-- 図更新待ち: figs/11/LER-01.png の n_ 付きテーブル名を w11 の characters、jobs、items、character_items に合わせる。characters.job_id の任意性と、character_items の複合主キー (character_id, item_id) および2本の外部キーを示す。 -->
+      <p>次の手順でSQL演習環境を立ち上げ、教材の更新を取得してください。</p>
+      <ul>
+      <li><a href="lecture04.html#sql演習環境の動作確認-前回復習">SQL演習環境の動作確認</a> @
+      第04回講義</li>
+      <li><a href="lecture04.html#教材の更新の取得">教材の更新の取得</a> @ 第04回講義</li>
+      </ul>
+      <p>また、演習環境の <a
+      href="https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/11/setup.sql">from-teacher/11/setup.sql</a>
+      を実行して、<code>w11</code> スキーマに次のテーブル群を作成してください。</p>
+      <ul>
+      <li><strong>items</strong></li>
+      <li><strong>jobs</strong></li>
+      <li><strong>characters</strong></li>
+      <li><strong>character_items</strong></li>
+      </ul>
+      <p>これら 4 つのテーブルは、次の関係となっています
+      (テーブルの定義について確認しておいてください)。</p>
       <figure>
       <img src="figs/11/LER-01.png" alt="w11 スキーマのテーブル間の関係" />
       <figcaption aria-hidden="true">w11 スキーマのテーブル間の関係</figcaption>
       </figure>
+      <p>また、今回の講義では、前回に作成した <code>w10</code>
+      スキーマのテーブル群も使用します。</p>
       <div class="balloon char-01 face-05 tone-blue">
-      <p>配布サンプルは <strong>from-teacher/11</strong>
-      にあります。書き換えを試す場合やドリルに取り組む場合は <strong>sql/11</strong>
-      フォルダを作成し、そこに自分の SQL ファイルを保存してください。</p>
-      <p>実行する SQL ファイルごとに接続が開き直されるので、w11 を参照するファイルの先頭には
-      <code>SET search_path TO w11;</code> を記述してください。</p>
+      <p><code>w10</code> スキーマのテーブルと初期データは
+      <strong>from-teacher/10/create-tables.sql</strong> と
+      <strong>from-teacher/10/insert-records.sql</strong> で準備できます。</p>
       </div>
-      <h3 data-number="1.2.1" id="第10回データの準備"><span
-      class="header-section-number">1.2.1</span> 第10回データの準備</h3>
-      <p>発展ドリルと完全外部結合の例に進むときだけ、第10回の <strong>w10</strong>
-      スキーマの初期データが必要です。第10回の初期データがあれば、そのまま使用できます。未準備の場合や、w10
-      を初期状態に戻して出力例を再現したい場合は、次の2つを順に実行してください。再実行すると w10
-      の演習テーブルとデータが初期状態に戻ります。</p>
-      <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run sql from-teacher/10/create-tables.sql</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run sql from-teacher/10/insert-records.sql</span></code></pre></div>
-      <p>w10 を参照する SQL ファイルの先頭には <code>SET search_path TO w10;</code>
-      を記述します。</p>
       <h1 data-number="2" id="前回の復習-内部結合"><span class="header-section-number">2</span>
       前回の復習 (内部結合)</h1>
-      <p><strong>from-teacher/11/select-inner_join_01.sql</strong>
-      を実行してください。第10回と同じように characters と jobs を <code>job_id</code>
-      で結合します。今回はジョブ未設定の Zach の行が出力にあるかを確認してください。</p>
-      <div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run sql from-teacher/11/select-inner_join_01.sql</span></code></pre></div>
-      <div class="sourceCode" id="cb4" data-caption="select-inner_join_01.sql (内部結合)"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
-<span id="cb4-2"><a href="#cb4-2"></a></span>
-<span id="cb4-3"><a href="#cb4-3"></a><span class="kw">SELECT</span></span>
-<span id="cb4-4"><a href="#cb4-4"></a>  c.character_id,</span>
-<span id="cb4-5"><a href="#cb4-5"></a>  c.name,</span>
-<span id="cb4-6"><a href="#cb4-6"></a>  j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span></span>
-<span id="cb4-7"><a href="#cb4-7"></a><span class="kw">FROM</span></span>
-<span id="cb4-8"><a href="#cb4-8"></a>  characters <span class="kw">AS</span> c</span>
-<span id="cb4-9"><a href="#cb4-9"></a>  <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span>
-<span id="cb4-10"><a href="#cb4-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb4-11"><a href="#cb4-11"></a>  c.character_id;</span></code></pre></div>
-      <p>ここでの <code>JOIN</code> は、<code>INNER JOIN</code> の省略形です。</p>
-      <p>確認に使用する w11
-      の初期データです。表の見出しの<u>下線</u>は主キー、データと出力例の空欄は <code>NULL</code>
-      を表しています。</p>
-      <p><strong>▼ jobs テーブル</strong></p>
+      <p>前回の講義では、<strong>内部結合</strong> (<code>INNER JOIN</code>)
+      を扱いました。まずは、その復習から始めていきます。</p>
+      <p>内部結合では、<code>FROM</code>
+      句のなかで結合するテーブルと結合条件を指定しました。たとえば、以下のように <code>FROM</code>
+      句を記述することで、<strong>characters</strong> と <strong>jobs</strong>
+      の2つのテーブルを、<strong>job_id</strong>
+      の値が一致することを条件として結合することができました。</p>
+      <div class="sourceCode" id="cb1" data-caption="select-inner_join_01.sql（内部結合）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
+<span id="cb1-2"><a href="#cb1-2"></a></span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="kw">SELECT</span></span>
+<span id="cb1-4"><a href="#cb1-4"></a>  c.character_id,</span>
+<span id="cb1-5"><a href="#cb1-5"></a>  c.name,</span>
+<span id="cb1-6"><a href="#cb1-6"></a>  j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="kw">FROM</span></span>
+<span id="cb1-8"><a href="#cb1-8"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb1-9"><a href="#cb1-9"></a>  <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span>
+<span id="cb1-10"><a href="#cb1-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb1-11"><a href="#cb1-11"></a>  c.character_id;</span></code></pre></div>
+      <ul>
+      <li>前回も説明したように、<code>INNER JOIN</code> は <code>JOIN</code>
+      と省略して記述することができます。これは PostgreSQL
+      独自の仕様ではなく、SQL標準に沿ったものです。</li>
+      </ul>
+      <p><code>w11</code> スキーマでは、<strong>jobs</strong> と <strong>characters</strong>
+      テーブルに次のようなデータを用意しています。ここで、<u>下線</u>は「主キー」であること、空欄は
+      <code>NULL</code> であることを表しています。</p>
+      <p><strong>▼ w11.jobs テーブル</strong></p>
       <table>
       <thead>
       <tr>
@@ -236,7 +238,7 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       </tr>
       </tbody>
       </table>
-      <p><strong>▼ characters テーブル</strong></p>
+      <p><strong>▼ w11.characters テーブル</strong></p>
       <table>
       <thead>
       <tr>
@@ -273,24 +275,36 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       </tr>
       </tbody>
       </table>
-      <p>このとき、<strong>select-inner_join_01.sql</strong> の実行結果は次のようになります。</p>
+      <p>このとき、上記の <strong>select-inner_join_01.sql</strong>
+      の実行結果は次のようになります。</p>
       <pre><code> character_id |  name   |   job
 --------------+---------+---------
             1 | Marvin  | Priest
             3 | Charlie | Wizard
             4 | Tom     | Fighter
             5 | Alice   | Priest</code></pre>
-      <p>初期データには5人いますが、出力は4行です。Zach の <code>c.job_id</code> は
-      <code>NULL</code> なので、jobs のどの行と比較しても <code>c.job_id = j.job_id</code> は <a
-      href="lecture04.html#sqlの3値論理">3値論理</a> の <span class="masked">UNKNOWN</span>
-      になります。内部結合に含まれるのは、<code>ON</code> の条件が <code>TRUE</code>
-      になった行の組み合わせです。そのため、Zach の行が出力に現れません。</p>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p>ここで注意すべきは、<strong>character_id</strong> が <code>2</code> の Zach
+      が、<strong>結果セットに含まれていないこと</strong> です。</p>
+      </div>
+      <p><strong>内部結合</strong>では、<code>ON</code> で指定した結合条件 (ここでは
+      <code>c.job_id = j.job_id</code> ) が <code>TRUE</code> になる
+      <strong>行の組み合わせだけ</strong> (＝<span class="masked">つまり、job_id
+      の対応づけに成功した行の組だけ</span>)
+      が結果セットに含まれるようになります。この挙動については、前回講義で確認済みです。</p>
+      <p>Zach の場合、<strong>characters.job_id</strong> は <code>NULL</code>
+      であり、<strong>jobs</strong> テーブルのどの行と組み合わせても、等値比較
+      <code>c.job_id = j.job_id</code> の評価結果は <span class="masked">UNKNOWN</span>
+      となり、その結果、Zach は結果から除外されてしまいます。</p>
+      <ul>
+      <li>参考： <a href="lecture04.html#sqlの3値論理">3値論理</a> (第04回講義)</li>
+      </ul>
       <div class="note type-tips">
-      <p><strong>ON に <code>OR c.job_id IS NULL</code> を加えた場合</strong></p>
-      <p>Zach も含めたいと考えて <code>ON c.job_id = j.job_id OR c.job_id IS NULL</code>
-      と書くと、Zach の場合は右側の条件が <code>TRUE</code> になるため、jobs
-      の6行すべてと組み合わされます。以下は、確認しやすいように最後の整列条件を
-      <code>ORDER BY c.character_id, j.job_id</code> とした出力です。</p>
+      <p><strong>ON に <code>OR c.job_id IS NULL</code> を追加すると…</strong></p>
+      <p>Zach を結果に含めたいからといって <code>select-inner_join_01.sql</code> の結合条件を</p>
+      <div class="sourceCode" id="cb3" data-caption="結合条件の変更" data-startFrom="09"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 8;"><span id="cb3-9"><a href="#cb3-9"></a><span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id <span class="kw">OR</span> c.job_id <span class="kw">IS</span> <span class="kw">NULL</span></span></code></pre></div>
+      <p>のようにしてしまうと、以下のように意図せぬ結果セットが得られるので注意してください。</p>
       <pre><code> character_id |  name   |   job
 --------------+---------+---------
             1 | Marvin  | Priest
@@ -303,60 +317,66 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             3 | Charlie | Wizard
             4 | Tom     | Fighter
             5 | Alice   | Priest</code></pre>
+      <ul>
+      <li>出力例は <code>ORDER BY c.character_id, j.job_id</code> で整列しています。</li>
+      <li><code>c.job_id IS NULL</code> の行が、<strong>jobs</strong>
+      テーブル側の全行と結びついてしまうため、Zach
+      の行がジョブの数だけ増えてしまいます。これは、後半で解説する「直積」に近い処理となります。</li>
+      </ul>
       </div>
-      <p>次に、各ジョブに何人のキャラクタがいるかを調べます。<strong>select-inner_join_02.sql</strong>
-      を実行し、どのジョブが集計結果に出てくるかを確認してください。</p>
-      <div class="sourceCode" id="cb7"
-      data-caption="select-inner_join_02.sql ジョブ別のキャラクタ人数の集計"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
-<span id="cb7-2"><a href="#cb7-2"></a></span>
-<span id="cb7-3"><a href="#cb7-3"></a><span class="kw">SELECT</span></span>
-<span id="cb7-4"><a href="#cb7-4"></a>  j.job_id,</span>
-<span id="cb7-5"><a href="#cb7-5"></a>  <span class="fu">MAX</span>(j.name) <span class="kw">AS</span> <span class="ot">&quot;name&quot;</span>,</span>
-<span id="cb7-6"><a href="#cb7-6"></a>  <span class="fu">COUNT</span>(<span class="op">*</span>)</span>
-<span id="cb7-7"><a href="#cb7-7"></a><span class="kw">FROM</span></span>
-<span id="cb7-8"><a href="#cb7-8"></a>  characters <span class="kw">AS</span> c</span>
-<span id="cb7-9"><a href="#cb7-9"></a>  <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span>
-<span id="cb7-10"><a href="#cb7-10"></a><span class="kw">GROUP</span> <span class="kw">BY</span></span>
-<span id="cb7-11"><a href="#cb7-11"></a>  j.job_id</span>
-<span id="cb7-12"><a href="#cb7-12"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb7-13"><a href="#cb7-13"></a>  j.job_id;</span></code></pre></div>
+      <p>次に、内部結合を用いて <strong>ジョブ別のキャラ人数</strong> を集計してみます。</p>
+      <div class="sourceCode" id="cb5"
+      data-caption="select-inner_join_02.sql ジョブ別のキャラ人数の集計"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
+<span id="cb5-2"><a href="#cb5-2"></a></span>
+<span id="cb5-3"><a href="#cb5-3"></a><span class="kw">SELECT</span></span>
+<span id="cb5-4"><a href="#cb5-4"></a>  j.job_id,</span>
+<span id="cb5-5"><a href="#cb5-5"></a>  <span class="fu">MAX</span>(j.name) <span class="kw">AS</span> <span class="ot">&quot;name&quot;</span>,</span>
+<span id="cb5-6"><a href="#cb5-6"></a>  <span class="fu">COUNT</span>(<span class="op">*</span>)</span>
+<span id="cb5-7"><a href="#cb5-7"></a><span class="kw">FROM</span></span>
+<span id="cb5-8"><a href="#cb5-8"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb5-9"><a href="#cb5-9"></a>  <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span>
+<span id="cb5-10"><a href="#cb5-10"></a><span class="kw">GROUP</span> <span class="kw">BY</span></span>
+<span id="cb5-11"><a href="#cb5-11"></a>  j.job_id</span>
+<span id="cb5-12"><a href="#cb5-12"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb5-13"><a href="#cb5-13"></a>  j.job_id;</span></code></pre></div>
       <p>実行結果は次のようになります。</p>
       <pre><code> job_id |  name   | count
 --------+---------+-------
       1 | Fighter |     1
       5 | Priest  |     2
       6 | Wizard  |     1</code></pre>
-      <p>この結果セットには Monk や Ninja、Samurai といった <span class="masked">キャラクタが 0
-      人のジョブ</span> の情報が欠落しています。内部結合では、characters
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>この結果セットには <code>Monk</code> や <code>Ninja</code>、<code>Samurai</code> といった
+      <span class="masked">キャラが 0 人のジョブ</span>
+      の情報が欠落しています。内部結合では、<strong>characters</strong>
       側に対応する行が存在しないジョブは、集計対象にすら含まれません。</p>
-      <p>この例で「<strong>0 人であること</strong>」も出力するには、集計する前の結合結果に
-      Monk、Ninja、Samurai
-      を残しておく必要があります。そこで、対応するキャラクタがいないジョブも残せる
-      <strong>外部結合</strong> を使用します。</p>
+      </div>
+      <p>実際にデータベースを利用する場面では、「何人いるか」だけでなく「<strong>誰もいない (0
+      人である)</strong>」という情報も重要になります。しかし、<u><strong>内部結合で得られた結果セットを集計するだけでは、そのような情報が集計結果から抜け落ちてしまいます</strong></u>。</p>
+      <p>この問題を解決する方法として、今回の講義では <strong>外部結合</strong> (
+      <code>OUTER JOIN</code> ) について学んでいきます。</p>
       <h3 data-number="2.0.1" id="演習"><span class="header-section-number">2.0.1</span> 演習</h3>
-      <p><strong>select-inner_join_01.sql</strong> を <strong>sql/11</strong>
-      にコピーして、<code>FROM</code> 句の左右を入れ替えてください。<code>SELECT</code> するカラムと
-      <code>ON</code> の条件はそのままにして、元の4行と見比べてください。</p>
       <ul>
-      <li>変更前は <code>FROM characters AS c JOIN jobs AS j ON c.job_id = j.job_id</code></li>
-      <li>変更後は <code>FROM jobs AS j JOIN characters AS c ON c.job_id = j.job_id</code></li>
+      <li><code>select-inner_join_01.sql</code> の <code>FROM</code> を次のように書き換えても
+      <strong>結果セットの内容が同じであること</strong>
+      を確認してください。つまり、内部結合では「取得するカラムと結合条件を保ったまま左右を入れ替えても結果が同じになること」を確認してください。
+      <ul>
+      <li>変更前: <code>FROM characters AS c JOIN jobs AS j ON c.job_id = j.job_id</code></li>
+      <li>変更後: <code>FROM jobs AS j JOIN characters AS c ON c.job_id = j.job_id</code></li>
+      </ul></li>
       </ul>
+      <p>確認後は、変更前の状態に戻しておいてください。</p>
       <h3 data-number="2.0.2" id="sqlドリル-前回の復習"><span
       class="header-section-number">2.0.2</span> SQLドリル💻 (前回の復習)</h3>
-      <p>ここでは <strong>w11</strong> のテーブルを使用します。例えば1問目は
-      <strong>sql/11/ex-01_1.sql</strong> に記述して、<code>npm run sql sql/11/ex-01_1.sql</code>
-      で実行してください。解答を確認するときは、<strong>from-teacher/11/drill</strong>
-      の同じ番号のファイルを参照できます。末尾の <strong>-a</strong> と <strong>-b</strong>
-      は同じ問題の別解です。</p>
-      <p>第10回の <a href="lecture10.html#select句におけるサブクエリの利用">SELECT句のサブクエリ</a>
-      を振り返りながら、外側のクエリでどの表を基準にするかを考えてください。SELECT
-      句で値として使用するサブクエリは、対応する行を1行も返さなければ <code>NULL</code>
-      になります。</p>
+      <p>この SQL ドリルでは <code>w11</code> スキーマのテーブル群を使用します (SQLファイルの冒頭に
+      <code>SET search_path TO w11;</code> を記述してください)。</p>
       <ul>
-      <li><p><code>ex-01_1.sql</code> 👉 SELECT 句のサブクエリを使用して、w11
-      の全キャラクタの名前とジョブ名を表示する SQL を記述せよ。ジョブ未設定のキャラクタの job 欄は
-      <code>NULL</code> とすること。</p>
+      <li><p><code>ex-01_1.sql</code> 👉 サブクエリを使用して <strong>characters</strong> と
+      <strong>jobs</strong> から次のような結果を得る SQL 文を記述せよ。</p>
+      <ul>
+      <li><p><strong>サブクエリ</strong> (副問い合わせ) については <a
+      href="lecture10.html#サブクエリ-副問い合わせ">前回講義</a> で学習済みです。</p>
       <pre><code> character_id |  name   |   job
 --------------+---------+---------
             1 | Marvin  | Priest
@@ -364,9 +384,9 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             3 | Charlie | Wizard
             4 | Tom     | Fighter
             5 | Alice   | Priest</code></pre></li>
-      <li><p><code>ex-01_2.sql</code> 👉 SELECT 句のサブクエリを使用して、w11
-      の全ジョブについて、所属するキャラクタの人数を表示する SQL
-      を記述せよ。所属者がいないジョブも人数を 0 として表示すること。</p>
+      </ul></li>
+      <li><p><code>ex-01_2.sql</code> 👉 サブクエリを使用して <strong>characters</strong> と
+      <strong>jobs</strong> から次のような結果を得る SQL 文を記述せよ。</p>
       <pre><code> job_id |  name   | count
 --------+---------+-------
       1 | Fighter |     1
@@ -375,12 +395,11 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       4 | Samurai |     0
       5 | Priest  |     2
       6 | Wizard  |     1</code></pre></li>
-      <li><p><code>ex-01_3.sql</code> 👉 SELECT 句のサブクエリを使用して、w11
-      の全キャラクタの名前とジョブ名を表示する SQL を記述せよ。ジョブ未設定の場合は job 欄に
-      <code>---</code> を表示すること。</p>
+      <li><p><code>ex-01_3.sql</code> 👉 サブクエリを使用して <strong>characters</strong> と
+      <strong>jobs</strong> から次のような結果を得る SQL 文を記述せよ。</p>
       <ul>
-      <li><p><strong>ヒント</strong> <span class="masked"><code>COALESCE</code>
-      を使用します。</span></p>
+      <li><p>job カラムが <code>NULL</code> の箇所を <code>---</code> で表示する。</p></li>
+      <li><p><strong>ヒント</strong>: <span class="masked">COALESCEを利用</span></p>
       <pre><code> character_id |  name   |   job
 --------------+---------+---------
             1 | Marvin  | Priest
@@ -390,18 +409,14 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             5 | Alice   | Priest</code></pre></li>
       </ul></li>
       </ul>
-      <h3 data-number="2.0.3" id="sqlドリル-発展"><span class="header-section-number">2.0.3</span>
-      SQLドリル💻 (発展)</h3>
-      <p>ここでは、第10回で使用した <strong>w10</strong>
-      スキーマのテーブルを参照します。初期データの準備は <a
-      href="#第10回データの準備">第10回データの準備</a> を参照してください。SQL ファイルの先頭は
-      <code>SET search_path TO w10;</code> とします。</p>
+      <h3 data-number="2.0.3" id="sqlドリル-ex"><span class="header-section-number">2.0.3</span>
+      SQLドリル💻 (EX)</h3>
+      <p>前回講義で扱った <code>w10</code> スキーマのテーブル群を使用する演習問題です。</p>
       <ul>
-      <li><code>ex-01_4.sql</code> 👉 各ジョブでレベルが最大のキャラクタを得る SQL
-      を記述せよ。各ジョブで最高レベルのキャラクタが複数いるときは、全員を出力すること。<code>deleted_at</code>
-      に値が入っているキャラクタも対象とし、ジョブID、キャラクタIDの順で整列すること。
+      <li><code>ex-01_4.sql</code> 👉 次のように各ジョブの最高レベルのキャラを出力する SQL
+      文を記述せよ。<strong>deleted_at</strong> に値が入っているキャラも集計の対象とすること。
       <ul>
-      <li><p><strong>ヒント</strong> <span class="masked">内部結合に加えて <code>WHERE</code>
+      <li><p>ヒント: <span class="masked">内部結合に加えて <code>WHERE</code>
       句で相関サブクエリを使用する</span></p>
       <pre><code> job_id |   job   | character_id |  name  | level
 --------+---------+--------------+--------+-------
@@ -412,14 +427,11 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       5 | Priest  |           15 | Trent  |    50
       6 | Wizard  |           13 | Mallet |    64</code></pre></li>
       </ul></li>
-      <li><code>ex-01_5.sql</code> 👉 異なる2品を組み合わせたセットのうち、割引後価格が 3,500
-      ゴールド以上となるものを出力する SQL
-      を記述せよ。割引後価格は2品の合計の7割を整数に四捨五入した値とし、その値で 3,500
-      以上かを判定すること。同じ2品の組み合わせは1回だけ出力し、item_id が小さい方を item_1
-      とすること。結果は item_1、item_2 の item_id の順で整列すること。
+      <li><code>ex-01_5.sql</code> 👉 2 種類の異なるアイテムの「セット販売」を考える
+      (価格は単品合計の 3 割引きで、端数は四捨五入する)。次のように割引後価格が 3,500
+      ゴールド以上となるアイテムセットを全て出力する SQL 文を記述せよ。
       <ul>
-      <li><p><strong>ヒント</strong> <span class="masked">items
-      テーブル同士を内部結合する</span></p>
+      <li><p>ヒント: <span class="masked">items テーブル同士を内部結合する</span></p>
       <pre><code>     item_1 (price)      |     item_2 (price)      | discounted_price
 -------------------------+-------------------------+------------------
  Potion (200)            | High Mana Potion (5000) |             3640
@@ -436,76 +448,88 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
  High Mana Potion (5000) | Angel Feather (1200)    |             4340
  High Mana Potion (5000) | Chimera Wing (500)      |             3850
  High Mana Potion (5000) | Torch (820)             |             4074
- High Mana Potion (5000) | Climbing Rope (1000)    |             4200</code></pre></li>
+ High Mana Potion (5000) | Climbing Rope (1000)    |             4200
+(15 行)</code></pre></li>
       </ul></li>
       </ul>
       <h1 data-number="3" id="外部結合"><span class="header-section-number">3</span> 外部結合</h1>
-      <p>ここからは <strong>w11</strong> スキーマを使用します。</p>
-      <p><strong>外部結合</strong>
-      では、条件を満たす行の組み合わせに加えて、相手が見つからなかった左側または右側の行も、結合の種類に応じて残せます。</p>
+      <p>ここからは <code>w11</code> スキーマを使用していきます。</p>
+      <p><strong>内部結合</strong>
+      では、結合相手が見つからなかった行は結果セットから除外されてしまいました。これに対して、<strong>外部結合</strong>
+      では、<u><strong>結合相手が見つからなくても、その行を結果セットに残すことが可能となります</strong></u>。</p>
       <ul>
-      <li><strong>左外部結合</strong> (<code>LEFT OUTER JOIN</code>、省略形は
-      <code>LEFT JOIN</code>) は、<code>JOIN</code>
+      <li><strong>左外部結合</strong> ( <code>LEFT OUTER JOIN</code> ) は、<code>JOIN</code>
       の左に書いたテーブルの全行を残します。対応する右側の行がなければ、右側のカラムを
-      <code>NULL</code> で補います。</li>
-      <li><strong>右外部結合</strong> (<code>RIGHT OUTER JOIN</code>、省略形は
-      <code>RIGHT JOIN</code>) は、右に書いたテーブルの全行を残し、対応する行がなければ左側を
-      <code>NULL</code> で補います。</li>
+      <code>NULL</code> で補います。
+      <ul>
+      <li>省略形は <code>LEFT JOIN</code> です。</li>
+      <li>「左外部結合」「左側外部結合」「左結合」とも表現します。</li>
+      </ul></li>
+      <li><strong>右外部結合</strong> ( <code>RIGHT OUTER JOIN</code> )
+      は、右に書いたテーブルの全行を残し、対応する行がなければ左側を <code>NULL</code> で補います。
+      <ul>
+      <li>省略形は <code>RIGHT JOIN</code> です。</li>
+      <li>「右外部結合」「右側外部結合」「右結合」とも表現します。</li>
+      </ul></li>
       </ul>
       <h2 data-number="3.1" id="外部結合の使用例"><span class="header-section-number">3.1</span>
       外部結合の使用例</h2>
-      <p><strong>select-outer_join_01.sql</strong>
-      を実行してください。先ほどの内部結合から変えたのは、<code>JOIN</code> を
-      <code>LEFT JOIN</code> にした箇所です。結果に Zach の行があるか、その行の job
-      欄には何が入っているかを確認してください。</p>
-      <div class="sourceCode" id="cb14"
-      data-caption="select-outer_join_01.sql (ジョブ未設定のキャラクタも表示)"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
-<span id="cb14-2"><a href="#cb14-2"></a></span>
-<span id="cb14-3"><a href="#cb14-3"></a><span class="kw">SELECT</span></span>
-<span id="cb14-4"><a href="#cb14-4"></a>  c.character_id,</span>
-<span id="cb14-5"><a href="#cb14-5"></a>  c.name,</span>
-<span id="cb14-6"><a href="#cb14-6"></a>  j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span></span>
-<span id="cb14-7"><a href="#cb14-7"></a><span class="kw">FROM</span></span>
-<span id="cb14-8"><a href="#cb14-8"></a>  characters <span class="kw">AS</span> c</span>
-<span id="cb14-9"><a href="#cb14-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id <span class="co">-- ◀ JOIN から LEFT JOIN に変更</span></span>
-<span id="cb14-10"><a href="#cb14-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb14-11"><a href="#cb14-11"></a>  c.character_id;</span></code></pre></div>
-      <pre><code> character_id |  name   |   job
+      <p>先ほどの <strong>select-inner_join_01.sql</strong> の <strong>第09行目</strong> にある
+      <code>JOIN</code> を、以下のように <code>LEFT JOIN</code>
+      に書き換え、<strong>select-outer_join_01.sql</strong> とします。</p>
+      <ul>
+      <li>省略せずに記述する場合は、<code>INNER JOIN</code> を <code>LEFT OUTER JOIN</code>
+      に書き換えます。</li>
+      </ul>
+      <div class="sourceCode" id="cb12" data-caption="select-outer_join_01.sql（外部結合）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb12-1"><a href="#cb12-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
+<span id="cb12-2"><a href="#cb12-2"></a></span>
+<span id="cb12-3"><a href="#cb12-3"></a><span class="kw">SELECT</span></span>
+<span id="cb12-4"><a href="#cb12-4"></a>  c.character_id,</span>
+<span id="cb12-5"><a href="#cb12-5"></a>  c.name,</span>
+<span id="cb12-6"><a href="#cb12-6"></a>  j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span></span>
+<span id="cb12-7"><a href="#cb12-7"></a><span class="kw">FROM</span></span>
+<span id="cb12-8"><a href="#cb12-8"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb12-9"><a href="#cb12-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id <span class="co">-- ◀ JOIN から LEFT JOIN に変更</span></span>
+<span id="cb12-10"><a href="#cb12-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb12-11"><a href="#cb12-11"></a>  c.character_id;</span></code></pre></div>
+      <p>この SQL
+      を実行すると、内部結合の場合と比べて、得られる結果セットは以下のように変化します。</p>
+      <pre><code>(INNER JOIN の場合)
+
+ character_id |  name   |   job   
+--------------+---------+---------
+            1 | Marvin  | Priest
+            3 | Charlie | Wizard
+            4 | Tom     | Fighter
+            5 | Alice   | Priest</code></pre>
+      <pre><code>(LEFT JOIN の場合)
+
+ character_id |  name   |   job   
 --------------+---------+---------
             1 | Marvin  | Priest
             2 | Zach    |
             3 | Charlie | Wizard
             4 | Tom     | Fighter
             5 | Alice   | Priest</code></pre>
-      <p>Zach に対応する行は jobs にありません。<code>LEFT JOIN</code> では characters の Zach
-      の行を残し、jobs 側から取得する値を <code>NULL</code> で補います。このため、出力例では Zach の
-      job 欄が空欄になっています。</p>
-      <h3 data-number="3.1.1" id="演習-1"><span class="header-section-number">3.1.1</span> 演習</h3>
-      <p><strong>select-outer_join_01.sql</strong> を <strong>sql/11</strong>
-      にコピーし、次の2通りをそれぞれ実行してください。</p>
-      <ol type="1">
-      <li><code>ON</code> の条件を <code>c.job_id = j.job_id AND j.name = 'Priest'</code>
-      に変更する。行末の <code>--</code> より前に条件を記述すること。</li>
-      <li><code>ON</code> の条件を元に戻し、<code>ORDER BY</code> の直前に
-      <code>WHERE j.name = 'Priest'</code> を追加する。</li>
-      </ol>
-      <p>それぞれ何行残るか、Charlie の行自体が残るか、残る場合は job
-      欄がどうなるかを比べてください。</p>
-      <div class="note type-tips">
-      <p><code>ON</code> は、2つの表のどの行を組み合わせるかを決めます。<code>WHERE</code>
-      は、外部結合で行を補ったあとに、結果からどの行を取り出すかを決めます。キャラクタ全員を残して
-      Priest
-      にだけジョブ名を表示する場合、条件をどこに置けばよいかを、実行結果で確認してください。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>内部結合では除外されていた <code>character_id = 2</code> の Zach
+      の行が、左外部結合では結果セットに含まれていることを確認してください。また、その行の
+      <strong>job</strong> カラムの値が <code>NULL</code> になっていることにも着目してください。</p>
       </div>
+      <p>このように、<code>FROM</code> 句で <code>characters AS c LEFT JOIN jobs AS j</code>
+      と記述すると、<code>LEFT JOIN</code> の左側に記述したテーブル、つまり
+      <strong>characters</strong> テーブルの行は <span
+      class="masked">右側のテーブルに結合条件を満たす相手が存在しなくても結果セット</span>
+      に含まれるようになります。</p>
+      <p>また、そのような行については、右側のテーブルに由来するカラムの値が <span
+      class="masked"><code>NULL</code></span> で補われるようになります。</p>
       <h2 data-number="3.2" id="左外部結合-left-join-と右外部結合-right-join-の挙動の違い"><span
       class="header-section-number">3.2</span> 左外部結合 (LEFT JOIN) と右外部結合 (RIGHT JOIN)
       の挙動の違い</h2>
-      <p>つづいて、<strong>ジョブ別のキャラクタ人数</strong> を、所属者が 0
-      人のジョブも含めて集計します。先ほど Zach を残したときは characters
-      を基準にしました。今回は、すべてのジョブを表示したいので、結果に残す基準が jobs
-      に変わります。まず、目標となる出力を確認してください。</p>
-      <pre><code> job_id |  name   | count
+      <p>つづいて、外部結合を利用して、次のような <strong>ジョブ別のキャラクタ人数の集計</strong>
+      を取得するような SQL について考えていきます。</p>
+      <pre><code> job_id |  name   | count 
 --------+---------+-------
       1 | Fighter |     1
       2 | Monk    |     0
@@ -513,37 +537,59 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       4 | Samurai |     0
       5 | Priest  |     2
       6 | Wizard  |     1</code></pre>
-      <p>手始めに、characters を左に置いたまま <code>LEFT JOIN</code> に変えた
-      <strong>select-outer_join_02-a.sql</strong>
-      を実行してください。結果の末尾に追加された行と、依然として出てこないジョブに注目してください。</p>
-      <div class="sourceCode" id="cb17" data-caption="select-outer_join_02-a.sql (左外部結合)"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb17-1"><a href="#cb17-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
-<span id="cb17-2"><a href="#cb17-2"></a></span>
-<span id="cb17-3"><a href="#cb17-3"></a><span class="kw">SELECT</span></span>
-<span id="cb17-4"><a href="#cb17-4"></a>  j.job_id,</span>
-<span id="cb17-5"><a href="#cb17-5"></a>  <span class="fu">MAX</span>(j.name) <span class="kw">AS</span> <span class="ot">&quot;name&quot;</span>,</span>
-<span id="cb17-6"><a href="#cb17-6"></a>  <span class="fu">COUNT</span>(c.character_id)</span>
-<span id="cb17-7"><a href="#cb17-7"></a><span class="kw">FROM</span></span>
-<span id="cb17-8"><a href="#cb17-8"></a>  characters <span class="kw">AS</span> c</span>
-<span id="cb17-9"><a href="#cb17-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id <span class="co">-- ◀ JOIN から LEFT JOIN に変更</span></span>
-<span id="cb17-10"><a href="#cb17-10"></a><span class="kw">GROUP</span> <span class="kw">BY</span></span>
-<span id="cb17-11"><a href="#cb17-11"></a>  j.job_id</span>
-<span id="cb17-12"><a href="#cb17-12"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb17-13"><a href="#cb17-13"></a>  j.job_id;</span></code></pre></div>
-      <p>実行結果は次のとおりです。</p>
-      <pre><code> job_id |  name   | count
+      <p>まず、先ほどの内部結合を用いた SQL である <strong>select-inner_join_02.sql</strong>
+      (＝ジョブ別のキャラクタ人数を集計する SQL) の <strong>第09行目</strong> にある
+      <code>JOIN</code> を、以下のように <code>LEFT JOIN</code>
+      に書き換え、<strong>select-outer_join_02-a.sql</strong>
+      としてみます。あわせて、<strong>第06行目</strong> の集計式を
+      <code>COUNT(c.character_id)</code> に変更してみます。</p>
+      <div class="sourceCode" id="cb16" data-caption="select-outer_join_02-a.sql（左外部結合）"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
+<span id="cb16-2"><a href="#cb16-2"></a></span>
+<span id="cb16-3"><a href="#cb16-3"></a><span class="kw">SELECT</span></span>
+<span id="cb16-4"><a href="#cb16-4"></a>  j.job_id,</span>
+<span id="cb16-5"><a href="#cb16-5"></a>  <span class="fu">MAX</span>(j.name) <span class="kw">AS</span> <span class="ot">&quot;name&quot;</span>,</span>
+<span id="cb16-6"><a href="#cb16-6"></a>  <span class="fu">COUNT</span>(c.character_id)</span>
+<span id="cb16-7"><a href="#cb16-7"></a><span class="kw">FROM</span></span>
+<span id="cb16-8"><a href="#cb16-8"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb16-9"><a href="#cb16-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id <span class="co">-- ◀ JOIN から LEFT JOIN に変更</span></span>
+<span id="cb16-10"><a href="#cb16-10"></a><span class="kw">GROUP</span> <span class="kw">BY</span></span>
+<span id="cb16-11"><a href="#cb16-11"></a>  j.job_id</span>
+<span id="cb16-12"><a href="#cb16-12"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb16-13"><a href="#cb16-13"></a>  j.job_id;</span></code></pre></div>
+      <p>これを実行すると、次のような結果セットが得られます (実際に実行してみてください)。</p>
+      <pre><code> job_id |  name   | count 
 --------+---------+-------
       1 | Fighter |     1
       5 | Priest  |     2
       6 | Wizard  |     1
         |         |     1</code></pre>
-      <p>末尾の <code>job_id</code> が空欄で人数が 1 の行は、Zach の分です。左に置いた characters
-      の全員が集計に入っています。一方、Monk、Ninja、Samurai
-      は、この結合では集計の対象に入りません。</p>
-      <p>今回は jobs の全行を残したいので、同じ並びで jobs がある右側を残す <code>RIGHT JOIN</code>
-      を選びます。<strong>select-outer_join_02-b.sql</strong> を実行し、Monk、Ninja、Samurai
-      の行を確認してください。</p>
-      <div class="sourceCode" id="cb19" data-caption="select-outer_join_02-b.sql (右外部結合)"><pre
+      <p>この結果は、期待する集計結果とは異なっていることが分かります。いま取得したいのは「ジョブ別のキャラクタ人数の集計」です。</p>
+      <p>これは、<code>characters AS c LEFT JOIN jobs AS j</code> と記述しているため、左側のテーブル
+      (＝<strong>characters</strong>テーブル)
+      の全行を残す形で外部結合が行われ、その結果に対して集計処理が行われていることに起因します。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p><code>GROUP BY</code>
+      で集計する前の左外部結合の結果を、キャラクタIDの順に並べると次のようになります。</p>
+      <pre><code> character_id | character_name | job_id | job_name
+--------------+----------------+--------+----------
+            1 | Marvin         |      5 | Priest
+            2 | Zach           |        |
+            3 | Charlie        |      6 | Wizard
+            4 | Tom            |      1 | Fighter
+            5 | Alice          |      5 | Priest</code></pre>
+      <p>Zach の <strong>job_id</strong> と <strong>job_name</strong> は <code>NULL</code>
+      となります。</p>
+      <p>ただ、<strong>character_id</strong>
+      には、値が入っているので、<code>COUNT(c.character_id)</code>
+      で数えると、<strong>job_id</strong> が空欄 (<code>NULL</code>) のグループが 1
+      として計上されます。</p>
+      </div>
+      <p>ここでは、キャラクタが存在しないジョブも含めて「ジョブ別のキャラクタ人数」を集計したいため、<span
+      class="masked">右側のテーブル (＝jobsテーブル) の全行を残す形で外部結合する必要</span>
+      があります。そのためには、次のように <strong>第09行目</strong> において
+      <code>RIGHT JOIN</code> (<strong>右外部結合</strong>) を用います。</p>
+      <div class="sourceCode" id="cb19" data-caption="select-outer_join_02-b.sql（右外部結合）"><pre
       class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb19-1"><a href="#cb19-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
 <span id="cb19-2"><a href="#cb19-2"></a></span>
 <span id="cb19-3"><a href="#cb19-3"></a><span class="kw">SELECT</span></span>
@@ -557,8 +603,8 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
 <span id="cb19-11"><a href="#cb19-11"></a>  j.job_id</span>
 <span id="cb19-12"><a href="#cb19-12"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
 <span id="cb19-13"><a href="#cb19-13"></a>  j.job_id;</span></code></pre></div>
-      <p>これを実行すると、以下のように期待どおりの結果が得られます。</p>
-      <pre><code> job_id |  name   | count
+      <p>これを実行すると、以下のように期待どおりの結果を得ることができます。</p>
+      <pre><code> job_id |  name   | count 
 --------+---------+-------
       1 | Fighter |     1
       2 | Monk    |     0
@@ -566,93 +612,98 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       4 | Samurai |     0
       5 | Priest  |     2
       6 | Wizard  |     1</code></pre>
-      <div class="balloon char-01 face-04 tone-blue">
-      <p>Monk に所属するキャラクタは 0 人ですが、結合結果には Monk の行が 1 行あります。この行の
-      <code>c.character_id</code> は <code>NULL</code> です。<code>COUNT(c.character_id)</code>
-      はキャラクタIDが <code>NULL</code> の行を数えないので、Monk の人数を 0 と表示できます。</p>
+      <p>なお、<strong>第06行目</strong> の集計式を <code>COUNT(*)</code>
+      とすると、意図しない集計結果になるので注意してください (実際に試してみてください)。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p><a href="lecture05.html#count関数">第05回講義</a> で学んだように、<code>COUNT(*)</code> は
+      <span class="masked">行そのものの数</span>
+      を数えるため、<strong>キャラクタが存在しないジョブについても、外部結合によって残された行が 1
+      行としてカウント</strong>されてしまいます。</p>
+      <p>一方、<code>COUNT(c.character_id)</code> は、<code>NULL</code>
+      を除外してカウントするため、キャラクタが存在しないジョブについては <code>0</code>
+      が得られます。</p>
       </div>
-      <h3 data-number="3.2.1" id="演習-2"><span class="header-section-number">3.2.1</span> 演習</h3>
-      <p><strong>select-outer_join_02-b.sql</strong> を <strong>sql/11</strong>
-      にコピーして、集計式を <code>COUNT(c.character_id)</code> から <code>COUNT(*)</code>
-      に変えて再実行してください。Monk の人数表示がどう変わるかを確認し、<a
-      href="lecture05.html#count関数">第05回で学んだ COUNT 関数</a>
-      の挙動から理由を説明できるようにしておいてください。</p>
       <h2 data-number="3.3" id="左外部結合と右外部結合の書き換え"><span
       class="header-section-number">3.3</span> 左外部結合と右外部結合の書き換え</h2>
-      <p><strong>左外部結合</strong> (<code>LEFT JOIN</code>) と <strong>右外部結合</strong>
-      (<code>RIGHT JOIN</code>)
-      は、<strong>相互に書き換えが可能</strong>となっています。例えば、先ほどの右外部結合の SQL
-      (<strong>select-outer_join_02-b.sql</strong>) は、次のような <strong>左外部結合</strong> の
-      SQL に書き換えが可能です。<strong>select-outer_join_02-c.sql</strong> を実行し、ジョブID 2〜4
-      の人数も含めて <strong>select-outer_join_02-b.sql</strong>
-      と一致することを確認してください。</p>
+      <p><strong>左外部結合</strong> ( <code>LEFT JOIN</code> ) と <strong>右外部結合</strong> (
+      <code>RIGHT JOIN</code> ) では、<strong>左右のテーブルを入れ替えるとともに、<code>LEFT</code>
+      と <code>RIGHT</code> を入れ替えることで、同じ結合結果を得ることができます</strong>。</p>
+      <p>例えば、先ほどの「<strong>右外部結合</strong>」の SQL
+      (<strong>select-outer_join_02-b.sql</strong>)
+      は、次のように「<strong>左外部結合</strong>」を用いた SQL に書き換えることができます。</p>
       <div class="sourceCode" id="cb21" data-caption="select-outer_join_02-c.sql 抜粋"
       data-startFrom="7"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 6;"><span id="cb21-7"><a href="#cb21-7"></a><span class="kw">FROM</span></span>
 <span id="cb21-8"><a href="#cb21-8"></a>  jobs <span class="kw">AS</span> j</span>
-<span id="cb21-9"><a href="#cb21-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> characters <span class="kw">AS</span> c <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span></code></pre></div>
-      <p>この2つの書き方は、同じカラムを <code>SELECT</code>
-      し、同じ条件で並べれば、同じ結果になります。</p>
+<span id="cb21-9"><a href="#cb21-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> characters <span class="kw">AS</span> c <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id <span class="co">-- ◀ 注目</span></span></code></pre></div>
+      <p>次の2つは、いずれも <strong>jobs テーブルの全行を残す外部結合</strong>
+      であり、得られる行の組み合わせは同じになります。</p>
       <ul>
       <li><code>FROM characters AS c RIGHT JOIN jobs AS j ON ...</code> 👈 右外部結合</li>
       <li><code>FROM jobs AS j LEFT JOIN characters AS c ON ...</code> 👈 左外部結合</li>
       </ul>
-      <p>このように、外部結合では「<strong>どのテーブルを基準として行を残したいか</strong>」を意識して結合の向き
-      (<code>LEFT</code> or <code>RIGHT</code>) を指定することが大切になってきます。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>外部結合では、<code>LEFT</code> と <code>RIGHT</code>
+      のどちらを使うかということよりも、まずは「<strong>どちらのテーブルの行を、結合相手がいなくても残したいのか</strong>」を意識することが大切です。</p>
+      <p>そのうえで、テーブルの記述順序と結合の向き ( <code>LEFT</code> または <code>RIGHT</code> )
+      を決定します。</p>
+      </div>
       <h3 data-number="3.3.1" id="定着確認"><span class="header-section-number">3.3.1</span>
       定着確認</h3>
       <ul>
-      <li>jobs の全行が残るよう、次の <code>FROM</code> 句を <code>RIGHT JOIN</code>
-      で書き換えよ。結合条件は同じものを使用すること。
+      <li>次の左外部結合と同じ行の組み合わせが得られるように、<code>RIGHT JOIN</code>
+      を用いて書き換えよ。
       <ul>
       <li><code>FROM jobs AS j LEFT JOIN characters AS c ON c.job_id = j.job_id</code></li>
-      <li><strong>答え</strong>: <span class="masked"><code>FROM characters AS c RIGHT JOIN jobs AS
-      j ON c.job_id = j.job_id</code></span></li>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>FROM characters AS c RIGHT JOIN jobs AS j ON c.job_id = j.job_id</code></span></li>
       </ul></li>
-      <li>標準SQLにおいて、内部結合を表す正式なキーワードは (　　　) である。なお、このキーワードは
-      <code>JOIN</code> という省略形で記述することができる。括弧にあてはまる語を答えよ。
+      <li>標準SQLにおいて、内部結合を指定する正式なキーワードは (　　　)
+      である。なお、このキーワードは <code>JOIN</code>
+      と省略して記述することができる。括弧にあてはまる語を答えよ。
       <ul>
       <li><strong>答え</strong>: <span class="masked"><code>INNER JOIN</code></span></li>
       </ul></li>
-      <li>標準SQLにおいて、右側のテーブルを基準に結合を行う外部結合を指定する正式なキーワードは
-      (　　　) である。なお、このキーワードは <code>RIGHT JOIN</code>
-      という省略形で記述することができる。括弧にあてはまる語を答えよ。
+      <li>標準SQLにおいて、右側のテーブルの全行を残す外部結合を指定する正式なキーワードは (　　　)
+      である。なお、このキーワードは <code>RIGHT JOIN</code>
+      と省略して記述することができる。括弧にあてはまる語を答えよ。
       <ul>
       <li><strong>答え</strong>: <span class="masked"><code>RIGHT OUTER JOIN</code></span></li>
       </ul></li>
-      <li>w11 で characters と jobs を <code>c.job_id = j.job_id</code>
-      で内部結合したあと、<code>WHERE c.job_id IS NULL</code> を指定すると、ジョブ未設定の Zach
-      は得られるか。理由も答えよ。
+      <li>一般に、内部結合と <code>WHERE</code>
+      句を組み合わせることで、外部結合を用いた場合と等価な結果セットを得ることができる。この説明は「適切である」か「適切ではない」かを答えよ。
       <ul>
-      <li><strong>答え</strong> <span class="masked">得られません。Zach
-      の行は内部結合の時点で除外されるので、WHERE で調べる行には含まれていません。</span></li>
+      <li><strong>答え</strong>: <span class="masked">適切ではない</span></li>
       </ul></li>
       </ul>
       <h3 data-number="3.3.2" id="sqlドリル"><span class="header-section-number">3.3.2</span>
       SQLドリル💻</h3>
+      <p>この SQL ドリルでは <code>w11</code> スキーマのテーブル群を使用します。</p>
       <ul>
-      <li><code>ex-02_1.sql</code> 👉 w11 の全キャラクタの名前とジョブ名を、右外部結合
-      <code>RIGHT JOIN</code> を使用して表示する SQL を記述せよ。ジョブ未設定の場合は job 欄に
-      <code>---</code> を表示すること。
+      <li><code>ex-02_1.sql</code> 👉 <strong>characters</strong> と <strong>jobs</strong>
+      から次のような結果を得る SQL 文を記述せよ。ただし、<strong>右外部結合</strong>
+      <code>RIGHT JOIN</code> を使用すること。特定のジョブに就いていない場合は <code>---</code>
+      を出力すること。
       <ul>
-      <li><p>サブクエリを使用した <strong>ex-01_3.sql</strong>
-      と比べ、ジョブ未設定のキャラクタが残る理由をそれぞれ説明せよ。</p>
-      <pre><code> character_id |  name   |   job
+      <li>サブクエリを用いたバージョン ( <code>ex-01_3.sql</code> ) と SQL 文の構成を比較せよ
+      (可読性や保守性など)。</li>
+      </ul>
+      <pre><code>character_id |  name   |   job   
 --------------+---------+---------
             1 | Marvin  | Priest
             2 | Zach    | ---
             3 | Charlie | Wizard
             4 | Tom     | Fighter
             5 | Alice   | Priest</code></pre></li>
-      </ul></li>
       </ul>
       <h2 data-number="3.4" id="つ以上のテーブルの外部結合"><span
       class="header-section-number">3.4</span> 3つ以上のテーブルの外部結合</h2>
-      <p>第10回の <a
-      href="lecture10.html#つ以上のテーブルの内部結合">3つ以上のテーブルの内部結合</a>
-      と同じように、キャラクタとアイテムを中間テーブルでつなぎます。ここでは、<strong>所持品がないキャラクタも含めて一覧にする</strong>
-      ため、外部結合を使用します。</p>
-      <p>初期データは次のとおりです。character_items の <code>character_id</code> と
-      <code>item_id</code> は、2列を組み合わせて1つの主キーになります。</p>
+      <p><strong>内部結合</strong> ( <code>INNER JOIN</code> )
+      の場合と同様に、<strong>外部結合</strong> ( <code>OUTER JOIN</code> ) でも
+      <strong>3つ以上のテーブルを結合すること</strong> ができます。</p>
+      <p>たとえば、<strong>characters</strong>、<strong>items</strong>、<strong>character_items</strong>
+      の 3
+      つのテーブルが次のような内容であるとします。ここで、<u>下線</u>は「<strong>主キー</strong>」であること、空欄は
+      <code>NULL</code> であることを表しています。</p>
       <p><strong>▼ characters テーブル</strong> (再掲)</p>
       <table>
       <thead>
@@ -763,9 +814,8 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       </tr>
       </tbody>
       </table>
-      <p>まず、<strong>select-outer_join_03.sql</strong> を実行し、所持品がある Marvin
-      と、持っていない Charlie が、それぞれ何行で表示されるかを比べてください。出力の2列目の name
-      はキャラクタ名、3列目の name はアイテム名です。</p>
+      <p>このとき、<u>アイテムを所持していないキャラクタも含めて</u>、次のような
+      <strong>キャラクタ別の所持アイテム一覧</strong> を取得したいとします。</p>
       <pre><code> character_id |  name   |    name     | qty
 --------------+---------+-------------+-----
             1 | Marvin  | Potion      |   3
@@ -773,10 +823,10 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             1 | Marvin  | Mega Potion |   1
             2 | Zach    | Mega Potion |   1
             3 | Charlie |             |
-            4 | Tom     | Mana Potion |   3
             4 | Tom     | Potion      |   2
+            4 | Tom     | Mana Potion |   3
             5 | Alice   |             |</code></pre>
-      <p>この出力を得る SQL を確認します。</p>
+      <p>このような結果セットは、次の SQL によって取得することができます。</p>
       <div class="sourceCode" id="cb24" data-caption="select-outer_join_03.sql"><pre
       class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb24-1"><a href="#cb24-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
 <span id="cb24-2"><a href="#cb24-2"></a></span>
@@ -792,17 +842,22 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
 <span id="cb24-12"><a href="#cb24-12"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
 <span id="cb24-13"><a href="#cb24-13"></a>  c.character_id,</span>
 <span id="cb24-14"><a href="#cb24-14"></a>  ci.item_id;</span></code></pre></div>
-      <p>括弧で結合の組み合わせを指定していないので、この <code>FROM</code>
-      句は左から順に読みます。まず <strong>characters と character_items の結合結果</strong>
-      を求め、その結果を左側として items と結合します。</p>
-      <div class="note type-senior">
-      <p>ここでの順序は、SQL を読んで結果を考えるときの順序です。PostgreSQL
-      がどの順序でデータにアクセスするかは、クエリの実行計画によって決まります。</p>
+      <p>ここでも、<code>FROM</code>
+      句における「<strong>結合の記述順序</strong>」が重要となります。括弧によって結合順序を明示的に指定していない場合、複数の
+      <code>JOIN</code> は左から順に結合するものとして解釈されます。</p>
+      <p>つまり、上記の SQL では、まず <strong>characters</strong> と
+      <strong>character_items</strong> を外部結合し、さらに、その結合結果に対して
+      <strong>items</strong> を外部結合したものと同じ結果が得られます。</p>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p>ここでの「<strong>記述した順序で結合する</strong>」という説明は、あくまで「論理的な結合処理の順序」についての話です。</p>
+      <p>データベース内部では、クエリの最適化によって、論理的に等価な結果が得られる範囲で処理順序や処理方法が変更されることがあります。そのため、必ずしも
+      SQL に記述した順序で結合処理が実行されるとは限りません。</p>
       </div>
-      <p>最初の結合で、Marvin には3行の明細が対応します。Charlie と Alice
-      には明細がないため、2人の行は1行ずつ残り、表の右側3列 (character_items から得る列) は
-      <code>NULL</code> になります。</p>
-      <pre><code> character_id |  name   | job_id | character_id | item_id | qty
+      <p>具体的には、まず
+      <code>characters AS c LEFT JOIN character_items AS ci ON c.character_id = ci.character_id</code>
+      によって、<strong>characters</strong>
+      テーブルの全行を残した次のような結合結果が得られると考えることができます。</p>
+      <pre><code> character_id |  name   | job_id | character_id | item_id | qty 
 --------------+---------+--------+--------------+---------+-----
             1 | Marvin  |      5 |            1 |       1 |   3
             1 | Marvin  |      5 |            1 |       2 |   2
@@ -812,9 +867,9 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             4 | Tom     |      1 |            4 |       1 |   2
             4 | Tom     |      1 |            4 |       5 |   3
             5 | Alice   |      5 |              |         |</code></pre>
-      <p>2番目の <code>LEFT JOIN</code> で、明細の <code>item_id</code>
-      に対応するアイテム名が加わります。Charlie と Alice の明細の <code>item_id</code> は
-      <code>NULL</code> ですが、この結合でも左側の行を残すので、2人の行はそのまま残ります。</p>
+      <p>つづいて、この結合結果を左側のテーブルとして
+      <code>LEFT JOIN items AS i ON ci.item_id = i.item_id</code>
+      が適用され、次のような結合結果が得られます。</p>
       <pre><code> character_id |  name   | job_id | character_id | item_id | qty | item_id |    name
 --------------+---------+--------+--------------+---------+-----+---------+-------------
             1 | Marvin  |      5 |            1 |       1 |   3 |       1 | Potion
@@ -825,25 +880,35 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             4 | Tom     |      1 |            4 |       1 |   2 |       1 | Potion
             4 | Tom     |      1 |            4 |       5 |   3 |       5 | Mana Potion
             5 | Alice   |      5 |              |         |     |         |</code></pre>
-      <p>最後に、<code>SELECT</code> で必要な4列を取り出し、<code>ORDER BY</code>
-      でキャラクタID、アイテムIDの順に並べると、最初に実行した出力になります。</p>
+      <p>最後に、<code>SELECT</code> 句によって必要なカラムだけが射影され、さらに
+      <code>ORDER BY</code> により整列されて、最終的に次のような結果セットが得られます。</p>
+      <pre><code> character_id |  name   |    name     | qty
+--------------+---------+-------------+-----
+            1 | Marvin  | Potion      |   3
+            1 | Marvin  | High Potion |   2
+            1 | Marvin  | Mega Potion |   1
+            2 | Zach    | Mega Potion |   1
+            3 | Charlie |             |
+            4 | Tom     | Potion      |   2
+            4 | Tom     | Mana Potion |   3
+            5 | Alice   |             |</code></pre>
+      <p>このように、外部結合を2つ以上用いる場合は「<strong>どのテーブルを基準に、どの順序で結合するか</strong>」を意識して
+      <code>FROM</code> 句を記述することが重要となります。</p>
       <div class="note type-caution">
-      <p><strong>複数の外部結合を読みやすくするには</strong></p>
-      <p>3つ以上のテーブルを結合する場合、FROM 句において <strong>LEFT JOIN と RIGHT JOIN
-      を混在させることは、SQL の仕様上は可能</strong> となっています。</p>
-      <p>この講義の例では、基準となるテーブルを最初に置き、そこに情報を足していく形で
-      <code>LEFT JOIN</code> を記述します。所持品一覧で誰の行を残すか、<code>FROM</code>
-      の先頭から追えるようになります。</p>
+      <p><strong>LEFT JOIN と RIGHT JOIN の併用は避ける</strong></p>
+      <p>3つ以上のテーブルを結合する場合、<code>FROM</code> 句において <strong>LEFT JOIN と RIGHT
+      JOIN を混在させることは、SQL の仕様上は可能</strong>
+      となっています。ただし、両者を混在させると、どのテーブルの行が残るのか、結合処理がどのように進むのかを読み解くことが難しくなります。</p>
+      <p>そのため、可読性や保守性の観点から、特に理由がない限り、基準となるテーブルを左側に記述し、そこから関連するテーブルを順に
+      <code>LEFT JOIN</code> で結合していくことを推奨します。</p>
       </div>
       <h3 data-number="3.4.1" id="sqlドリル-1"><span class="header-section-number">3.4.1</span>
       SQLドリル💻</h3>
-      <p><strong>w11</strong>
-      スキーマのテーブルを使用して、次の各問いに答えよ。所持者を1人ずつ表示する問題では、アイテムIDの昇順に並べ、同じアイテム内はキャラクタIDの昇順とすること。</p>
+      <p>この SQL ドリルでは <code>w11</code> スキーマのテーブル群を使用します。</p>
       <ul>
-      <li><p><code>ex-03_1.sql</code> 👉
-      すべてのアイテムについて、所持しているキャラクタと数量を表示する SQL
-      を外部結合で記述せよ。所持者がいないアイテムも1行表示し、holder と qty は <code>NULL</code>
-      とすること。</p>
+      <li><code>ex-03_1.sql</code> 👉 次のような結果 (アイテムを基準とした所持キャラの一覧) を得る
+      SQL 文を外部結合を用いて記述せよ。</li>
+      </ul>
       <pre><code> item_id |    name     | holder | qty
 ---------+-------------+--------+-----
        1 | Potion      | Marvin |   3
@@ -852,14 +917,15 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
        3 | Mega Potion | Marvin |   1
        3 | Mega Potion | Zach   |   1
        4 | Giga Potion |        |
-       5 | Mana Potion | Tom    |   3</code></pre></li>
-      <li><p><code>ex-03_2.sql</code> 👉
-      すべてのアイテムについて、所持しているキャラクタとそのジョブ、数量を表示する SQL
-      を外部結合で記述せよ。所持者がいないアイテムも1行表示すること。</p>
+       5 | Mana Potion | Tom    |   3</code></pre>
       <ul>
-      <li><p>キャラクタ名とジョブ名の <code>NULL</code> は <code>---</code>、数量の
-      <code>NULL</code> は <code>0</code> と表示すること。</p>
-      <pre><code> item_id |    name     | holder |   job   | qty
+      <li><code>ex-03_2.sql</code> 👉 次のような結果 (アイテムを基準とした所持キャラの一覧) を得る
+      SQL 文を外部結合を用いて記述せよ。
+      <ul>
+      <li><code>NULL</code> の処理に注意すること</li>
+      </ul></li>
+      </ul>
+      <pre><code> item_id |    name     | holder |   job   | qty 
 ---------+-------------+--------+---------+-----
        1 | Potion      | Marvin | Priest  |   3
        1 | Potion      | Tom    | Fighter |   2
@@ -867,45 +933,45 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
        3 | Mega Potion | Marvin | Priest  |   1
        3 | Mega Potion | Zach   | ---     |   1
        4 | Giga Potion | ---    | ---     |   0
-       5 | Mana Potion | Tom    | Fighter |   3</code></pre></li>
-      </ul></li>
-      <li><p><code>ex-03_3.sql</code> 👉 キャラクタごとに、所持アイテムの数量の合計を取得する SQL
-      を外部結合で記述せよ。</p>
+       5 | Mana Potion | Tom    | Fighter |   3</code></pre>
       <ul>
-      <li><p>アイテムを所持していないキャラクタも含め、総数を 0
-      と表示すること。名前は、ジョブに就いていればジョブ名を括弧付きで添え、ジョブ未設定ならキャラクタ名だけを表示すること。</p></li>
-      <li><p>文字列の結合については <a
-      href="lecture03.html#カラム値に文字列演算と算術演算を適用する">第03回講義</a> で学習済み</p>
-      <pre><code> character_id |    name (job)    | total_qty
+      <li><code>ex-03_3.sql</code> 👉 次のような結果 (キャラを基準とした所持アイテム総数の一覧)
+      を得る SQL 文を外部結合を用いて記述せよ。
+      <ul>
+      <li>アイテム未所持のキャラについても出力に含めること</li>
+      <li>文字列の結合については <a
+      href="lecture03.html#カラム値に文字列演算と算術演算を適用する">第03回講義</a> で学習済み</li>
+      </ul></li>
+      </ul>
+      <pre><code> character_id |    name (job)    | total_qty 
 --------------+------------------+-----------
             1 | Marvin (Priest)  |         6
             2 | Zach             |         1
             3 | Charlie (Wizard) |         0
             4 | Tom (Fighter)    |         5
-            5 | Alice (Priest)   |         0</code></pre></li>
-      </ul></li>
-      <li><p><code>ex-03_4.sql</code> 👉
-      すべてのアイテムについて、所持しているキャラクタの人数を得る SQL
-      を外部結合を用いて記述せよ。誰も所持していないアイテムは 0 人と表示すること。</p>
-      <pre><code> item_id |    name     | holder_count
+            5 | Alice (Priest)   |         0</code></pre>
+      <ul>
+      <li><code>ex-03_4.sql</code> 👉 次のような結果 (アイテムを基準とした所持キャラ人数) を得る SQL
+      文を外部結合を用いて記述せよ。</li>
+      </ul>
+      <pre><code> item_id |    name     | holder_count 
 ---------+-------------+--------------
        1 | Potion      |            2
        2 | High Potion |            1
        3 | Mega Potion |            2
        4 | Giga Potion |            0
-       5 | Mana Potion |            1</code></pre></li>
-      </ul>
+       5 | Mana Potion |            1</code></pre>
       <h3 data-number="3.4.2" id="定着確認-1"><span class="header-section-number">3.4.2</span>
       定着確認</h3>
       <ul>
-      <li>SQLの仕様上、<code>FROM</code> 句において <code>LEFT JOIN</code> と
+      <li>SQL の仕様上、<code>FROM</code> 句において <code>LEFT JOIN</code> と
       <code>RIGHT JOIN</code>
       を混在させることはできない。この説明は「適切である」か「適切ではない」かを答えよ。
       <ul>
       <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
       </ul></li>
-      <li>左外部結合 (<code>LEFT OUTER JOIN</code>)
-      のみで構成される場合、結合の記述順序を変更すると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
+      <li>3つ以上のテーブルを左外部結合 (<code>LEFT OUTER JOIN</code>)
+      のみで結合する場合でも、結合の記述順序を変更すると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
       <ul>
       <li><strong>答え</strong>: <span class="masked">適切である。</span></li>
       </ul></li>
@@ -913,18 +979,22 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       <h2 data-number="3.5" id="内部結合と外部結合を混在させた場合の注意点"><span
       class="header-section-number">3.5</span> 内部結合と外部結合を混在させた場合の注意点</h2>
       <p><code>FROM</code> 句のなかで <strong>内部結合</strong> と <strong>外部結合</strong>
-      を混在させることも可能ですが、その挙動は初学者にとって直感に反しやすいため注意が必要となります。</p>
-      <p>所持アイテム一覧の <strong>select-outer_join_03.sql</strong> を <strong>sql/11</strong>
-      にコピーし、次のように最後の <code>LEFT JOIN</code> だけを <code>JOIN</code>
-      に変更します。</p>
-      <div class="sourceCode" id="cb31" data-caption="select-outer_join_03.sql (FROM句の変更箇所)"
-      data-startFrom="8"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 7;"><span id="cb31-8"><a href="#cb31-8"></a><span class="kw">FROM</span></span>
-<span id="cb31-9"><a href="#cb31-9"></a>  characters <span class="kw">AS</span> c</span>
-<span id="cb31-10"><a href="#cb31-10"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> c.character_id <span class="op">=</span> ci.character_id</span>
-<span id="cb31-11"><a href="#cb31-11"></a>  <span class="kw">JOIN</span> items <span class="kw">AS</span> i <span class="kw">ON</span> ci.item_id <span class="op">=</span> i.item_id <span class="co">-- LEFT JOIN を JOIN に変更</span></span></code></pre></div>
-      <p>実行したら、所持品のない Charlie と Alice (キャラクタID 3 と 5)
-      の行が残るかを、変更前の出力と比べてください。</p>
-      <pre><code> character_id |  name  |    name     | qty
+      を混在させることも可能ですが、その挙動は初学者にとって直感に反する場合があるため注意が必要となります。</p>
+      <p>たとえば、さきほどの <strong>select-outer_join_03.sql</strong>
+      (＝キャラを基準とした所持アイテムの一覧を出力するSQL) の <code>FROM</code>
+      句を、次のように書き換えたとします。</p>
+      <div class="sourceCode" id="cb32" data-caption="select-outer_join_03.sql・改"
+      data-startFrom="8"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 7;"><span id="cb32-8"><a href="#cb32-8"></a><span class="kw">FROM</span></span>
+<span id="cb32-9"><a href="#cb32-9"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb32-10"><a href="#cb32-10"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> c.character_id <span class="op">=</span> ci.character_id</span>
+<span id="cb32-11"><a href="#cb32-11"></a>  <span class="kw">JOIN</span> items <span class="kw">AS</span> i <span class="kw">ON</span> ci.item_id <span class="op">=</span> i.item_id <span class="co">-- LEFT JOIN を JOIN に変更</span></span></code></pre></div>
+      <p>ここで、<strong>第11行目</strong> の <code>JOIN items AS i ON ci.item_id = i.item_id</code>
+      だけに着目すると「<strong>character_items</strong> と <strong>items</strong>
+      を、<strong>item_id</strong>
+      の一致を条件として内部結合する」という処理に読めて、一見すると問題がない
+      (<code>LEFT JOIN</code> と同じ結果が得られる) ように思ってしまいます。</p>
+      <p>しかし、実際に実行してみると、次のような結果セットが得られます。</p>
+      <pre><code> character_id |  name  |    name     | qty 
 --------------+--------+-------------+-----
             1 | Marvin | Potion      |   3
             1 | Marvin | High Potion |   2
@@ -932,10 +1002,26 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             2 | Zach   | Mega Potion |   1
             4 | Tom    | Potion      |   2
             4 | Tom    | Mana Potion |   3</code></pre>
-      <p>ここで内部結合の左側にあるのは、<strong>characters と character_items
-      を外部結合した結果全体</strong>
-      です。左外部結合の直後まで戻って確認すると、次のようになっています。</p>
-      <pre><code> character_id |  name   | job_id | character_id | item_id | qty
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>アイテムを所持していない Charlie と Alice
+      の行が、結果セットから除外されていることに着目してください。</p>
+      </div>
+      <p>これは、<strong>第11行目</strong> の内部結合が…</p>
+      <ul>
+      <li><strong>character_items</strong> と <strong>items</strong> を、<strong>item_id</strong>
+      の一致を条件として内部結合する</li>
+      </ul>
+      <p>…という処理ではなく、論理的には…</p>
+      <ul>
+      <li>「<u><strong>characters</strong> と <strong>character_items</strong> を
+      <strong>外部結合</strong>
+      した結果</u>」と「<strong>items</strong>」を、<strong>item_id</strong>
+      の一致を条件として内部結合する</li>
+      </ul>
+      <p>…という処理になるためです。</p>
+      <p>まず、<strong>characters</strong> と <strong>character_items</strong> を
+      <strong>左外部結合</strong> ( <code>LEFT JOIN</code> ) した結果は、以下のようになります。</p>
+      <pre><code> character_id |  name   | job_id | character_id | item_id | qty 
 --------------+---------+--------+--------------+---------+-----
             1 | Marvin  |      5 |            1 |       1 |   3
             1 | Marvin  |      5 |            1 |       2 |   2
@@ -945,29 +1031,29 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             4 | Tom     |      1 |            4 |       1 |   2
             4 | Tom     |      1 |            4 |       5 |   3
             5 | Alice   |      5 |              |         |</code></pre>
-      <p>Charlie と Alice の行では、明細側の <code>ci.item_id</code> が <code>NULL</code>
-      です。<code>ci.item_id = i.item_id</code> はどのアイテムとの比較でも <code>UNKNOWN</code>
-      になるので、最後の内部結合で2人の行が除外されます。</p>
-      <p>内部結合と外部結合を組み合わせた SQL
-      を読むときは、<strong>内部結合の左右に何が入るか</strong> を確かめてください。</p>
+      <p>ここから分かるように、<code>Charlie</code> と <code>Alice</code>
+      の行では、左外部結合によって <strong>item_id</strong> の値が <code>NULL</code>
+      で補われています。</p>
+      <p>この結合結果と <strong>items</strong> テーブルとの間で <code>ci.item_id = i.item_id</code>
+      を結合条件とする内部結合が行われるため、<strong>item_id</strong> が <code>NULL</code>
+      の行については、<strong>items</strong> テーブルのどの行と組み合わせても結合条件の評価結果が
+      <code>UNKNOWN</code> となります。そのため、<code>Charlie</code> と <code>Alice</code>
+      の行は最終的な結果セットから除外されます。</p>
+      <p>このように、内部結合と外部結合を混在させる場合には、<strong>「どの段階の結合結果に対して内部結合が適用されるのか」</strong>によって、結果セットの内容が変化することがあるため注意してください。</p>
       <div class="note type-senior">
+      <p><strong>補足</strong></p>
       <p><strong>select-outer_join_03.sql</strong>
       と同様の結果セットを、外部結合と内部結合の組み合わせで取得したい場合は、次のように
       <strong>括弧を用いて結合順序を明示的に指定</strong> します。</p>
-      <div class="sourceCode" id="cb34" data-caption="select-outer_join_04.sql (FROM句の抜粋)"
-      data-startFrom="8"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 7;"><span id="cb34-8"><a href="#cb34-8"></a><span class="kw">FROM</span></span>
-<span id="cb34-9"><a href="#cb34-9"></a>  characters <span class="kw">AS</span> c</span>
-<span id="cb34-10"><a href="#cb34-10"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> (</span>
-<span id="cb34-11"><a href="#cb34-11"></a>    character_items <span class="kw">AS</span> ci</span>
-<span id="cb34-12"><a href="#cb34-12"></a>    <span class="kw">JOIN</span> items <span class="kw">AS</span> i <span class="kw">ON</span> ci.item_id <span class="op">=</span> i.item_id</span>
-<span id="cb34-13"><a href="#cb34-13"></a>  ) <span class="kw">ON</span> c.character_id <span class="op">=</span> ci.character_id</span></code></pre></div>
-      <p>character_items の <code>item_id</code> は、複合主キーの一部なので <code>NULL</code>
-      にならず、外部キー制約によって items
-      に参照先が存在します。そのため、括弧内の内部結合では所持品の明細がすべて残ります。その結果を
-      characters と左外部結合するので、Charlie と Alice
-      も一覧に残ります。<strong>select-outer_join_04.sql</strong>
-      を実行し、<strong>select-outer_join_03.sql</strong>
-      と同じ出力になることを確かめてください。</p>
+      <div class="sourceCode" id="cb35" data-caption="select-outer_join_04.sql（非推奨）"
+      data-startFrom="8"><pre class="sourceCode numberSource sql numberLines"><code class="sourceCode sql" style="counter-reset: source-line 7;"><span id="cb35-8"><a href="#cb35-8"></a><span class="kw">FROM</span></span>
+<span id="cb35-9"><a href="#cb35-9"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb35-10"><a href="#cb35-10"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> (</span>
+<span id="cb35-11"><a href="#cb35-11"></a>    character_items <span class="kw">AS</span> ci</span>
+<span id="cb35-12"><a href="#cb35-12"></a>    <span class="kw">JOIN</span> items <span class="kw">AS</span> i <span class="kw">ON</span> ci.item_id <span class="op">=</span> i.item_id</span>
+<span id="cb35-13"><a href="#cb35-13"></a>  ) <span class="kw">ON</span> c.character_id <span class="op">=</span> ci.character_id</span></code></pre></div>
+      <p>ただし、このような記述は構造が複雑で、可読性が悪くなりがちです。そのため、特別な理由がない限り
+      <code>LEFT JOIN</code> のみで表現する方が可読性・保守性の両面で望ましいと言えます。</p>
       </div>
       <h3 data-number="3.5.1" id="定着確認-2"><span class="header-section-number">3.5.1</span>
       定着確認</h3>
@@ -978,100 +1064,134 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       <li><strong>答え</strong>: <span class="masked">適切である。</span></li>
       </ul></li>
       </ul>
-      <p><strong>問題1</strong> w11 の初期データで、Giga Potion を所持するキャラクタはおらず、Zach
-      はジョブ未設定ですが Mega Potion を所持しています。次の SQL の結果に、Giga Potion の行と Zach
-      が所持する Mega Potion の行はそれぞれ残るか。理由も答えよ。</p>
-      <div class="sourceCode" id="cb35" data-caption="問題1のSQL"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb35-1"><a href="#cb35-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
-<span id="cb35-2"><a href="#cb35-2"></a></span>
-<span id="cb35-3"><a href="#cb35-3"></a><span class="kw">SELECT</span></span>
-<span id="cb35-4"><a href="#cb35-4"></a>  i.item_id, i.name <span class="kw">AS</span> <span class="ot">&quot;item&quot;</span>, c.name <span class="kw">AS</span> <span class="ot">&quot;character&quot;</span>, j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span>, ci.qty</span>
-<span id="cb35-5"><a href="#cb35-5"></a><span class="kw">FROM</span></span>
-<span id="cb35-6"><a href="#cb35-6"></a>  items <span class="kw">AS</span> i</span>
-<span id="cb35-7"><a href="#cb35-7"></a>  <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> i.item_id <span class="op">=</span> ci.item_id <span class="co">-- ◀ 内部結合</span></span>
-<span id="cb35-8"><a href="#cb35-8"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> characters <span class="kw">AS</span> c <span class="kw">ON</span> ci.character_id <span class="op">=</span> c.character_id</span>
-<span id="cb35-9"><a href="#cb35-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span>
-<span id="cb35-10"><a href="#cb35-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb35-11"><a href="#cb35-11"></a>  i.item_id, c.character_id;</span></code></pre></div>
+      <hr />
       <ul>
-      <li><strong>答え</strong> <span class="masked">Zach の行だけが残ります。Giga Potion
-      は、最初の内部結合で所持明細と組み合わせられず、除外されます。Zach
-      の所持明細は、最後の左外部結合でも残ります。</span></li>
+      <li><strong>問題1</strong> 次の SQL を実行したときに得られるものは、以下の <strong>結果セット
+      A</strong> から <strong>C</strong> のうちどれか。
+      <ul>
+      <li>答え: <span class="masked">結果セットB</span></li>
       </ul>
-      <p><strong>問題2</strong> w11 の初期データで、Giga Potion を所持するキャラクタはおらず、Zach
-      はジョブ未設定ですが Mega Potion を所持しています。次の SQL の結果に、Giga Potion の行と Zach
-      が所持する Mega Potion の行はそれぞれ残るか。理由も答えよ。</p>
-      <div class="sourceCode" id="cb36" data-caption="問題2のSQL"><pre
+      <div class="sourceCode" id="cb36" data-caption="SQL-1.sql"><pre
       class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb36-1"><a href="#cb36-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
 <span id="cb36-2"><a href="#cb36-2"></a></span>
 <span id="cb36-3"><a href="#cb36-3"></a><span class="kw">SELECT</span></span>
 <span id="cb36-4"><a href="#cb36-4"></a>  i.item_id, i.name <span class="kw">AS</span> <span class="ot">&quot;item&quot;</span>, c.name <span class="kw">AS</span> <span class="ot">&quot;character&quot;</span>, j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span>, ci.qty</span>
 <span id="cb36-5"><a href="#cb36-5"></a><span class="kw">FROM</span></span>
 <span id="cb36-6"><a href="#cb36-6"></a>  items <span class="kw">AS</span> i</span>
-<span id="cb36-7"><a href="#cb36-7"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> i.item_id <span class="op">=</span> ci.item_id</span>
+<span id="cb36-7"><a href="#cb36-7"></a>  <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> i.item_id <span class="op">=</span> ci.item_id <span class="co">-- ◀ 内部結合</span></span>
 <span id="cb36-8"><a href="#cb36-8"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> characters <span class="kw">AS</span> c <span class="kw">ON</span> ci.character_id <span class="op">=</span> c.character_id</span>
-<span id="cb36-9"><a href="#cb36-9"></a>  <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id <span class="co">-- ◀ 内部結合</span></span>
+<span id="cb36-9"><a href="#cb36-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span>
 <span id="cb36-10"><a href="#cb36-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
 <span id="cb36-11"><a href="#cb36-11"></a>  i.item_id, c.character_id;</span></code></pre></div>
-      <ul>
-      <li><strong>答え</strong> <span
-      class="masked">どちらの行も残りません。最後の内部結合の直前では、どちらも c.job_id が NULL
-      です。Giga Potion は所持者がいないため、Zach はジョブ未設定のためです。</span></li>
+      <pre><code>結果セットA
+
+item_id |    item     | character |   job   | qty 
+---------+-------------+-----------+---------+-----
+      1 | Potion      | Marvin    | Priest  |   3
+      1 | Potion      | Tom       | Fighter |   2
+      2 | High Potion | Marvin    | Priest  |   2
+      3 | Mega Potion | Marvin    | Priest  |   1
+      5 | Mana Potion | Tom       | Fighter |   3</code></pre>
+      <pre><code>結果セットB
+
+item_id |    item     | character |   job   | qty 
+---------+-------------+-----------+---------+-----
+      1 | Potion      | Marvin    | Priest  |   3
+      1 | Potion      | Tom       | Fighter |   2
+      2 | High Potion | Marvin    | Priest  |   2
+      3 | Mega Potion | Marvin    | Priest  |   1
+      3 | Mega Potion | Zach      |         |   1
+      5 | Mana Potion | Tom       | Fighter |   3</code></pre>
+      <pre><code>結果セットC
+
+item_id |    item     | character |   job   | qty 
+---------+-------------+-----------+---------+-----
+      1 | Potion      | Marvin    | Priest  |   3
+      1 | Potion      | Tom       | Fighter |   2
+      2 | High Potion | Marvin    | Priest  |   2
+      3 | Mega Potion | Marvin    | Priest  |   1
+      3 | Mega Potion | Zach      |         |   1
+      4 | Giga Potion |           |         |
+      5 | Mana Potion | Tom       | Fighter |   3</code></pre></li>
       </ul>
-      <p><strong>問題3</strong> w11 の初期データで、Giga Potion を所持するキャラクタはおらず、Zach
-      はジョブ未設定ですが Mega Potion を所持しています。次の SQL の結果に、Giga Potion の行と Zach
-      が所持する Mega Potion の行はそれぞれ残るか。理由も答えよ。</p>
-      <div class="sourceCode" id="cb37" data-caption="問題3のSQL"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb37-1"><a href="#cb37-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
-<span id="cb37-2"><a href="#cb37-2"></a></span>
-<span id="cb37-3"><a href="#cb37-3"></a><span class="kw">SELECT</span></span>
-<span id="cb37-4"><a href="#cb37-4"></a>  i.item_id, i.name <span class="kw">AS</span> <span class="ot">&quot;item&quot;</span>, c.name <span class="kw">AS</span> <span class="ot">&quot;character&quot;</span>, j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span>, ci.qty</span>
-<span id="cb37-5"><a href="#cb37-5"></a><span class="kw">FROM</span></span>
-<span id="cb37-6"><a href="#cb37-6"></a>  items <span class="kw">AS</span> i</span>
-<span id="cb37-7"><a href="#cb37-7"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> i.item_id <span class="op">=</span> ci.item_id</span>
-<span id="cb37-8"><a href="#cb37-8"></a>  <span class="kw">JOIN</span> characters <span class="kw">AS</span> c <span class="kw">ON</span> ci.character_id <span class="op">=</span> c.character_id <span class="co">-- ◀ 内部結合</span></span>
-<span id="cb37-9"><a href="#cb37-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span>
-<span id="cb37-10"><a href="#cb37-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb37-11"><a href="#cb37-11"></a>  i.item_id, c.character_id;</span></code></pre></div>
+      <hr />
       <ul>
-      <li><strong>答え</strong> <span class="masked">Zach の行だけが残ります。Giga Potion
-      は最初の左外部結合では残りますが、次の内部結合で所持者を参照できず、除外されます。Zach
-      は最後の左外部結合で残ります。</span></li>
+      <li><strong>問題2</strong> 次の SQL を実行したときに得られるものは、<strong>結果セット
+      A</strong> から <strong>C</strong> のうちどれか (結果セットの選択肢は <strong>問題1</strong>
+      と同じ)。
+      <ul>
+      <li>答え: <span class="masked">結果セットA</span></li>
+      </ul>
+      <div class="sourceCode" id="cb40" data-caption="SQL-2.sql"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb40-1"><a href="#cb40-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
+<span id="cb40-2"><a href="#cb40-2"></a></span>
+<span id="cb40-3"><a href="#cb40-3"></a><span class="kw">SELECT</span></span>
+<span id="cb40-4"><a href="#cb40-4"></a>  i.item_id, i.name <span class="kw">AS</span> <span class="ot">&quot;item&quot;</span>, c.name <span class="kw">AS</span> <span class="ot">&quot;character&quot;</span>, j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span>, ci.qty</span>
+<span id="cb40-5"><a href="#cb40-5"></a><span class="kw">FROM</span></span>
+<span id="cb40-6"><a href="#cb40-6"></a>  items <span class="kw">AS</span> i</span>
+<span id="cb40-7"><a href="#cb40-7"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> i.item_id <span class="op">=</span> ci.item_id</span>
+<span id="cb40-8"><a href="#cb40-8"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> characters <span class="kw">AS</span> c <span class="kw">ON</span> ci.character_id <span class="op">=</span> c.character_id</span>
+<span id="cb40-9"><a href="#cb40-9"></a>  <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id <span class="co">-- ◀ 内部結合</span></span>
+<span id="cb40-10"><a href="#cb40-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb40-11"><a href="#cb40-11"></a>  i.item_id, c.character_id;</span></code></pre></div></li>
+      </ul>
+      <hr />
+      <ul>
+      <li><strong>問題3</strong> 次の SQL を実行したときに得られるものは、<strong>結果セット
+      A</strong> から <strong>C</strong> のうちどれか (結果セットの選択肢は <strong>問題1</strong>
+      と同じ)。
+      <ul>
+      <li>答え: <span class="masked">結果セットB</span></li>
+      </ul>
+      <div class="sourceCode" id="cb41" data-caption="SQL-3.sql"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb41-1"><a href="#cb41-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
+<span id="cb41-2"><a href="#cb41-2"></a></span>
+<span id="cb41-3"><a href="#cb41-3"></a><span class="kw">SELECT</span></span>
+<span id="cb41-4"><a href="#cb41-4"></a>  i.item_id, i.name <span class="kw">AS</span> <span class="ot">&quot;item&quot;</span>, c.name <span class="kw">AS</span> <span class="ot">&quot;character&quot;</span>, j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span>, ci.qty</span>
+<span id="cb41-5"><a href="#cb41-5"></a><span class="kw">FROM</span></span>
+<span id="cb41-6"><a href="#cb41-6"></a>  items <span class="kw">AS</span> i</span>
+<span id="cb41-7"><a href="#cb41-7"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> character_items <span class="kw">AS</span> ci <span class="kw">ON</span> i.item_id <span class="op">=</span> ci.item_id</span>
+<span id="cb41-8"><a href="#cb41-8"></a>  <span class="kw">JOIN</span> characters <span class="kw">AS</span> c <span class="kw">ON</span> ci.character_id <span class="op">=</span> c.character_id <span class="co">-- ◀ 内部結合</span></span>
+<span id="cb41-9"><a href="#cb41-9"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j <span class="kw">ON</span> c.job_id <span class="op">=</span> j.job_id</span>
+<span id="cb41-10"><a href="#cb41-10"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb41-11"><a href="#cb41-11"></a>  i.item_id, c.character_id;</span></code></pre></div></li>
       </ul>
       <h1 data-number="4" id="完全外部結合-full-outer-join"><span
       class="header-section-number">4</span> 完全外部結合 (FULL OUTER JOIN)</h1>
-      <p><strong>完全外部結合</strong> (<code>FULL OUTER JOIN</code>、省略形は
-      <code>FULL JOIN</code>)
-      では、結合条件を満たす行を組み合わせます。<strong>左右どちらの表についても、相手が見つからなかった行を残し</strong>、相手側のカラムを
-      <code>NULL</code> で補います。</p>
-      <p>ここでは、ギルド「Yamato」と「D.D.D」の所属者を比較します。知りたいのは、<strong>両方に所属する人</strong>
-      と <strong>一方だけに所属する人</strong>
-      です。結合する2つの表は、ギルドごとの所属者を取得するサブクエリで用意します。<a
-      href="lecture10.html#サブクエリを利用する場合の注意点">第10回のサブクエリ</a>
-      では、<code>FROM</code>
-      句のサブクエリの結果を表として扱えることを確認しました。今回は、その表同士を結合します。</p>
-      <div class="note type-tips">
-      <p>この例では、第10回の <strong>w10</strong>
-      スキーマを参照します。まだ準備していない場合は、<a
-      href="#第10回データの準備">第10回データの準備</a> を参照してください。</p>
+      <p>テーブルを結合する際、<u>左右どちらか一方にしか存在しない行も含めるような外部結合</u>を「<strong>完全外部結合</strong>
+      (<code>FULL OUTER JOIN</code>)」と言います。完全外部結合は「全結合」と呼ばれることもあります。また、標準SQL
+      では <code>FULL JOIN</code> という省略形を用いることもできます。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>テーブル同士に適切な <strong>FK制約</strong> (<strong>外部キー制約</strong>)
+      が設定されている場合、それらのテーブルの結合は、<strong>内部結合</strong> もしくは
+      <strong>左外部結合</strong> で
+      <u><strong>要件を満たせることが多く</strong></u>、<strong>完全外部結合</strong>
+      が必要となるケースは比較的限定されます。</p>
       </div>
-      <p>まず、<code>Yamato</code> に所属するキャラクタを取得します。次の SQL を
-      <strong>sql/11/guild-members.sql</strong>
-      に保存し、<code>npm run sql sql/11/guild-members.sql</code> で実行してください。</p>
-      <div class="sourceCode" id="cb38" data-caption="ギルド「Yamato」の所属メンバの抽出"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb38-1"><a href="#cb38-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
-<span id="cb38-2"><a href="#cb38-2"></a></span>
-<span id="cb38-3"><a href="#cb38-3"></a><span class="kw">SELECT</span></span>
-<span id="cb38-4"><a href="#cb38-4"></a>  c.character_id,</span>
-<span id="cb38-5"><a href="#cb38-5"></a>  c.name</span>
-<span id="cb38-6"><a href="#cb38-6"></a><span class="kw">FROM</span></span>
-<span id="cb38-7"><a href="#cb38-7"></a>  characters <span class="kw">AS</span> c</span>
-<span id="cb38-8"><a href="#cb38-8"></a>  <span class="kw">JOIN</span> guild_characters <span class="kw">AS</span> gc <span class="kw">ON</span> gc.character_id <span class="op">=</span> c.character_id</span>
-<span id="cb38-9"><a href="#cb38-9"></a>  <span class="kw">JOIN</span> guilds <span class="kw">AS</span> g <span class="kw">ON</span> gc.guild_id <span class="op">=</span> g.guild_id</span>
-<span id="cb38-10"><a href="#cb38-10"></a><span class="kw">WHERE</span></span>
-<span id="cb38-11"><a href="#cb38-11"></a>  g.name <span class="op">=</span> <span class="st">&#39;Yamato&#39;</span></span>
-<span id="cb38-12"><a href="#cb38-12"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb38-13"><a href="#cb38-13"></a>  c.character_id;</span></code></pre></div>
+      <p>完全外部結合は、主に <span class="masked">独立した 2
+      つのデータセットを比較したい場合</span> や <span
+      class="masked">データの「差分」や「過不足」を確認したい場合</span> に使用されます。</p>
+      <p>ここでは、ギルド「Yamato」と「D.D.D」に所属するキャラクタの一覧を「<strong>比較</strong>」する例を考えます
+      (いま、キャラクタは複数のギルドに所属可能である前提とします)。</p>
+      <div class="note type-caution">
+      <p><strong>注意</strong> ここからは、前回講義で扱った <code>w10</code>
+      スキーマのテーブル群を使用します。</p>
+      </div>
+      <p>まず、ギルド「<strong>Yamato</strong>」に所属するキャラクタの一覧は、内部結合を用いて次のように取得できます。</p>
+      <div class="sourceCode" id="cb42" data-caption="ギルド「Yamato」の所属メンバの抽出"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb42-1"><a href="#cb42-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
+<span id="cb42-2"><a href="#cb42-2"></a></span>
+<span id="cb42-3"><a href="#cb42-3"></a><span class="kw">SELECT</span></span>
+<span id="cb42-4"><a href="#cb42-4"></a>  c.character_id,</span>
+<span id="cb42-5"><a href="#cb42-5"></a>  c.name</span>
+<span id="cb42-6"><a href="#cb42-6"></a><span class="kw">FROM</span></span>
+<span id="cb42-7"><a href="#cb42-7"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb42-8"><a href="#cb42-8"></a>  <span class="kw">JOIN</span> guild_characters <span class="kw">AS</span> gc <span class="kw">ON</span> gc.character_id <span class="op">=</span> c.character_id</span>
+<span id="cb42-9"><a href="#cb42-9"></a>  <span class="kw">JOIN</span> guilds <span class="kw">AS</span> g <span class="kw">ON</span> gc.guild_id <span class="op">=</span> g.guild_id</span>
+<span id="cb42-10"><a href="#cb42-10"></a><span class="kw">WHERE</span></span>
+<span id="cb42-11"><a href="#cb42-11"></a>  g.name <span class="op">=</span> <span class="st">&#39;Yamato&#39;</span></span>
+<span id="cb42-12"><a href="#cb42-12"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb42-13"><a href="#cb42-13"></a>  c.character_id;</span></code></pre></div>
       <p>実行結果は、次のようになります。</p>
       <pre><code> character_id |  name
 --------------+--------
@@ -1080,8 +1200,8 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             7 | Trudy
            12 | Dave
            15 | Trent</code></pre>
-      <p>次に、同じファイルの <code>WHERE</code> の条件を <code>g.name = 'D.D.D'</code>
-      に変更して再実行してください。Alice が両方の一覧に載っていることを確認してください。</p>
+      <p>また、<strong>第11行目</strong> を <code>g.name = 'D.D.D'</code>
+      に変更すれば、ギルド「<strong>D.D.D</strong>」に所属するキャラクタの一覧を次のように取得できます。</p>
       <pre><code> character_id |  name
 --------------+--------
             2 | Zach
@@ -1090,49 +1210,50 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
            13 | Mallet
            14 | Eve
            17 | Wendy</code></pre>
-      <p>今度は、2つの一覧をキャラクタIDで照合します。左右どちらか一方の一覧にしか載っていないキャラクタも残すため、<code>FULL OUTER JOIN</code>
-      を使用します。</p>
-      <div class="sourceCode" id="cb41" data-caption="select-full_outer_join.sql"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb41-1"><a href="#cb41-1"></a><span class="co">-- 第10回の create-tables.sql と insert-records.sql で準備した w10 を使用します。</span></span>
-<span id="cb41-2"><a href="#cb41-2"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
-<span id="cb41-3"><a href="#cb41-3"></a></span>
-<span id="cb41-4"><a href="#cb41-4"></a><span class="kw">SELECT</span></span>
-<span id="cb41-5"><a href="#cb41-5"></a>  <span class="fu">COALESCE</span>(c1.character_id, c2.character_id) <span class="kw">AS</span> <span class="ot">&quot;c_id&quot;</span>,</span>
-<span id="cb41-6"><a href="#cb41-6"></a>  c1.name <span class="kw">AS</span> <span class="ot">&quot;Yamato&quot;</span>,</span>
-<span id="cb41-7"><a href="#cb41-7"></a>  c2.name <span class="kw">AS</span> <span class="ot">&quot;D.D.D&quot;</span></span>
-<span id="cb41-8"><a href="#cb41-8"></a><span class="kw">FROM</span></span>
-<span id="cb41-9"><a href="#cb41-9"></a>  (</span>
-<span id="cb41-10"><a href="#cb41-10"></a>    <span class="kw">SELECT</span></span>
-<span id="cb41-11"><a href="#cb41-11"></a>      c.character_id,</span>
-<span id="cb41-12"><a href="#cb41-12"></a>      c.name</span>
-<span id="cb41-13"><a href="#cb41-13"></a>    <span class="kw">FROM</span></span>
-<span id="cb41-14"><a href="#cb41-14"></a>      characters <span class="kw">AS</span> c</span>
-<span id="cb41-15"><a href="#cb41-15"></a>      <span class="kw">JOIN</span> guild_characters <span class="kw">AS</span> gc <span class="kw">ON</span> gc.character_id <span class="op">=</span> c.character_id</span>
-<span id="cb41-16"><a href="#cb41-16"></a>      <span class="kw">JOIN</span> guilds <span class="kw">AS</span> g <span class="kw">ON</span> gc.guild_id <span class="op">=</span> g.guild_id</span>
-<span id="cb41-17"><a href="#cb41-17"></a>    <span class="kw">WHERE</span></span>
-<span id="cb41-18"><a href="#cb41-18"></a>      g.name <span class="op">=</span> <span class="st">&#39;Yamato&#39;</span></span>
-<span id="cb41-19"><a href="#cb41-19"></a>  ) <span class="kw">AS</span> c1</span>
-<span id="cb41-20"><a href="#cb41-20"></a>  <span class="kw">FULL</span> <span class="kw">OUTER</span> <span class="kw">JOIN</span> ( <span class="co">-- ◀ 完全外部結合</span></span>
-<span id="cb41-21"><a href="#cb41-21"></a>    <span class="kw">SELECT</span></span>
-<span id="cb41-22"><a href="#cb41-22"></a>      c.character_id,</span>
-<span id="cb41-23"><a href="#cb41-23"></a>      c.name</span>
-<span id="cb41-24"><a href="#cb41-24"></a>    <span class="kw">FROM</span></span>
-<span id="cb41-25"><a href="#cb41-25"></a>      characters <span class="kw">AS</span> c</span>
-<span id="cb41-26"><a href="#cb41-26"></a>      <span class="kw">JOIN</span> guild_characters <span class="kw">AS</span> gc <span class="kw">ON</span> gc.character_id <span class="op">=</span> c.character_id</span>
-<span id="cb41-27"><a href="#cb41-27"></a>      <span class="kw">JOIN</span> guilds <span class="kw">AS</span> g <span class="kw">ON</span> gc.guild_id <span class="op">=</span> g.guild_id</span>
-<span id="cb41-28"><a href="#cb41-28"></a>    <span class="kw">WHERE</span></span>
-<span id="cb41-29"><a href="#cb41-29"></a>      g.name <span class="op">=</span> <span class="st">&#39;D.D.D&#39;</span></span>
-<span id="cb41-30"><a href="#cb41-30"></a>  ) <span class="kw">AS</span> c2 <span class="kw">ON</span> c1.character_id <span class="op">=</span> c2.character_id</span>
-<span id="cb41-31"><a href="#cb41-31"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb41-32"><a href="#cb41-32"></a>  <span class="fu">COALESCE</span>(c1.character_id, c2.character_id);</span></code></pre></div>
-      <p><code>c1</code> が Yamato の所属者一覧、<code>c2</code> が D.D.D
-      の所属者一覧です。それぞれを単独で実行したときの表を思い浮かべ、その2つを
-      <code>character_id</code> で結合していると考えてください。</p>
-      <p><code>COALESCE(c1.character_id, c2.character_id)</code> は、左右のうち <code>NULL</code>
-      でない方のIDを表示するために使用しています。例えば D.D.D だけに所属する Zach
-      の行では、<code>c1.character_id</code> が <code>NULL</code> なので
-      <code>c2.character_id</code> の値が表示されます。<strong>select-full_outer_join.sql</strong>
-      を実行してください。</p>
+      <p>以上を踏まえて、これら 2 つの結果セット (各ギルドに所属するキャラクタの一覧) を
+      <strong>完全外部結合</strong> ( <code>FULL OUTER JOIN</code> )
+      によって比較する例を示します。</p>
+      <div class="sourceCode" id="cb45" data-caption="select-full_outer_join.sql"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb45-1"><a href="#cb45-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w10;</span>
+<span id="cb45-2"><a href="#cb45-2"></a></span>
+<span id="cb45-3"><a href="#cb45-3"></a><span class="kw">SELECT</span></span>
+<span id="cb45-4"><a href="#cb45-4"></a>  <span class="fu">COALESCE</span>(c1.character_id, c2.character_id) <span class="kw">AS</span> <span class="ot">&quot;c_id&quot;</span>,</span>
+<span id="cb45-5"><a href="#cb45-5"></a>  c1.name <span class="kw">AS</span> <span class="ot">&quot;Yamato&quot;</span>,</span>
+<span id="cb45-6"><a href="#cb45-6"></a>  c2.name <span class="kw">AS</span> <span class="ot">&quot;D.D.D&quot;</span></span>
+<span id="cb45-7"><a href="#cb45-7"></a><span class="kw">FROM</span></span>
+<span id="cb45-8"><a href="#cb45-8"></a>  (</span>
+<span id="cb45-9"><a href="#cb45-9"></a>    <span class="kw">SELECT</span></span>
+<span id="cb45-10"><a href="#cb45-10"></a>      c.character_id,</span>
+<span id="cb45-11"><a href="#cb45-11"></a>      c.name</span>
+<span id="cb45-12"><a href="#cb45-12"></a>    <span class="kw">FROM</span></span>
+<span id="cb45-13"><a href="#cb45-13"></a>      characters <span class="kw">AS</span> c</span>
+<span id="cb45-14"><a href="#cb45-14"></a>      <span class="kw">JOIN</span> guild_characters <span class="kw">AS</span> gc <span class="kw">ON</span> gc.character_id <span class="op">=</span> c.character_id</span>
+<span id="cb45-15"><a href="#cb45-15"></a>      <span class="kw">JOIN</span> guilds <span class="kw">AS</span> g <span class="kw">ON</span> gc.guild_id <span class="op">=</span> g.guild_id</span>
+<span id="cb45-16"><a href="#cb45-16"></a>    <span class="kw">WHERE</span></span>
+<span id="cb45-17"><a href="#cb45-17"></a>      g.name <span class="op">=</span> <span class="st">&#39;Yamato&#39;</span></span>
+<span id="cb45-18"><a href="#cb45-18"></a>  ) <span class="kw">AS</span> c1</span>
+<span id="cb45-19"><a href="#cb45-19"></a>  <span class="kw">FULL</span> <span class="kw">OUTER</span> <span class="kw">JOIN</span> ( <span class="co">-- ◀ 完全外部結合</span></span>
+<span id="cb45-20"><a href="#cb45-20"></a>    <span class="kw">SELECT</span></span>
+<span id="cb45-21"><a href="#cb45-21"></a>      c.character_id,</span>
+<span id="cb45-22"><a href="#cb45-22"></a>      c.name</span>
+<span id="cb45-23"><a href="#cb45-23"></a>    <span class="kw">FROM</span></span>
+<span id="cb45-24"><a href="#cb45-24"></a>      characters <span class="kw">AS</span> c</span>
+<span id="cb45-25"><a href="#cb45-25"></a>      <span class="kw">JOIN</span> guild_characters <span class="kw">AS</span> gc <span class="kw">ON</span> gc.character_id <span class="op">=</span> c.character_id</span>
+<span id="cb45-26"><a href="#cb45-26"></a>      <span class="kw">JOIN</span> guilds <span class="kw">AS</span> g <span class="kw">ON</span> gc.guild_id <span class="op">=</span> g.guild_id</span>
+<span id="cb45-27"><a href="#cb45-27"></a>    <span class="kw">WHERE</span></span>
+<span id="cb45-28"><a href="#cb45-28"></a>      g.name <span class="op">=</span> <span class="st">&#39;D.D.D&#39;</span></span>
+<span id="cb45-29"><a href="#cb45-29"></a>  ) <span class="kw">AS</span> c2 <span class="kw">ON</span> c1.character_id <span class="op">=</span> c2.character_id</span>
+<span id="cb45-30"><a href="#cb45-30"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb45-31"><a href="#cb45-31"></a>  <span class="fu">COALESCE</span>(c1.character_id, c2.character_id);</span></code></pre></div>
+      <ul>
+      <li><strong>第09行目</strong> から <strong>第17行目</strong> には、先ほど示した
+      <strong>「Yamato」の所属メンバを抽出する SQL</strong> から <code>ORDER BY</code> 句を除いた
+      <code>SELECT</code> 文が、サブクエリとして記述されています。<strong>第20行目</strong> から
+      <strong>第28行目</strong> についても同様です。</li>
+      <li><strong>第04行目</strong> で <code>COALESCE(c1.character_id, c2.character_id)</code>
+      を使用しているのは、左右どちらか一方にしか存在しないキャラクタについても、キャラクタID を
+      <code>NULL</code> にせずに表示するためです。</li>
+      </ul>
       <p>実行結果は次のようになります。</p>
       <pre><code> c_id | Yamato | D.D.D
 ------+--------+--------
@@ -1146,57 +1267,49 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
    14 |        | Eve
    15 | Trent  |
    17 |        | Wendy</code></pre>
-      <p>Alice は左右両方に、Marvin は Yamato 側に、Zach は D.D.D
-      側に名前があります。左右の所属者一覧に戻って、それぞれの行がどこから来たかを確認してください。棚卸しで前回と今回の一覧を照合するときも、片方にだけあるデータを残しておくと、追加や欠落を確認できます。</p>
+      <p>この結果セットでは、「<strong>両方のギルドに所属しているキャラクタ</strong>」と「<strong>どちらか一方のギルドにしか所属していないキャラクタ</strong>」を容易に識別することができます。このようなデータの比較処理は、<span
+      class="masked">異なる年度のマスタデータの比較</span> や <span
+      class="masked">設定変更前後の差分確認</span> などで利用されます。</p>
+      <p>以上のように、完全外部結合は、2
+      つのデータセットの比較・照合・検証といった用途で特に有用となります。</p>
       <div class="prompts">
       <ul>
-      <li>完全外部結合で2つのギルド名簿を見比べる例は分かりました。名前は同じでもIDが違う場合や、IDは同じで名前だけ変わった場合は、比較のキーをどう考えればいいですか？</li>
+      <li>SQL
+      に関する質問です。完全外部結合の「つかいどころ」がいまいちわかりません。どんな場面で使用されるか具体例とともに解説してください。</li>
       </ul>
       </div>
       <h3 data-number="4.0.1" id="定着確認-3"><span class="header-section-number">4.0.1</span>
       定着確認</h3>
       <ul>
-      <li>標準SQLにおいて <code>OUTER JOIN</code>
-      と記述した場合、それは「完全外部結合」として解釈される。この説明は「適切である」か「適切ではない」かを答えよ。
+      <li>標準SQLにおいて、<code>OUTER JOIN</code>
+      と記述すると、完全外部結合として解釈される。この説明は「適切である」か「適切ではない」かを答えよ。
       <ul>
       <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
       </ul></li>
-      <li>2つの表を <code>FULL JOIN</code> で結合する。左右の表を入れ替え、<code>ON</code> の条件と
-      <code>SELECT</code>
-      するカラムを同じにした場合、結果に含まれる行と各行の出現回数は変わるか。表示順は考えなくてよい。
+      <li>2つのテーブルを完全外部結合する場合、結合条件を変えずに左右のテーブルを入れ替えると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
       <ul>
-      <li><strong>答え</strong> <span
-      class="masked">変わりません。対応する組み合わせに加え、左右それぞれで相手が見つからなかった行も残るためです。</span></li>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
       </ul></li>
-      <li>A、B、C の3表を <code>FULL JOIN</code>
-      で結合するとき、<code>(A FULL JOIN B) FULL JOIN C</code> と
-      <code>A FULL JOIN (B FULL JOIN C)</code>
-      のように結合の組み合わせを変えると、結果が変わることがある。この説明は「適切である」か「適切ではない」かを答えよ。
+      <li>3つ以上のテーブルを完全外部結合する場合、結合順序を変更すると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
       <ul>
-      <li><strong>答え</strong> <span class="masked">適切である。どの結合で NULL
-      が補われるかが変わり、後続の結合条件を満たす行の組み合わせが変わることがあります。</span></li>
+      <li><strong>答え</strong>: <span class="masked">適切である。一般に
+      <code>(A FULL JOIN B) FULL JOIN C</code> と <code>A FULL JOIN (B FULL JOIN C)</code>
+      は等価とは限らない。</span></li>
       </ul></li>
-      <li>標準SQLにおいて、完全外部結合を表す正式なキーワードは <code>FULL OUTER JOIN</code>
+      <li>標準SQLにおいて、完全外部結合を指定する正式なキーワードは <code>FULL OUTER JOIN</code>
       である。なお、このキーワードは (　　　)
-      という省略形で記述することができる。括弧にあてはまる語を答えよ。
+      と省略して記述することができる。括弧にあてはまる語を答えよ。
       <ul>
       <li><strong>答え</strong>: <span class="masked"><code>FULL JOIN</code></span></li>
       </ul></li>
       </ul>
       <h3 data-number="4.0.2" id="sqlドリル-2"><span class="header-section-number">4.0.2</span>
       SQLドリル💻</h3>
-      <p>第10回の <strong>w10</strong> スキーマを使用します。SQL ファイルの先頭に
-      <code>SET search_path TO w10;</code> を記述してください。</p>
+      <p>この SQL ドリルでは <code>w10</code> スキーマのテーブル群を使用します。</p>
       <ul>
-      <li><code>ex-04_1.sql</code> 👉 Marvin、Jack、Alice
-      のうち、少なくとも1人が所持するアイテムを1種類につき1行で表示し、3人の所持数を比較する SQL
-      を、完全外部結合を用いて記述せよ。所持していない人の数量は <code>NULL</code>
-      とし、アイテムIDの昇順で整列すること。
-      <ul>
-      <li><p><strong>ヒント</strong> <span
-      class="masked">最初の2人を結合した結果では、どちらか片方の item_id が NULL
-      になる行もあります。3人目と照合するキーは、最初の2人のどちらにアイテムがあっても取り出せるようにします。</span></p>
-      <pre><code> i_id |    item_name     | Marvin | Jack | Alice |    description
+      <li><code>ex-04_1.sql</code> 👉 次のような結果を得る SQL を完全外部結合を用いて記述せよ。</li>
+      </ul>
+      <pre><code> i_id |    item_name     | Marvin | Jack | Alice |    description     
 ------+------------------+--------+------+-------+--------------------
     1 | Potion           |      2 |      |       | 単体HPを小回復
     3 | Mega Potion      |        |    1 |       | 単体HPを大回復
@@ -1204,38 +1317,41 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
     6 | High Mana Potion |        |    1 |       | 単体MPを大回復
     7 | Antidote         |      1 |      |       | 毒状態を回復
     9 | Angel Feather    |        |    1 |     1 | 戦闘不能を回復
-   10 | Chimera Wing     |      1 |    2 |     1 | 指定の街に瞬間移動</code></pre></li>
-      </ul></li>
-      </ul>
+   10 | Chimera Wing     |      1 |    2 |     1 | 指定の街に瞬間移動</code></pre>
       <h1 data-number="5" id="直積-cross-join"><span class="header-section-number">5</span> 直積
       (CROSS JOIN)</h1>
-      <p>ここからは <strong>w11</strong>
-      スキーマに戻ります。キャラクタごとに、就けるジョブの候補として6種類をすべて表示する例を考えます。</p>
-      <p><strong>直積</strong> (<code>CROSS JOIN</code>) は <strong>結合条件を使用せずに
-      <u>2つのテーブルの全組み合わせ</u></strong>
-      を生成する結合となります。左側のテーブルの各行に対して、右側のテーブルのすべての行が組み合わされるため、結果セットの行数は「<strong>左テーブルの行数</strong>
+      <p>ここからは <code>w11</code> スキーマを使用します。</p>
+      <p><strong>直積</strong> ( <code>CROSS JOIN</code> ) は、結合条件を指定せずに <u><strong>2
+      つのテーブルの行の全組み合わせ</strong></u>
+      を生成する結合方法です。左側のテーブルの各行に対して、右側のテーブルのすべての行が組み合わされるため、結果セットの行数は「<strong>左側のテーブルの行数</strong>
       <span class="math inline">\(\times\)</span>
-      <strong>右テーブルの行数</strong>」となります。</p>
+      <strong>右側のテーブルの行数</strong>」となります。</p>
       <ul>
-      <li>直積は「クロス結合」とも呼ばれます。</li>
+      <li>直積は「<strong>クロス結合</strong>」や「<strong>デカルト積</strong>」とも呼ばれます。
+      <ul>
+      <li>デカルト積: Cartesian Product</li>
+      </ul></li>
       </ul>
-      <div class="sourceCode" id="cb44" data-caption="select-cross_join.sql"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb44-1"><a href="#cb44-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
-<span id="cb44-2"><a href="#cb44-2"></a></span>
-<span id="cb44-3"><a href="#cb44-3"></a><span class="kw">SELECT</span></span>
-<span id="cb44-4"><a href="#cb44-4"></a>  c.character_id,</span>
-<span id="cb44-5"><a href="#cb44-5"></a>  c.name,</span>
-<span id="cb44-6"><a href="#cb44-6"></a>  j.job_id,</span>
-<span id="cb44-7"><a href="#cb44-7"></a>  j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span></span>
-<span id="cb44-8"><a href="#cb44-8"></a><span class="kw">FROM</span></span>
-<span id="cb44-9"><a href="#cb44-9"></a>  characters <span class="kw">AS</span> c</span>
-<span id="cb44-10"><a href="#cb44-10"></a>  <span class="kw">CROSS</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j</span>
-<span id="cb44-11"><a href="#cb44-11"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
-<span id="cb44-12"><a href="#cb44-12"></a>  c.character_id,</span>
-<span id="cb44-13"><a href="#cb44-13"></a>  j.job_id;</span></code></pre></div>
-      <p><strong>select-cross_join.sql</strong> を実行し、Marvin の6行の次に Zach
-      の6行が並ぶことを確認してください。次は全30行のうち、冒頭の抜粋です。</p>
-      <pre><code> character_id |  name   | job_id |   job
+      <p>例えば、次の SQL では、<strong>characters</strong> テーブルの各キャラクタと
+      <strong>jobs</strong> テーブルの各ジョブの全組み合わせを取得しています。</p>
+      <div class="sourceCode" id="cb48" data-caption="select-cross_join.sql"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb48-1"><a href="#cb48-1"></a><span class="kw">SET</span> search_path <span class="kw">TO</span> w11;</span>
+<span id="cb48-2"><a href="#cb48-2"></a></span>
+<span id="cb48-3"><a href="#cb48-3"></a><span class="kw">SELECT</span></span>
+<span id="cb48-4"><a href="#cb48-4"></a>  c.character_id,</span>
+<span id="cb48-5"><a href="#cb48-5"></a>  c.name,</span>
+<span id="cb48-6"><a href="#cb48-6"></a>  j.job_id,</span>
+<span id="cb48-7"><a href="#cb48-7"></a>  j.name <span class="kw">AS</span> <span class="ot">&quot;job&quot;</span></span>
+<span id="cb48-8"><a href="#cb48-8"></a><span class="kw">FROM</span></span>
+<span id="cb48-9"><a href="#cb48-9"></a>  characters <span class="kw">AS</span> c</span>
+<span id="cb48-10"><a href="#cb48-10"></a>  <span class="kw">CROSS</span> <span class="kw">JOIN</span> jobs <span class="kw">AS</span> j</span>
+<span id="cb48-11"><a href="#cb48-11"></a><span class="kw">ORDER</span> <span class="kw">BY</span></span>
+<span id="cb48-12"><a href="#cb48-12"></a>  c.character_id,</span>
+<span id="cb48-13"><a href="#cb48-13"></a>  j.job_id;</span></code></pre></div>
+      <p><strong>characters</strong> テーブルには 5 行、<strong>jobs</strong> テーブルには 6
+      行のデータが存在するため、この SQL を実行すると <span class="math inline">\(5 \times 6 =
+      30\)</span> 行の結果セットが得られます。</p>
+      <pre><code> character_id |  name   | job_id |   job   
 --------------+---------+--------+---------
             1 | Marvin  |      1 | Fighter
             1 | Marvin  |      2 | Monk
@@ -1252,29 +1368,98 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
             3 | Charlie |      1 | Fighter
             3 | Charlie |      2 | Monk
  ～以下略～</code></pre>
-      <p>直積は、テストデータの生成や候補の全パターンを列挙するときに使用できます。たとえば両方の表が1,000行ずつあると、直積の結果は100万行になります。全組み合わせが必要か、実行前に確認してください。</p>
+      <p>直積は、主に <span class="masked">テストデータの生成</span> や <span
+      class="masked">全パターンの列挙</span>
+      など、データの全組み合わせが必要となる場面で使用されます。例えば、次のような用途が考えられます。</p>
+      <ul>
+      <li>商品の「サイズ」と「カラー」の全組み合わせを生成する。</li>
+      <li>「日付」と「店舗」の全組み合わせを生成し、売上がない日も含めた集計表を作成する。</li>
+      <li>複数の設定項目について、設定値の全組み合わせを生成し、テストに利用する。</li>
+      </ul>
+      <div class="note type-tips">
+      <p><strong>直積と内部結合の関係</strong></p>
+      <p>直積 (<code>CROSS JOIN</code>) は、結合条件を常に <code>TRUE</code> とした内部結合
+      (<code>INNER JOIN</code>)
+      と等価になります。つまり、次の2つの記述からは同じ結合結果が得られます。</p>
+      <ul>
+      <li><code>FROM characters AS c CROSS JOIN jobs AS j</code></li>
+      <li><code>FROM characters AS c INNER JOIN jobs AS j ON TRUE</code></li>
+      </ul>
+      <p>内部結合では、結合条件の評価結果が <code>TRUE</code>
+      となる行の組み合わせだけが結果セットに含まれるのでした。ここで、結合条件を常に
+      <code>TRUE</code> とすれば、すべての行の組み合わせが結果セットに含まれることになります。</p>
+      </div>
+      <div class="note type-caution">
+      <p><strong>直積による結果セットの肥大化</strong></p>
+      <p>直積では、結合するテーブルの行数が増えると、結果セットの行数も急激に増加します。例えば、1,000
+      行のテーブル同士を直積すると 100 万行、10,000 行のテーブル同士を直積すると 1
+      億行の結果セットが生成されることになります。</p>
+      <p>意図せず直積が発生すると、処理時間の増大やメモリ消費量の増加など、パフォーマンス低下の原因となるため注意してください。</p>
+      </div>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>SQL では、<code>FROM</code>
+      句に複数のテーブルをカンマ区切りで列挙することでも直積を生成できます。例えば、次の2つは等価になります。</p>
+      <ul>
+      <li><code>FROM characters AS c CROSS JOIN jobs AS j</code></li>
+      <li><code>FROM characters AS c, jobs AS j</code></li>
+      </ul>
+      <p>ただし、結合の意図を明確にするため、本講義では <code>CROSS JOIN</code>
+      を用いて明示的に直積を記述することを推奨します。</p>
+      </div>
       <h3 data-number="5.0.1" id="定着確認-4"><span class="header-section-number">5.0.1</span>
       定着確認</h3>
       <ul>
-      <li>SQLにおいて、「直積」は「全結合」ともよばれる。この説明は「適切である」か「適切ではない」かを答えよ。
+      <li>SQL
+      において、直積は「全結合」とも呼ばれる。この説明は「適切である」か「適切ではない」かを答えよ。
       <ul>
       <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
       </ul></li>
-      <li>2つの表を <code>CROSS JOIN</code> で結合する。左右の表を入れ替え、<code>SELECT</code>
-      するカラムを同じにした場合、行の組み合わせと出現回数は変わるか。表示順は考えなくてよい。
+      <li>2つのテーブルをクロス結合する場合、左右のテーブルを入れ替えると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
       <ul>
-      <li><strong>答え</strong> <span
-      class="masked">変わりません。どちらの場合も、片方の表の各行と、もう片方の表のすべての行が組み合わされます。</span></li>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
       </ul></li>
       <li>クロス結合は (　　　) とも呼ばれる。括弧にあてはまる語を漢字2文字で答えよ。
       <ul>
       <li><strong>答え</strong>: <span class="masked">直積</span></li>
       </ul></li>
+      <li>15 行のテーブルと 20
+      行のテーブルをクロス結合した場合、得られる結果セットは何行になるか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">300 行</span></li>
+      </ul></li>
+      <li>10 行のテーブルと 0 行のテーブル (空のテーブル)
+      をクロス結合した場合、得られる結果セットは何行になるか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">0 行</span></li>
+      </ul></li>
+      <li>クロス結合では、<code>ON</code>
+      による結合条件の指定が必要となる。この説明は「適切である」か「適切ではない」かを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切ではない。</span></li>
+      </ul></li>
+      <li>次のクロス結合と同じ行の組み合わせが得られるように、<code>INNER JOIN</code>
+      を用いて書き換えよ。
+      <ul>
+      <li><code>FROM characters AS c CROSS JOIN jobs AS j</code></li>
+      <li><strong>答え</strong>: <span
+      class="masked"><code>FROM characters AS c INNER JOIN jobs AS j ON TRUE</code></span></li>
+      </ul></li>
+      <li>それぞれ 10,000
+      行のデータを持つ2つのテーブルをクロス結合した場合、得られる結果セットは何行になるか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">1 億行 (100,000,000 行)</span></li>
+      </ul></li>
+      <li>3つのテーブル (それぞれ 5 行、4 行、3 行)
+      をクロス結合した場合、得られる結果セットは何行になるか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">60 行</span></li>
+      </ul></li>
       </ul>
-      <h2 data-number="5.1" id="定着確認-結合結果の行数"><span
-      class="header-section-number">5.1</span> 定着確認 (結合結果の行数)</h2>
-      <p>次の3表をもとに、各 SQL が返す行数を求めよ。表の空欄は <code>NULL</code>
-      を表します。照合するときは、どちらの表の行を残すかと、1行に複数の対応相手があるかに注目してください。</p>
+      <h3 data-number="5.0.2" id="定着確認-5"><span class="header-section-number">5.0.2</span>
+      定着確認</h3>
+      <p>次に示すテーブル群
+      (<strong>table1</strong>、<strong>table2</strong>、<strong>table3</strong>) に対する SQL
+      操作に関する各問いに答えよ。</p>
       <p><strong>▼ table1</strong></p>
       <table>
       <thead>
@@ -1375,122 +1560,116 @@ class="toc-section-number">7</span> 授業時間外学習の指示</a></li>
       </tr>
       </tbody>
       </table>
-      <div class="note type-tips">
-      <p>実行して確かめる場合は、次の準備用 SQL と、試す問題の <code>SELECT</code> 文を同じ
-      <strong>sql/11/join-practice.sql</strong>
-      に記述してください。<code>npm run sql sql/11/join-practice.sql</code>
-      で実行します。一時テーブルは、このファイルの実行に使用した接続が閉じると削除されます。</p>
-      <div class="sourceCode" id="cb46" data-caption="行数問題の準備 (一時テーブル)"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb46-1"><a href="#cb46-1"></a><span class="kw">CREATE</span> TEMP <span class="kw">TABLE</span> table1 (<span class="kw">id</span> <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>, tbl2_id <span class="dt">INTEGER</span>, tbl3_id <span class="dt">INTEGER</span>);</span>
-<span id="cb46-2"><a href="#cb46-2"></a><span class="kw">CREATE</span> TEMP <span class="kw">TABLE</span> table2 (<span class="kw">id</span> <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>, attr_a TEXT);</span>
-<span id="cb46-3"><a href="#cb46-3"></a><span class="kw">CREATE</span> TEMP <span class="kw">TABLE</span> table3 (<span class="kw">id</span> <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>, attr_b TEXT);</span>
-<span id="cb46-4"><a href="#cb46-4"></a></span>
-<span id="cb46-5"><a href="#cb46-5"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> table1 <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>), (<span class="dv">2</span>, <span class="dv">4</span>, <span class="kw">NULL</span>), (<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">5</span>), (<span class="dv">4</span>, <span class="kw">NULL</span>, <span class="dv">2</span>), (<span class="dv">5</span>, <span class="kw">NULL</span>, <span class="kw">NULL</span>), (<span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">3</span>);</span>
-<span id="cb46-6"><a href="#cb46-6"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> table2 <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">&#39;hoge&#39;</span>), (<span class="dv">2</span>, <span class="st">&#39;fuga&#39;</span>), (<span class="dv">3</span>, <span class="st">&#39;piyo&#39;</span>), (<span class="dv">4</span>, <span class="st">&#39;hogera&#39;</span>);</span>
-<span id="cb46-7"><a href="#cb46-7"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> table3 <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">&#39;foo&#39;</span>), (<span class="dv">2</span>, <span class="st">&#39;bar&#39;</span>), (<span class="dv">3</span>, <span class="st">&#39;baz&#39;</span>), (<span class="dv">4</span>, <span class="st">&#39;qux&#39;</span>), (<span class="dv">5</span>, <span class="st">&#39;quux&#39;</span>);</span></code></pre></div>
-      </div>
-      <p><strong>問題1</strong> 次の SQL が返す行数を答えよ。</p>
-      <div class="sourceCode" id="cb47" data-caption="問題1"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb47-1"><a href="#cb47-1"></a><span class="kw">SELECT</span></span>
-<span id="cb47-2"><a href="#cb47-2"></a>  <span class="op">*</span></span>
-<span id="cb47-3"><a href="#cb47-3"></a><span class="kw">FROM</span></span>
-<span id="cb47-4"><a href="#cb47-4"></a>  table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span></span>
-<span id="cb47-5"><a href="#cb47-5"></a>  <span class="kw">JOIN</span> table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span> <span class="kw">ON</span> t2.<span class="kw">id</span> <span class="op">=</span> t1.tbl2_id;</span></code></pre></div>
       <ul>
-      <li><strong>答え</strong> <span class="masked">4行</span></li>
-      </ul>
-      <p><strong>問題2</strong> 次の SQL が返す行数を答えよ。</p>
-      <div class="sourceCode" id="cb48" data-caption="問題2"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb48-1"><a href="#cb48-1"></a><span class="kw">SELECT</span></span>
-<span id="cb48-2"><a href="#cb48-2"></a>  <span class="op">*</span></span>
-<span id="cb48-3"><a href="#cb48-3"></a><span class="kw">FROM</span></span>
-<span id="cb48-4"><a href="#cb48-4"></a>  table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span></span>
-<span id="cb48-5"><a href="#cb48-5"></a>  <span class="kw">RIGHT</span> <span class="kw">JOIN</span> table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span> <span class="kw">ON</span> t2.<span class="kw">id</span> <span class="op">=</span> t1.tbl2_id;</span></code></pre></div>
-      <ul>
-      <li><strong>答え</strong> <span class="masked">6行</span></li>
-      </ul>
-      <p><strong>問題3</strong> 次の SQL が返す行数を答えよ。</p>
-      <div class="sourceCode" id="cb49" data-caption="問題3"><pre
-      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb49-1"><a href="#cb49-1"></a><span class="kw">SELECT</span></span>
-<span id="cb49-2"><a href="#cb49-2"></a>  <span class="op">*</span></span>
-<span id="cb49-3"><a href="#cb49-3"></a><span class="kw">FROM</span></span>
-<span id="cb49-4"><a href="#cb49-4"></a>  table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span></span>
-<span id="cb49-5"><a href="#cb49-5"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span> <span class="kw">ON</span> t2.<span class="kw">id</span> <span class="op">=</span> t1.tbl2_id;</span></code></pre></div>
-      <ul>
-      <li><strong>答え</strong> <span class="masked">5行</span></li>
-      </ul>
-      <p><strong>問題4</strong> 次の SQL が返す行数を答えよ。</p>
-      <div class="sourceCode" id="cb50" data-caption="問題4"><pre
+      <li><p>次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。<strong>答え</strong>:
+      <span class="masked">4行</span></p>
+      <div class="sourceCode" id="cb50" data-caption="問題1"><pre
       class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb50-1"><a href="#cb50-1"></a><span class="kw">SELECT</span></span>
 <span id="cb50-2"><a href="#cb50-2"></a>  <span class="op">*</span></span>
 <span id="cb50-3"><a href="#cb50-3"></a><span class="kw">FROM</span></span>
-<span id="cb50-4"><a href="#cb50-4"></a>  table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span></span>
-<span id="cb50-5"><a href="#cb50-5"></a>  <span class="kw">FULL</span> <span class="kw">JOIN</span> table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span> <span class="kw">ON</span> t3.<span class="kw">id</span> <span class="op">=</span> t1.tbl3_id;</span></code></pre></div>
-      <ul>
-      <li><strong>答え</strong> <span class="masked">8行</span></li>
-      </ul>
-      <p><strong>問題5</strong> 次の SQL が返す行数を答えよ。</p>
-      <div class="sourceCode" id="cb51" data-caption="問題5"><pre
+<span id="cb50-4"><a href="#cb50-4"></a>  table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span></span>
+<span id="cb50-5"><a href="#cb50-5"></a>  <span class="kw">JOIN</span> table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span> <span class="kw">ON</span> t2.<span class="kw">id</span> <span class="op">=</span> t1.tbl2_id;</span></code></pre></div></li>
+      <li><p>次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。<strong>答え</strong>:
+      <span class="masked">6行</span></p>
+      <div class="sourceCode" id="cb51" data-caption="問題2"><pre
       class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb51-1"><a href="#cb51-1"></a><span class="kw">SELECT</span></span>
 <span id="cb51-2"><a href="#cb51-2"></a>  <span class="op">*</span></span>
 <span id="cb51-3"><a href="#cb51-3"></a><span class="kw">FROM</span></span>
 <span id="cb51-4"><a href="#cb51-4"></a>  table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span></span>
-<span id="cb51-5"><a href="#cb51-5"></a>  <span class="kw">CROSS</span> <span class="kw">JOIN</span> table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span>;</span></code></pre></div>
-      <ul>
-      <li><strong>答え</strong> <span class="masked">20行</span></li>
-      </ul>
-      <p><strong>問題6</strong> 次の SQL が返す行数を答えよ。</p>
-      <div class="sourceCode" id="cb52" data-caption="問題6"><pre
+<span id="cb51-5"><a href="#cb51-5"></a>  <span class="kw">RIGHT</span> <span class="kw">JOIN</span> table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span> <span class="kw">ON</span> t2.<span class="kw">id</span> <span class="op">=</span> t1.tbl2_id;</span></code></pre></div></li>
+      <li><p>次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。<strong>答え</strong>:
+      <span class="masked">5行</span></p>
+      <div class="sourceCode" id="cb52" data-caption="問題3"><pre
       class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb52-1"><a href="#cb52-1"></a><span class="kw">SELECT</span></span>
 <span id="cb52-2"><a href="#cb52-2"></a>  <span class="op">*</span></span>
 <span id="cb52-3"><a href="#cb52-3"></a><span class="kw">FROM</span></span>
-<span id="cb52-4"><a href="#cb52-4"></a>  table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span></span>
-<span id="cb52-5"><a href="#cb52-5"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span> <span class="kw">ON</span> t1.tbl2_id <span class="op">=</span> t2.<span class="kw">id</span></span>
-<span id="cb52-6"><a href="#cb52-6"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span> <span class="kw">ON</span> t1.tbl3_id <span class="op">=</span> t3.<span class="kw">id</span>;</span></code></pre></div>
-      <ul>
-      <li><strong>答え</strong> <span class="masked">6行</span></li>
-      </ul>
-      <p><strong>問題7</strong> 次の SQL が返す行数を答えよ。</p>
-      <div class="sourceCode" id="cb53" data-caption="問題7"><pre
+<span id="cb52-4"><a href="#cb52-4"></a>  table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span></span>
+<span id="cb52-5"><a href="#cb52-5"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span> <span class="kw">ON</span> t2.<span class="kw">id</span> <span class="op">=</span> t1.tbl2_id;</span></code></pre></div></li>
+      <li><p>次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。<strong>答え</strong>:
+      <span class="masked">8行</span></p>
+      <div class="sourceCode" id="cb53" data-caption="問題4"><pre
       class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb53-1"><a href="#cb53-1"></a><span class="kw">SELECT</span></span>
 <span id="cb53-2"><a href="#cb53-2"></a>  <span class="op">*</span></span>
 <span id="cb53-3"><a href="#cb53-3"></a><span class="kw">FROM</span></span>
-<span id="cb53-4"><a href="#cb53-4"></a>  table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span></span>
-<span id="cb53-5"><a href="#cb53-5"></a>  <span class="kw">JOIN</span> table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span> <span class="kw">ON</span> t1.tbl2_id <span class="op">=</span> t2.<span class="kw">id</span></span>
-<span id="cb53-6"><a href="#cb53-6"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span> <span class="kw">ON</span> t1.tbl3_id <span class="op">=</span> t3.<span class="kw">id</span>;</span></code></pre></div>
-      <ul>
-      <li><strong>答え</strong> <span class="masked">4行</span></li>
-      </ul>
-      <p><strong>問題8</strong> 次の SQL が返す行数を答えよ。</p>
-      <div class="sourceCode" id="cb54" data-caption="問題8"><pre
+<span id="cb53-4"><a href="#cb53-4"></a>  table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span></span>
+<span id="cb53-5"><a href="#cb53-5"></a>  <span class="kw">FULL</span> <span class="kw">JOIN</span> table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span> <span class="kw">ON</span> t3.<span class="kw">id</span> <span class="op">=</span> t1.tbl3_id;</span></code></pre></div></li>
+      <li><p>次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。<strong>答え</strong>:
+      <span class="masked">20行</span></p>
+      <div class="sourceCode" id="cb54" data-caption="問題5"><pre
       class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb54-1"><a href="#cb54-1"></a><span class="kw">SELECT</span></span>
 <span id="cb54-2"><a href="#cb54-2"></a>  <span class="op">*</span></span>
 <span id="cb54-3"><a href="#cb54-3"></a><span class="kw">FROM</span></span>
-<span id="cb54-4"><a href="#cb54-4"></a>  table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span></span>
-<span id="cb54-5"><a href="#cb54-5"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span> <span class="kw">ON</span> t1.tbl2_id <span class="op">=</span> t2.<span class="kw">id</span></span>
-<span id="cb54-6"><a href="#cb54-6"></a>  <span class="kw">JOIN</span> table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span> <span class="kw">ON</span> t1.tbl3_id <span class="op">=</span> t3.<span class="kw">id</span>;</span></code></pre></div>
-      <ul>
-      <li><strong>答え</strong> <span class="masked">4行</span></li>
+<span id="cb54-4"><a href="#cb54-4"></a>  table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span></span>
+<span id="cb54-5"><a href="#cb54-5"></a>  <span class="kw">CROSS</span> <span class="kw">JOIN</span> table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span>;</span></code></pre></div></li>
+      <li><p>次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。<strong>答え</strong>:
+      <span class="masked">6行</span></p>
+      <div class="sourceCode" id="cb55" data-caption="問題6"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb55-1"><a href="#cb55-1"></a><span class="kw">SELECT</span></span>
+<span id="cb55-2"><a href="#cb55-2"></a>  <span class="op">*</span></span>
+<span id="cb55-3"><a href="#cb55-3"></a><span class="kw">FROM</span></span>
+<span id="cb55-4"><a href="#cb55-4"></a>  table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span></span>
+<span id="cb55-5"><a href="#cb55-5"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span> <span class="kw">ON</span> t1.tbl2_id <span class="op">=</span> t2.<span class="kw">id</span></span>
+<span id="cb55-6"><a href="#cb55-6"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span> <span class="kw">ON</span> t1.tbl3_id <span class="op">=</span> t3.<span class="kw">id</span>;</span></code></pre></div></li>
+      <li><p>次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。<strong>答え</strong>:
+      <span class="masked">4行</span></p>
+      <div class="sourceCode" id="cb56" data-caption="問題7"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb56-1"><a href="#cb56-1"></a><span class="kw">SELECT</span></span>
+<span id="cb56-2"><a href="#cb56-2"></a>  <span class="op">*</span></span>
+<span id="cb56-3"><a href="#cb56-3"></a><span class="kw">FROM</span></span>
+<span id="cb56-4"><a href="#cb56-4"></a>  table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span></span>
+<span id="cb56-5"><a href="#cb56-5"></a>  <span class="kw">JOIN</span> table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span> <span class="kw">ON</span> t1.tbl2_id <span class="op">=</span> t2.<span class="kw">id</span></span>
+<span id="cb56-6"><a href="#cb56-6"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span> <span class="kw">ON</span> t1.tbl3_id <span class="op">=</span> t3.<span class="kw">id</span>;</span></code></pre></div></li>
+      <li><p>次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。<strong>答え</strong>:
+      <span class="masked">4行</span></p>
+      <div class="sourceCode" id="cb57" data-caption="問題8"><pre
+      class="sourceCode numberSource sql numberLines"><code class="sourceCode sql"><span id="cb57-1"><a href="#cb57-1"></a><span class="kw">SELECT</span></span>
+<span id="cb57-2"><a href="#cb57-2"></a>  <span class="op">*</span></span>
+<span id="cb57-3"><a href="#cb57-3"></a><span class="kw">FROM</span></span>
+<span id="cb57-4"><a href="#cb57-4"></a>  table1 <span class="kw">AS</span> <span class="ot">&quot;t1&quot;</span></span>
+<span id="cb57-5"><a href="#cb57-5"></a>  <span class="kw">LEFT</span> <span class="kw">JOIN</span> table2 <span class="kw">AS</span> <span class="ot">&quot;t2&quot;</span> <span class="kw">ON</span> t1.tbl2_id <span class="op">=</span> t2.<span class="kw">id</span></span>
+<span id="cb57-6"><a href="#cb57-6"></a>  <span class="kw">JOIN</span> table3 <span class="kw">AS</span> <span class="ot">&quot;t3&quot;</span> <span class="kw">ON</span> t1.tbl3_id <span class="op">=</span> t3.<span class="kw">id</span>;</span></code></pre></div></li>
       </ul>
       <h1 data-number="6" id="非正規化-正規化崩し"><span class="header-section-number">6</span>
       非正規化 (正規化崩し)</h1>
-      <p><a href="lecture07.html#正規化-概要">第07回の正規化</a>
-      では、同じ事実の重複を減らし、更新時の不整合を防ぐためにテーブルを分けました。今回の所持品一覧では、そのように分かれているキャラクタ名、アイテム名、数量を結合して、1つの一覧として取得しました。</p>
-      <p>たとえば、所持品の一覧を何度も取得するシステムで、参照にかかる時間が実測で問題になったとします。その対策の一つとして、character_items
-      にアイテム名も持たせる設計が考えられます。このように、読み出しなどの要件のために、重複を承知でデータを持たせる設計を
-      <strong>非正規化</strong> と呼びます。アイテム名を変更した場合は、items
-      と所持品側の両方をそろえるための仕組みが必要です。どの問い合わせを速くしたいのかと、更新時にどのように整合性を保つのかを合わせて考える必要があります。</p>
+      <p>前回と今回の講義では、内部結合 ( <code>INNER JOIN</code> )、外部結合 (
+      <code>LEFT OUTER JOIN</code>、<code>RIGHT OUTER JOIN</code>、<code>FULL OUTER JOIN</code>
+      )、直積 ( <code>CROSS JOIN</code> ) について学びました。これらの結合を用いて実際に SQL
+      を記述することで、それぞれの挙動や特徴を体感できたと思います。</p>
+      <p>SQL を記述するなかで気づいたと思いますが、<strong>複数のテーブルの結合は、SQL
+      の記述を複雑にする要因のひとつ</strong> となります。また、結合処理はデータベース内部での <span
+      class="masked">処理負荷を増大させる要因となり、実行パフォーマンス</span>
+      にも影響を与えることがあります。</p>
+      <p>本講義の定着確認では 4
+      つのテーブルを結合する例を扱いましたが、実務では十数個のテーブルを結合するようなケースもあります。このような場合、SQL
+      の記述や保守が難しくなるだけでなく、実行パフォーマンスの面でも無視できない影響が生じることがあります。</p>
+      <p>テーブルを「正規化」することで、データの冗長性を抑え、整合性を維持しやすくなる一方で、分割されたテーブルから必要な情報を取得するために結合処理が必要となる場面が増えます。</p>
+      <p>このようなトレードオフがあるため、実務においては、処理性能や運用上の要件を考慮して、<strong>あえて正規化を崩す</strong>
+      という設計上の判断がなされることもあります。このような設計手法は「<strong>非正規化</strong>」や「<strong>正規化崩し</strong>」と呼ばれます。</p>
+      <p>非正規化 (正規化崩し) については、📖 参考書「達人に学ぶDB設計 徹底指南書 (第2版)」の
+      <strong>第5章 論理設計とパフォーマンス ～正規化の欠点と非正規化～</strong>
+      において詳しく解説されています。</p>
       <h1 data-number="7" id="授業時間外学習の指示"><span class="header-section-number">7</span>
       授業時間外学習の指示</h1>
-      <p><strong>本科目は「学修単位科目」であり、1回の講義あたり「4時間相当」の授業時間外学習が求められる科目です。</strong></p>
+      <p>🚨<strong>本科目は「学修単位科目」であり、1回の講義あたり「4時間相当」の授業時間外学習が求められる科目です</strong>🏃</p>
       <ul>
-      <li>次回の講義で <strong>小テスト❾</strong> を実施します。主に
-      <strong>SQLドリル</strong>、<strong>定着確認</strong>、<strong>演習</strong>
+      <li>次回の講義で「<strong>小テスト❾</strong>」を実施します。
+      <ul>
+      <li>主に <strong>SQLドリル</strong>、<strong>定着確認</strong>、<strong>演習</strong>
       から出題します。</li>
-      <li>ジョブ別人数の集計を、配布サンプルを見ずに書き直してください。ジョブ未設定のキャラクタと所属者が
-      0 人のジョブを、各クエリでどう扱ったかも説明できるようにしておいてください。</li>
-      <li>3つ以上のテーブルを結合する例では、まず途中の結合結果を予想し、実行結果で確かめてください。どこで行が増え、どこで行が落ちたかを
-      SQL の記述と対応づけて復習してください。</li>
+      </ul></li>
+      <li>参考: <a
+      href="https://www.youtube.com/watch?v=UPS-VYkxQE0">教科書通りの正規化が現場で嫌われる理由</a><span
+      class="citation" data-cites="YouTube動画">@YouTube動画</span>(9:16)</li>
+      </ul>
+      <hr />
+      <ul>
+      <li>この講義資料を再読・熟読し、「不明な用語」や「理解が不十分な用語」があればインターネットやChatGPTなどの生成AIを利用して解決してください。また、興味関心を持ったトピックについて、ウェブ、生成AI、YouTube動画などを利用して知識を広げ、理解を深めてください。
+      <ul>
+      <li>特に <strong>(プロンプト例)</strong>
+      を示しているものについては、実際に生成AIにプロンプトを投げ、さらに対話を重ねることで、知識の幅を広げるだけでなく、理解をより深く確かなものにしてください。</li>
+      </ul></li>
+      <li>講義資料内の「<strong>演習</strong>」や「<strong>SQLドリル</strong>」に再度取り組んでください。特に、<strong>SQLドリル</strong>💻
+      は、授業時間中に1回取り組むだけでは定着しないので注意してください。</li>
       </ul>
       <!-- ---------------------------------------- -->
     </main>

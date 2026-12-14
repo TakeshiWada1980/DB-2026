@@ -14,59 +14,63 @@ var:
 
 ### 今回の講義の概要と達成目標
 
-[第09回](lecture09.html#外部キー制約-fk制約) では、外部キー制約を設定して、characters の `job_id` から jobs の行を参照する方法を学びました。また、[ON DELETE SET NULL の例](lecture09.html#on-delete-set-null-指定) では、`job_id` に `NULL` を許す場合を扱いました。
+[第10回講義](lecture10.html#内部結合) では、**内部結合** ( `INNER JOIN` ) という **テーブルの結合処理** について学びました。
 
-[第10回](lecture10.html#内部結合) では、両方の `job_id` が等しい行を内部結合して、キャラクタ名の横にジョブ名を表示しました。第10回のテーブルでは `job_id` が必須でしたが、今回は **ジョブ未設定のキャラクタも登録できるテーブル** で、同じ内部結合を試します。
+::: {.balloon .char-01 .face-02 .tone-yellow}
+内部結合は、**結合条件を満たす行の組み合わせだけ**を結果セットとして得る結合方法でした。
 
-では、ジョブ未設定のキャラクタも含めて名簿を表示したい場合や、所属者が 0 人のジョブも集計に載せたい場合は、どう記述すればよいでしょうか。今回は、**どの表の行を残したいか** を手掛かりに、外部結合を考えていきます。
+例えば「キャラクタ」と「その所持アイテム」の一覧を取得する場合、**内部結合**では <span class="masked">アイテムを何も持っていないキャラクタ</span> を結果セットに含めることはできませんでした。
 
-今回の講義を終えると、次のことができるようになります。
+しかし、実際には、アイテムを持っていないキャラクタも含めて一覧を取得したいことがあるハズです。また、2 つのテーブルの行の組み合わせを、条件を設けずに片っ端から取得したいこともあるハズです。
 
-- 対応相手がいなくても残す必要がある行を要件から判断し、左・右・完全外部結合を選んでクエリを記述できる。
-- 複数のテーブルを結合する SQL を読み、条件と結合の組み合わせをもとに、どの行が残り、どのカラムが `NULL` になるかを説明できる。
-- 外部結合と集約関数を組み合わせて、対応する明細が 0 件の場合も含めた集計ができる。
-- 2つの表から全組み合わせが必要なときに直積を使用し、元の表の行数から結果の行数を求められる。
+そのようなときに必要になるのが、今回の講義で学ぶ **外部結合** や **直積** です。
+:::
+
+今回の講義では、新たに次の4種類のテーブル結合について学んでいきます。
+
+- **左外部結合** ( `LEFT OUTER JOIN` )
+- **右外部結合** ( `RIGHT OUTER JOIN` )
+- **完全外部結合** ( `FULL OUTER JOIN` )
+- **直積** ( `CROSS JOIN` )
+
+それぞれの結合処理の特性を理解し、次のことができるようになることを目指します。
+
+- 取得したいデータの要件に応じて、適切な結合方法 (内部結合、外部結合、直積) を選択し、クエリを記述できる。
+- SQL に記述された結合方法と結合条件を読み解き、どのような行が結果セットに含まれ、どのカラムの値が `NULL` になるかを説明できる。
+- 外部結合と集約関数を組み合わせて、対応する明細データが 0 件の場合も含めた集計ができる。
+- 直積を利用して 2 つのテーブルの行の全組み合わせを取得し、結合前の各テーブルの行数から結果セットの行数を求めることができる。
 
 ### ハンズオン学習の準備
 
-1. [SQL演習環境の動作確認](lecture04.html#sql演習環境の動作確認-前回復習) と [教材の更新の取得](lecture04.html#教材の更新の取得) の手順に従って、演習環境を準備してください。以降の `npm run sql` は、演習用リポジトリ **DB-2026-PostgreSQL** のルートで実行します。
-2. 演習環境の <i class="fa-brands fa-github"></i> [from-teacher/11/init-n_db.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/11/init-n_db.sql) を実行してください。データベース **playground** の **w11** スキーマに、characters、jobs、items、character_items の4つのテーブルが作成され、初期データが入ります。このファイルを再実行すると、w11 のこの4つのテーブルが初期状態に戻ります。
+次の手順でSQL演習環境を立ち上げ、教材の更新を取得してください。
 
-    ```bash
-    npm run sql from-teacher/11/init-n_db.sql
-    ```
+- [SQL演習環境の動作確認](lecture04.html#sql演習環境の動作確認-前回復習) @ 第04回講義
+- [教材の更新の取得](lecture04.html#教材の更新の取得) @ 第04回講義
 
-3. **init-n_db.sql** を読み、characters の `job_id` に `NULL` を入れられることと、character_items の2つの外部キーが何を参照しているかを確認してください。初期データにはキャラクタ5人とジョブ6種類があり、Zach の `job_id` は `NULL` です。
+また、演習環境の [from-teacher/11/setup.sql](https://github.com/TakeshiWada1980/DB-2026-PostgreSQL/blob/main/from-teacher/11/setup.sql) を実行して、`w11` スキーマに次のテーブル群を作成してください。
 
-<!-- 図更新待ち: figs/11/LER-01.png の n_ 付きテーブル名を w11 の characters、jobs、items、character_items に合わせる。characters.job_id の任意性と、character_items の複合主キー (character_id, item_id) および2本の外部キーを示す。 -->
+- **items**
+- **jobs**
+- **characters**
+- **character_items**
+
+これら 4 つのテーブルは、次の関係となっています (テーブルの定義について確認しておいてください)。
+
 ![w11 スキーマのテーブル間の関係](figs/11/LER-01.png)
 
+また、今回の講義では、前回に作成した `w10` スキーマのテーブル群も使用します。
+
 ::: {.balloon .char-01 .face-05 .tone-blue}
-配布サンプルは **from-teacher/11** にあります。書き換えを試す場合やドリルに取り組む場合は **sql/11** フォルダを作成し、そこに自分の SQL ファイルを保存してください。
-
-実行する SQL ファイルごとに接続が開き直されるので、w11 を参照するファイルの先頭には `SET search_path TO w11;` を記述してください。
+`w10` スキーマのテーブルと初期データは **from-teacher/10/create-tables.sql** と **from-teacher/10/insert-records.sql** で準備できます。
 :::
-
-#### 第10回データの準備
-
-発展ドリルと完全外部結合の例に進むときだけ、第10回の **w10** スキーマの初期データが必要です。第10回の初期データがあれば、そのまま使用できます。未準備の場合や、w10 を初期状態に戻して出力例を再現したい場合は、次の2つを順に実行してください。再実行すると w10 の演習テーブルとデータが初期状態に戻ります。
-
-```bash
-npm run sql from-teacher/10/create-tables.sql
-npm run sql from-teacher/10/insert-records.sql
-```
-
-w10 を参照する SQL ファイルの先頭には `SET search_path TO w10;` を記述します。
 
 ## 前回の復習 (内部結合)
 
-**from-teacher/11/select-inner_join_01.sql** を実行してください。第10回と同じように characters と jobs を `job_id` で結合します。今回はジョブ未設定の Zach の行が出力にあるかを確認してください。
+前回の講義では、**内部結合** (`INNER JOIN`) を扱いました。まずは、その復習から始めていきます。
 
-```bash
-npm run sql from-teacher/11/select-inner_join_01.sql
-```
+内部結合では、`FROM` 句のなかで結合するテーブルと結合条件を指定しました。たとえば、以下のように `FROM` 句を記述することで、**characters** と **jobs** の2つのテーブルを、**job_id** の値が一致することを条件として結合することができました。
 
-```sql{.numberLines caption="select-inner_join_01.sql (内部結合)"}
+```sql{.numberLines caption="select-inner_join_01.sql（内部結合）"}
 SET search_path TO w11;
 
 SELECT
@@ -80,11 +84,11 @@ ORDER BY
   c.character_id;
 ```
 
-ここでの `JOIN` は、`INNER JOIN` の省略形です。
+- 前回も説明したように、`INNER JOIN` は `JOIN` と省略して記述することができます。これは PostgreSQL 独自の仕様ではなく、SQL標準に沿ったものです。
 
-確認に使用する w11 の初期データです。表の見出しの<u>下線</u>は主キー、データと出力例の空欄は `NULL` を表しています。
+`w11` スキーマでは、**jobs** と **characters** テーブルに次のようなデータを用意しています。ここで、<u>下線</u>は「主キー」であること、空欄は `NULL` であることを表しています。
 
-**▼ jobs テーブル**
+**▼ w11.jobs テーブル**
 
 | <u>job_id</u> | name |
 |:------:|:-------:|
@@ -95,7 +99,7 @@ ORDER BY
 |   5    | Priest  |
 |   6    | Wizard  |
 
-**▼ characters テーブル**
+**▼ w11.characters テーブル**
 
 | <u>character_id</u> | name | job_id |
 |:--:|:-------:|:--:|
@@ -105,7 +109,7 @@ ORDER BY
 | 4 | Tom     | 1 |
 | 5 | Alice   | 5 |
 
-このとき、**select-inner_join_01.sql** の実行結果は次のようになります。
+このとき、上記の **select-inner_join_01.sql** の実行結果は次のようになります。
 
 ```
  character_id |  name   |   job
@@ -116,12 +120,26 @@ ORDER BY
             5 | Alice   | Priest
 ```
 
-初期データには5人いますが、出力は4行です。Zach の `c.job_id` は `NULL` なので、jobs のどの行と比較しても `c.job_id = j.job_id` は [3値論理](lecture04.html#sqlの3値論理) の <span class="masked">UNKNOWN</span> になります。内部結合に含まれるのは、`ON` の条件が `TRUE` になった行の組み合わせです。そのため、Zach の行が出力に現れません。
+::: {.balloon .char-01 .face-01 .tone-pink}
+ここで注意すべきは、**character_id** が `2` の Zach が、**結果セットに含まれていないこと** です。
+:::
+
+**内部結合**では、`ON` で指定した結合条件 (ここでは `c.job_id = j.job_id` ) が `TRUE` になる **行の組み合わせだけ** (＝<span class="masked">つまり、job_id の対応づけに成功した行の組だけ</span>) が結果セットに含まれるようになります。この挙動については、前回講義で確認済みです。
+
+Zach の場合、**characters.job_id** は `NULL` であり、**jobs** テーブルのどの行と組み合わせても、等値比較 `c.job_id = j.job_id` の評価結果は <span class="masked">UNKNOWN</span> となり、その結果、Zach は結果から除外されてしまいます。
+
+- 参考： [3値論理](lecture04.html#sqlの3値論理) (第04回講義)
 
 ::: {.note .type-tips}
-**ON に `OR c.job_id IS NULL` を加えた場合**
+**ON に `OR c.job_id IS NULL` を追加すると...**
 
-Zach も含めたいと考えて `ON c.job_id = j.job_id OR c.job_id IS NULL` と書くと、Zach の場合は右側の条件が `TRUE` になるため、jobs の6行すべてと組み合わされます。以下は、確認しやすいように最後の整列条件を `ORDER BY c.character_id, j.job_id` とした出力です。
+Zach を結果に含めたいからといって `select-inner_join_01.sql` の結合条件を
+
+```sql{.numberLines caption="結合条件の変更" startFrom="09"}
+ON c.job_id = j.job_id OR c.job_id IS NULL
+``` 
+ 
+のようにしてしまうと、以下のように意図せぬ結果セットが得られるので注意してください。
 
 ```
  character_id |  name   |   job
@@ -137,12 +155,14 @@ Zach も含めたいと考えて `ON c.job_id = j.job_id OR c.job_id IS NULL` �
             4 | Tom     | Fighter
             5 | Alice   | Priest
 ```
+- 出力例は `ORDER BY c.character_id, j.job_id` で整列しています。
+- `c.job_id IS NULL` の行が、**jobs** テーブル側の全行と結びついてしまうため、Zach の行がジョブの数だけ増えてしまいます。これは、後半で解説する「直積」に近い処理となります。
 
 :::
 
-次に、各ジョブに何人のキャラクタがいるかを調べます。**select-inner_join_02.sql** を実行し、どのジョブが集計結果に出てくるかを確認してください。
+次に、内部結合を用いて **ジョブ別のキャラ人数** を集計してみます。
 
-```sql{.numberLines caption="select-inner_join_02.sql ジョブ別のキャラクタ人数の集計"}
+```sql{.numberLines caption="select-inner_join_02.sql ジョブ別のキャラ人数の集計"}
 SET search_path TO w11;
 
 SELECT
@@ -158,6 +178,7 @@ ORDER BY
   j.job_id;
 ```
 
+
 実行結果は次のようになります。
 
 ```
@@ -168,24 +189,28 @@ ORDER BY
       6 | Wizard  |     1
 ```
 
-この結果セットには Monk や Ninja、Samurai といった <span class="masked">キャラクタが 0 人のジョブ</span> の情報が欠落しています。内部結合では、characters 側に対応する行が存在しないジョブは、集計対象にすら含まれません。
+::: {.balloon .char-01 .face-02 .tone-yellow}
+この結果セットには `Monk` や `Ninja`、`Samurai` といった <span class="masked">キャラが 0 人のジョブ</span> の情報が欠落しています。内部結合では、**characters** 側に対応する行が存在しないジョブは、集計対象にすら含まれません。
+:::
 
-この例で「**0 人であること**」も出力するには、集計する前の結合結果に Monk、Ninja、Samurai を残しておく必要があります。そこで、対応するキャラクタがいないジョブも残せる **外部結合** を使用します。
+実際にデータベースを利用する場面では、「何人いるか」だけでなく「**誰もいない (0 人である)**」という情報も重要になります。しかし、<u>**内部結合で得られた結果セットを集計するだけでは、そのような情報が集計結果から抜け落ちてしまいます**</u>。
+
+この問題を解決する方法として、今回の講義では **外部結合** ( `OUTER JOIN` ) について学んでいきます。
 
 #### 演習
 
-**select-inner_join_01.sql** を **sql/11** にコピーして、`FROM` 句の左右を入れ替えてください。`SELECT` するカラムと `ON` の条件はそのままにして、元の4行と見比べてください。
+- `select-inner_join_01.sql` の `FROM` を次のように書き換えても **結果セットの内容が同じであること** を確認してください。つまり、内部結合では「取得するカラムと結合条件を保ったまま左右を入れ替えても結果が同じになること」を確認してください。
+  - 変更前: `FROM characters AS c JOIN jobs AS j ON c.job_id = j.job_id`
+  - 変更後: `FROM jobs AS j JOIN characters AS c ON c.job_id = j.job_id`
 
-- 変更前は `FROM characters AS c JOIN jobs AS j ON c.job_id = j.job_id`
-- 変更後は `FROM jobs AS j JOIN characters AS c ON c.job_id = j.job_id`
+確認後は、変更前の状態に戻しておいてください。
 
 #### SQLドリル💻 (前回の復習)
 
-ここでは **w11** のテーブルを使用します。例えば1問目は **sql/11/ex-01_1.sql** に記述して、`npm run sql sql/11/ex-01_1.sql` で実行してください。解答を確認するときは、**from-teacher/11/drill** の同じ番号のファイルを参照できます。末尾の **-a** と **-b** は同じ問題の別解です。
+この SQL ドリルでは `w11` スキーマのテーブル群を使用します (SQLファイルの冒頭に `SET search_path TO w11;` を記述してください)。
 
-第10回の [SELECT句のサブクエリ](lecture10.html#select句におけるサブクエリの利用) を振り返りながら、外側のクエリでどの表を基準にするかを考えてください。SELECT 句で値として使用するサブクエリは、対応する行を1行も返さなければ `NULL` になります。
-
-- `ex-01_1.sql` 👉 SELECT 句のサブクエリを使用して、w11 の全キャラクタの名前とジョブ名を表示する SQL を記述せよ。ジョブ未設定のキャラクタの job 欄は `NULL` とすること。
+- `ex-01_1.sql` 👉 サブクエリを使用して **characters** と **jobs** から次のような結果を得る SQL 文を記述せよ。
+  - **サブクエリ** (副問い合わせ) については [前回講義](lecture10.html#サブクエリ-副問い合わせ) で学習済みです。
 
     ```
      character_id |  name   |   job
@@ -197,7 +222,7 @@ ORDER BY
                 5 | Alice   | Priest
     ```
 
-- `ex-01_2.sql` 👉 SELECT 句のサブクエリを使用して、w11 の全ジョブについて、所属するキャラクタの人数を表示する SQL を記述せよ。所属者がいないジョブも人数を 0 として表示すること。
+- `ex-01_2.sql` 👉 サブクエリを使用して **characters** と **jobs** から次のような結果を得る SQL 文を記述せよ。
 
     ```
      job_id |  name   | count
@@ -210,8 +235,9 @@ ORDER BY
           6 | Wizard  |     1
     ```
 
-- `ex-01_3.sql` 👉 SELECT 句のサブクエリを使用して、w11 の全キャラクタの名前とジョブ名を表示する SQL を記述せよ。ジョブ未設定の場合は job 欄に `---` を表示すること。
-  - **ヒント** <span class="masked"><code>COALESCE</code> を使用します。</span>
+- `ex-01_3.sql` 👉 サブクエリを使用して **characters** と **jobs** から次のような結果を得る SQL 文を記述せよ。
+  - job カラムが `NULL` の箇所を `---` で表示する。
+  - **ヒント**: <span class="masked">COALESCEを利用</span>
 
     ```
      character_id |  name   |   job
@@ -223,12 +249,12 @@ ORDER BY
                 5 | Alice   | Priest
     ```
 
-#### SQLドリル💻 (発展)
+#### SQLドリル💻 (EX)
 
-ここでは、第10回で使用した **w10** スキーマのテーブルを参照します。初期データの準備は [第10回データの準備](#第10回データの準備) を参照してください。SQL ファイルの先頭は `SET search_path TO w10;` とします。
+前回講義で扱った `w10` スキーマのテーブル群を使用する演習問題です。
 
-- `ex-01_4.sql` 👉 各ジョブでレベルが最大のキャラクタを得る SQL を記述せよ。各ジョブで最高レベルのキャラクタが複数いるときは、全員を出力すること。`deleted_at` に値が入っているキャラクタも対象とし、ジョブID、キャラクタIDの順で整列すること。
-  - **ヒント** <span class="masked">内部結合に加えて `WHERE` 句で相関サブクエリを使用する</span>
+- `ex-01_4.sql` 👉 次のように各ジョブの最高レベルのキャラを出力する SQL 文を記述せよ。**deleted_at** に値が入っているキャラも集計の対象とすること。
+  - ヒント: <span class="masked">内部結合に加えて `WHERE` 句で相関サブクエリを使用する</span>
 
     ```
      job_id |   job   | character_id |  name  | level
@@ -240,8 +266,8 @@ ORDER BY
           5 | Priest  |           15 | Trent  |    50
           6 | Wizard  |           13 | Mallet |    64
     ```
-- `ex-01_5.sql` 👉 異なる2品を組み合わせたセットのうち、割引後価格が 3,500 ゴールド以上となるものを出力する SQL を記述せよ。割引後価格は2品の合計の7割を整数に四捨五入した値とし、その値で 3,500 以上かを判定すること。同じ2品の組み合わせは1回だけ出力し、item_id が小さい方を item_1 とすること。結果は item_1、item_2 の item_id の順で整列すること。
-  - **ヒント** <span class="masked">items テーブル同士を内部結合する</span>
+- `ex-01_5.sql` 👉 2 種類の異なるアイテムの「セット販売」を考える (価格は単品合計の 3 割引きで、端数は四捨五入する)。次のように割引後価格が 3,500 ゴールド以上となるアイテムセットを全て出力する SQL 文を記述せよ。
+  - ヒント: <span class="masked">items テーブル同士を内部結合する</span>
 
     ```
          item_1 (price)      |     item_2 (price)      | discounted_price
@@ -261,22 +287,29 @@ ORDER BY
      High Mana Potion (5000) | Chimera Wing (500)      |             3850
      High Mana Potion (5000) | Torch (820)             |             4074
      High Mana Potion (5000) | Climbing Rope (1000)    |             4200
+    (15 行)
     ```
 
 ## 外部結合
 
-ここからは **w11** スキーマを使用します。
+ここからは `w11` スキーマを使用していきます。
 
-**外部結合** では、条件を満たす行の組み合わせに加えて、相手が見つからなかった左側または右側の行も、結合の種類に応じて残せます。
+**内部結合** では、結合相手が見つからなかった行は結果セットから除外されてしまいました。これに対して、**外部結合** では、<u>**結合相手が見つからなくても、その行を結果セットに残すことが可能となります**</u>。
 
-- **左外部結合** (`LEFT OUTER JOIN`、省略形は `LEFT JOIN`) は、`JOIN` の左に書いたテーブルの全行を残します。対応する右側の行がなければ、右側のカラムを `NULL` で補います。
-- **右外部結合** (`RIGHT OUTER JOIN`、省略形は `RIGHT JOIN`) は、右に書いたテーブルの全行を残し、対応する行がなければ左側を `NULL` で補います。
+- **左外部結合** ( `LEFT OUTER JOIN` ) は、`JOIN` の左に書いたテーブルの全行を残します。対応する右側の行がなければ、右側のカラムを `NULL` で補います。
+  - 省略形は `LEFT JOIN` です。
+  - 「左外部結合」「左側外部結合」「左結合」とも表現します。
+- **右外部結合** ( `RIGHT OUTER JOIN` ) は、右に書いたテーブルの全行を残し、対応する行がなければ左側を `NULL` で補います。
+  - 省略形は `RIGHT JOIN` です。
+  - 「右外部結合」「右側外部結合」「右結合」とも表現します。
 
 ### 外部結合の使用例
 
-**select-outer_join_01.sql** を実行してください。先ほどの内部結合から変えたのは、`JOIN` を `LEFT JOIN` にした箇所です。結果に Zach の行があるか、その行の job 欄には何が入っているかを確認してください。
+先ほどの **select-inner_join_01.sql** の **第09行目** にある `JOIN` を、以下のように `LEFT JOIN` に書き換え、**select-outer_join_01.sql** とします。
 
-```sql{.numberLines caption="select-outer_join_01.sql (ジョブ未設定のキャラクタも表示)"}
+- 省略せずに記述する場合は、`INNER JOIN` を `LEFT OUTER JOIN` に書き換えます。
+
+```sql{.numberLines caption="select-outer_join_01.sql（外部結合）"}
 SET search_path TO w11;
 
 SELECT
@@ -290,8 +323,23 @@ ORDER BY
   c.character_id;
 ```
 
+この SQL を実行すると、内部結合の場合と比べて、得られる結果セットは以下のように変化します。
+
 ```
- character_id |  name   |   job
+(INNER JOIN の場合)
+
+ character_id |  name   |   job   
+--------------+---------+---------
+            1 | Marvin  | Priest
+            3 | Charlie | Wizard
+            4 | Tom     | Fighter
+            5 | Alice   | Priest
+```
+
+```
+(LEFT JOIN の場合)
+
+ character_id |  name   |   job   
 --------------+---------+---------
             1 | Marvin  | Priest
             2 | Zach    |
@@ -300,27 +348,21 @@ ORDER BY
             5 | Alice   | Priest
 ```
 
-Zach に対応する行は jobs にありません。`LEFT JOIN` では characters の Zach の行を残し、jobs 側から取得する値を `NULL` で補います。このため、出力例では Zach の job 欄が空欄になっています。
+::: {.balloon .char-01 .face-05 .tone-blue}
 
-#### 演習
-
-**select-outer_join_01.sql** を **sql/11** にコピーし、次の2通りをそれぞれ実行してください。
-
-1. `ON` の条件を `c.job_id = j.job_id AND j.name = 'Priest'` に変更する。行末の `--` より前に条件を記述すること。
-2. `ON` の条件を元に戻し、`ORDER BY` の直前に `WHERE j.name = 'Priest'` を追加する。
-
-それぞれ何行残るか、Charlie の行自体が残るか、残る場合は job 欄がどうなるかを比べてください。
-
-::: {.note .type-tips}
-`ON` は、2つの表のどの行を組み合わせるかを決めます。`WHERE` は、外部結合で行を補ったあとに、結果からどの行を取り出すかを決めます。キャラクタ全員を残して Priest にだけジョブ名を表示する場合、条件をどこに置けばよいかを、実行結果で確認してください。
+内部結合では除外されていた `character_id = 2` の Zach の行が、左外部結合では結果セットに含まれていることを確認してください。また、その行の **job** カラムの値が `NULL` になっていることにも着目してください。
 :::
+
+このように、`FROM` 句で `characters AS c LEFT JOIN jobs AS j` と記述すると、`LEFT JOIN` の左側に記述したテーブル、つまり **characters** テーブルの行は <span class="masked">右側のテーブルに結合条件を満たす相手が存在しなくても結果セット</span> に含まれるようになります。
+
+また、そのような行については、右側のテーブルに由来するカラムの値が <span class="masked">`NULL`</span> で補われるようになります。
 
 ### 左外部結合 (LEFT JOIN) と右外部結合 (RIGHT JOIN) の挙動の違い
 
-つづいて、**ジョブ別のキャラクタ人数** を、所属者が 0 人のジョブも含めて集計します。先ほど Zach を残したときは characters を基準にしました。今回は、すべてのジョブを表示したいので、結果に残す基準が jobs に変わります。まず、目標となる出力を確認してください。
+つづいて、外部結合を利用して、次のような **ジョブ別のキャラクタ人数の集計** を取得するような SQL について考えていきます。
 
 ```
- job_id |  name   | count
+ job_id |  name   | count 
 --------+---------+-------
       1 | Fighter |     1
       2 | Monk    |     0
@@ -330,9 +372,10 @@ Zach に対応する行は jobs にありません。`LEFT JOIN` では characte
       6 | Wizard  |     1
 ```
 
-手始めに、characters を左に置いたまま `LEFT JOIN` に変えた **select-outer_join_02-a.sql** を実行してください。結果の末尾に追加された行と、依然として出てこないジョブに注目してください。
+まず、先ほどの内部結合を用いた SQL である **select-inner_join_02.sql** (＝ジョブ別のキャラクタ人数を集計する SQL) の **第09行目** にある `JOIN` を、以下のように `LEFT JOIN` に書き換え、**select-outer_join_02-a.sql** としてみます。あわせて、**第06行目** の集計式を `COUNT(c.character_id)` に変更してみます。
 
-```sql{.numberLines caption="select-outer_join_02-a.sql (左外部結合)"}
+
+```sql{.numberLines caption="select-outer_join_02-a.sql（左外部結合）"}
 SET search_path TO w11;
 
 SELECT
@@ -348,10 +391,10 @@ ORDER BY
   j.job_id;
 ```
 
-実行結果は次のとおりです。
+これを実行すると、次のような結果セットが得られます (実際に実行してみてください)。
 
 ```
- job_id |  name   | count
+ job_id |  name   | count 
 --------+---------+-------
       1 | Fighter |     1
       5 | Priest  |     2
@@ -359,11 +402,31 @@ ORDER BY
         |         |     1
 ```
 
-末尾の `job_id` が空欄で人数が 1 の行は、Zach の分です。左に置いた characters の全員が集計に入っています。一方、Monk、Ninja、Samurai は、この結合では集計の対象に入りません。
+この結果は、期待する集計結果とは異なっていることが分かります。いま取得したいのは「ジョブ別のキャラクタ人数の集計」です。
 
-今回は jobs の全行を残したいので、同じ並びで jobs がある右側を残す `RIGHT JOIN` を選びます。**select-outer_join_02-b.sql** を実行し、Monk、Ninja、Samurai の行を確認してください。
+これは、`characters AS c LEFT JOIN jobs AS j` と記述しているため、左側のテーブル (＝**characters**テーブル) の全行を残す形で外部結合が行われ、その結果に対して集計処理が行われていることに起因します。
 
-```sql{.numberLines caption="select-outer_join_02-b.sql (右外部結合)"}
+::: {.balloon .char-01 .face-05 .tone-blue}
+`GROUP BY` で集計する前の左外部結合の結果を、キャラクタIDの順に並べると次のようになります。
+
+```
+ character_id | character_name | job_id | job_name
+--------------+----------------+--------+----------
+            1 | Marvin         |      5 | Priest
+            2 | Zach           |        |
+            3 | Charlie        |      6 | Wizard
+            4 | Tom            |      1 | Fighter
+            5 | Alice          |      5 | Priest
+```
+
+Zach の **job_id** と **job_name** は `NULL` となります。
+
+ただ、**character_id** には、値が入っているので、`COUNT(c.character_id)` で数えると、**job_id** が空欄 (`NULL`) のグループが 1 として計上されます。
+:::
+
+ここでは、キャラクタが存在しないジョブも含めて「ジョブ別のキャラクタ人数」を集計したいため、<span class="masked">右側のテーブル (＝jobsテーブル) の全行を残す形で外部結合する必要</span> があります。そのためには、次のように **第09行目** において `RIGHT JOIN` (**右外部結合**) を用います。
+
+```sql{.numberLines caption="select-outer_join_02-b.sql（右外部結合）"}
 SET search_path TO w11;
 
 SELECT
@@ -379,10 +442,10 @@ ORDER BY
   j.job_id;
 ```
 
-これを実行すると、以下のように期待どおりの結果が得られます。
+これを実行すると、以下のように期待どおりの結果を得ることができます。
 
 ```
- job_id |  name   | count
+ job_id |  name   | count 
 --------+---------+-------
       1 | Fighter |     1
       2 | Monk    |     0
@@ -392,63 +455,74 @@ ORDER BY
       6 | Wizard  |     1
 ```
 
-::: {.balloon .char-01 .face-04 .tone-blue}
-Monk に所属するキャラクタは 0 人ですが、結合結果には Monk の行が 1 行あります。この行の `c.character_id` は `NULL` です。`COUNT(c.character_id)` はキャラクタIDが `NULL` の行を数えないので、Monk の人数を 0 と表示できます。
+なお、**第06行目** の集計式を `COUNT(*)` とすると、意図しない集計結果になるので注意してください (実際に試してみてください)。
+
+::: {.balloon .char-01 .face-02 .tone-yellow}
+
+[第05回講義](lecture05.html#count関数) で学んだように、`COUNT(*)` は <span class="masked">行そのものの数</span> を数えるため、**キャラクタが存在しないジョブについても、外部結合によって残された行が 1 行としてカウント**されてしまいます。
+
+一方、`COUNT(c.character_id)` は、`NULL` を除外してカウントするため、キャラクタが存在しないジョブについては `0` が得られます。
 :::
-
-#### 演習
-
-**select-outer_join_02-b.sql** を **sql/11** にコピーして、集計式を `COUNT(c.character_id)` から `COUNT(*)` に変えて再実行してください。Monk の人数表示がどう変わるかを確認し、[第05回で学んだ COUNT 関数](lecture05.html#count関数) の挙動から理由を説明できるようにしておいてください。
 
 ### 左外部結合と右外部結合の書き換え
 
-**左外部結合** (`LEFT JOIN`) と **右外部結合** (`RIGHT JOIN`) は、**相互に書き換えが可能**となっています。例えば、先ほどの右外部結合の SQL (**select-outer_join_02-b.sql**) は、次のような **左外部結合** の SQL に書き換えが可能です。**select-outer_join_02-c.sql** を実行し、ジョブID 2〜4 の人数も含めて **select-outer_join_02-b.sql** と一致することを確認してください。
+**左外部結合** ( `LEFT JOIN` ) と **右外部結合** ( `RIGHT JOIN` ) では、**左右のテーブルを入れ替えるとともに、`LEFT` と `RIGHT` を入れ替えることで、同じ結合結果を得ることができます**。
+
+例えば、先ほどの「**右外部結合**」の SQL (**select-outer_join_02-b.sql**) は、次のように「**左外部結合**」を用いた SQL に書き換えることができます。
 
 ```sql{.numberLines caption="select-outer_join_02-c.sql 抜粋" startFrom="7"}
 FROM
   jobs AS j
-  LEFT JOIN characters AS c ON c.job_id = j.job_id
+  LEFT JOIN characters AS c ON c.job_id = j.job_id -- ◀ 注目
 ```
 
-この2つの書き方は、同じカラムを `SELECT` し、同じ条件で並べれば、同じ結果になります。
+次の2つは、いずれも **jobs テーブルの全行を残す外部結合** であり、得られる行の組み合わせは同じになります。
 
 - `FROM characters AS c RIGHT JOIN jobs AS j ON ...` 👈 右外部結合
 - `FROM jobs AS j LEFT JOIN characters AS c ON ...` 👈 左外部結合
 
-このように、外部結合では「**どのテーブルを基準として行を残したいか**」を意識して結合の向き (`LEFT` or `RIGHT`) を指定することが大切になってきます。
+::: {.balloon .char-01 .face-05 .tone-blue}
+外部結合では、`LEFT` と `RIGHT` のどちらを使うかということよりも、まずは「**どちらのテーブルの行を、結合相手がいなくても残したいのか**」を意識することが大切です。
+
+そのうえで、テーブルの記述順序と結合の向き ( `LEFT` または `RIGHT` ) を決定します。
+:::
 
 #### 定着確認
 
-- jobs の全行が残るよう、次の `FROM` 句を `RIGHT JOIN` で書き換えよ。結合条件は同じものを使用すること。
+- 次の左外部結合と同じ行の組み合わせが得られるように、`RIGHT JOIN` を用いて書き換えよ。
   - `FROM jobs AS j LEFT JOIN characters AS c ON c.job_id = j.job_id`
-  - **答え**: <span class="masked"><code>FROM characters AS c RIGHT JOIN jobs AS j ON c.job_id = j.job_id</code></span>
-- 標準SQLにおいて、内部結合を表す正式なキーワードは (　　　) である。なお、このキーワードは `JOIN` という省略形で記述することができる。括弧にあてはまる語を答えよ。
-  - **答え**: <span class="masked"><code>INNER JOIN</code></span>
-- 標準SQLにおいて、右側のテーブルを基準に結合を行う外部結合を指定する正式なキーワードは (　　　) である。なお、このキーワードは `RIGHT JOIN` という省略形で記述することができる。括弧にあてはまる語を答えよ。
-  - **答え**: <span class="masked"><code>RIGHT OUTER JOIN</code></span>
-- w11 で characters と jobs を `c.job_id = j.job_id` で内部結合したあと、`WHERE c.job_id IS NULL` を指定すると、ジョブ未設定の Zach は得られるか。理由も答えよ。
-  - **答え** <span class="masked">得られません。Zach の行は内部結合の時点で除外されるので、WHERE で調べる行には含まれていません。</span>
+  - **答え**: <span class="masked">`FROM characters AS c RIGHT JOIN jobs AS j ON c.job_id = j.job_id`</span>
+- 標準SQLにおいて、内部結合を指定する正式なキーワードは (　　　) である。なお、このキーワードは `JOIN` と省略して記述することができる。括弧にあてはまる語を答えよ。
+  - **答え**: <span class="masked">`INNER JOIN`</span>
+- 標準SQLにおいて、右側のテーブルの全行を残す外部結合を指定する正式なキーワードは (　　　) である。なお、このキーワードは `RIGHT JOIN` と省略して記述することができる。括弧にあてはまる語を答えよ。
+  - **答え**: <span class="masked">`RIGHT OUTER JOIN`</span>
+- 一般に、内部結合と `WHERE` 句を組み合わせることで、外部結合を用いた場合と等価な結果セットを得ることができる。この説明は「適切である」か「適切ではない」かを答えよ。
+  - **答え**: <span class="masked">適切ではない</span>
 
 #### SQLドリル💻
 
-- `ex-02_1.sql` 👉 w11 の全キャラクタの名前とジョブ名を、右外部結合 `RIGHT JOIN` を使用して表示する SQL を記述せよ。ジョブ未設定の場合は job 欄に `---` を表示すること。
-  - サブクエリを使用した **ex-01_3.sql** と比べ、ジョブ未設定のキャラクタが残る理由をそれぞれ説明せよ。
+この SQL ドリルでは `w11` スキーマのテーブル群を使用します。
 
-    ```
-     character_id |  name   |   job
-    --------------+---------+---------
-                1 | Marvin  | Priest
-                2 | Zach    | ---
-                3 | Charlie | Wizard
-                4 | Tom     | Fighter
-                5 | Alice   | Priest
-    ```
+- `ex-02_1.sql` 👉 **characters** と **jobs** から次のような結果を得る SQL 文を記述せよ。ただし、**右外部結合** `RIGHT JOIN` を使用すること。特定のジョブに就いていない場合は `---` を出力すること。
+  - サブクエリを用いたバージョン ( `ex-01_3.sql` ) と SQL 文の構成を比較せよ (可読性や保守性など)。
+
+  ```
+  character_id |  name   |   job   
+  --------------+---------+---------
+              1 | Marvin  | Priest
+              2 | Zach    | ---
+              3 | Charlie | Wizard
+              4 | Tom     | Fighter
+              5 | Alice   | Priest
+  ```
 
 ### 3つ以上のテーブルの外部結合
 
-第10回の [3つ以上のテーブルの内部結合](lecture10.html#つ以上のテーブルの内部結合) と同じように、キャラクタとアイテムを中間テーブルでつなぎます。ここでは、**所持品がないキャラクタも含めて一覧にする** ため、外部結合を使用します。
+**内部結合** ( `INNER JOIN` ) の場合と同様に、**外部結合** ( `OUTER JOIN` ) でも **3つ以上のテーブルを結合すること** ができます。
 
-初期データは次のとおりです。character_items の `character_id` と `item_id` は、2列を組み合わせて1つの主キーになります。
+
+たとえば、**characters**、**items**、**character_items** の 3 つのテーブルが次のような内容であるとします。ここで、<u>下線</u>は「**主キー**」であること、空欄は `NULL` であることを表しています。
+
 
 **▼ characters テーブル** (再掲)
 
@@ -481,7 +555,8 @@ FROM
 |4|1|2|
 |4|5|3|
 
-まず、**select-outer_join_03.sql** を実行し、所持品がある Marvin と、持っていない Charlie が、それぞれ何行で表示されるかを比べてください。出力の2列目の name はキャラクタ名、3列目の name はアイテム名です。
+このとき、<u>アイテムを所持していないキャラクタも含めて</u>、次のような **キャラクタ別の所持アイテム一覧** を取得したいとします。
+
 
 ```
  character_id |  name   |    name     | qty
@@ -491,12 +566,12 @@ FROM
             1 | Marvin  | Mega Potion |   1
             2 | Zach    | Mega Potion |   1
             3 | Charlie |             |
-            4 | Tom     | Mana Potion |   3
             4 | Tom     | Potion      |   2
+            4 | Tom     | Mana Potion |   3
             5 | Alice   |             |
 ```
 
-この出力を得る SQL を確認します。
+このような結果セットは、次の SQL によって取得することができます。
 
 ```sql{.numberLines caption="select-outer_join_03.sql"}
 SET search_path TO w11;
@@ -515,16 +590,20 @@ ORDER BY
   ci.item_id;
 ```
 
-括弧で結合の組み合わせを指定していないので、この `FROM` 句は左から順に読みます。まず **characters と character_items の結合結果** を求め、その結果を左側として items と結合します。
+ここでも、`FROM` 句における「**結合の記述順序**」が重要となります。括弧によって結合順序を明示的に指定していない場合、複数の `JOIN` は左から順に結合するものとして解釈されます。
 
-::: {.note .type-senior}
-ここでの順序は、SQL を読んで結果を考えるときの順序です。PostgreSQL がどの順序でデータにアクセスするかは、クエリの実行計画によって決まります。
+つまり、上記の SQL では、まず **characters** と **character_items** を外部結合し、さらに、その結合結果に対して **items** を外部結合したものと同じ結果が得られます。
+
+::: {.balloon .char-01 .face-01 .tone-pink}
+ここでの「**記述した順序で結合する**」という説明は、あくまで「論理的な結合処理の順序」についての話です。
+
+データベース内部では、クエリの最適化によって、論理的に等価な結果が得られる範囲で処理順序や処理方法が変更されることがあります。そのため、必ずしも SQL に記述した順序で結合処理が実行されるとは限りません。
 :::
 
-最初の結合で、Marvin には3行の明細が対応します。Charlie と Alice には明細がないため、2人の行は1行ずつ残り、表の右側3列 (character_items から得る列) は `NULL` になります。
+具体的には、まず `characters AS c LEFT JOIN character_items AS ci ON c.character_id = ci.character_id` によって、**characters** テーブルの全行を残した次のような結合結果が得られると考えることができます。
 
 ```
- character_id |  name   | job_id | character_id | item_id | qty
+ character_id |  name   | job_id | character_id | item_id | qty 
 --------------+---------+--------+--------------+---------+-----
             1 | Marvin  |      5 |            1 |       1 |   3
             1 | Marvin  |      5 |            1 |       2 |   2
@@ -536,7 +615,7 @@ ORDER BY
             5 | Alice   |      5 |              |         |
 ```
 
-2番目の `LEFT JOIN` で、明細の `item_id` に対応するアイテム名が加わります。Charlie と Alice の明細の `item_id` は `NULL` ですが、この結合でも左側の行を残すので、2人の行はそのまま残ります。
+つづいて、この結合結果を左側のテーブルとして `LEFT JOIN items AS i ON ci.item_id = i.item_id` が適用され、次のような結合結果が得られます。
 
 ```
  character_id |  name   | job_id | character_id | item_id | qty | item_id |    name
@@ -551,100 +630,117 @@ ORDER BY
             5 | Alice   |      5 |              |         |     |         |
 ```
 
-最後に、`SELECT` で必要な4列を取り出し、`ORDER BY` でキャラクタID、アイテムIDの順に並べると、最初に実行した出力になります。
+最後に、`SELECT` 句によって必要なカラムだけが射影され、さらに `ORDER BY` により整列されて、最終的に次のような結果セットが得られます。
 
-::: {.note .type-caution}
-**複数の外部結合を読みやすくするには**
 
-3つ以上のテーブルを結合する場合、FROM 句において **LEFT JOIN と RIGHT JOIN を混在させることは、SQL の仕様上は可能** となっています。
+```
+ character_id |  name   |    name     | qty
+--------------+---------+-------------+-----
+            1 | Marvin  | Potion      |   3
+            1 | Marvin  | High Potion |   2
+            1 | Marvin  | Mega Potion |   1
+            2 | Zach    | Mega Potion |   1
+            3 | Charlie |             |
+            4 | Tom     | Potion      |   2
+            4 | Tom     | Mana Potion |   3
+            5 | Alice   |             |
+```
 
-この講義の例では、基準となるテーブルを最初に置き、そこに情報を足していく形で `LEFT JOIN` を記述します。所持品一覧で誰の行を残すか、`FROM` の先頭から追えるようになります。
+このように、外部結合を2つ以上用いる場合は「**どのテーブルを基準に、どの順序で結合するか**」を意識して `FROM` 句を記述することが重要となります。
 
+:::{.note .type-caution}
+**LEFT JOIN と RIGHT JOIN の併用は避ける**
+
+3つ以上のテーブルを結合する場合、`FROM` 句において **LEFT JOIN と RIGHT JOIN を混在させることは、SQL の仕様上は可能** となっています。ただし、両者を混在させると、どのテーブルの行が残るのか、結合処理がどのように進むのかを読み解くことが難しくなります。
+
+そのため、可読性や保守性の観点から、特に理由がない限り、基準となるテーブルを左側に記述し、そこから関連するテーブルを順に `LEFT JOIN` で結合していくことを推奨します。
 :::
 
 #### SQLドリル💻
 
-**w11** スキーマのテーブルを使用して、次の各問いに答えよ。所持者を1人ずつ表示する問題では、アイテムIDの昇順に並べ、同じアイテム内はキャラクタIDの昇順とすること。
+この SQL ドリルでは `w11` スキーマのテーブル群を使用します。
 
-- `ex-03_1.sql` 👉 すべてのアイテムについて、所持しているキャラクタと数量を表示する SQL を外部結合で記述せよ。所持者がいないアイテムも1行表示し、holder と qty は `NULL` とすること。
+- `ex-03_1.sql` 👉 次のような結果 (アイテムを基準とした所持キャラの一覧) を得る SQL 文を外部結合を用いて記述せよ。
 
-    ```
-     item_id |    name     | holder | qty
-    ---------+-------------+--------+-----
-           1 | Potion      | Marvin |   3
-           1 | Potion      | Tom    |   2
-           2 | High Potion | Marvin |   2
-           3 | Mega Potion | Marvin |   1
-           3 | Mega Potion | Zach   |   1
-           4 | Giga Potion |        |
-           5 | Mana Potion | Tom    |   3
-    ```
+```
+ item_id |    name     | holder | qty
+---------+-------------+--------+-----
+       1 | Potion      | Marvin |   3
+       1 | Potion      | Tom    |   2
+       2 | High Potion | Marvin |   2
+       3 | Mega Potion | Marvin |   1
+       3 | Mega Potion | Zach   |   1
+       4 | Giga Potion |        |
+       5 | Mana Potion | Tom    |   3
+```
 
-- `ex-03_2.sql` 👉 すべてのアイテムについて、所持しているキャラクタとそのジョブ、数量を表示する SQL を外部結合で記述せよ。所持者がいないアイテムも1行表示すること。
-  - キャラクタ名とジョブ名の `NULL` は `---`、数量の `NULL` は `0` と表示すること。
+- `ex-03_2.sql` 👉 次のような結果 (アイテムを基準とした所持キャラの一覧) を得る SQL 文を外部結合を用いて記述せよ。
+  - `NULL` の処理に注意すること
 
-    ```
-     item_id |    name     | holder |   job   | qty
-    ---------+-------------+--------+---------+-----
-           1 | Potion      | Marvin | Priest  |   3
-           1 | Potion      | Tom    | Fighter |   2
-           2 | High Potion | Marvin | Priest  |   2
-           3 | Mega Potion | Marvin | Priest  |   1
-           3 | Mega Potion | Zach   | ---     |   1
-           4 | Giga Potion | ---    | ---     |   0
-           5 | Mana Potion | Tom    | Fighter |   3
-    ```
+```
+ item_id |    name     | holder |   job   | qty 
+---------+-------------+--------+---------+-----
+       1 | Potion      | Marvin | Priest  |   3
+       1 | Potion      | Tom    | Fighter |   2
+       2 | High Potion | Marvin | Priest  |   2
+       3 | Mega Potion | Marvin | Priest  |   1
+       3 | Mega Potion | Zach   | ---     |   1
+       4 | Giga Potion | ---    | ---     |   0
+       5 | Mana Potion | Tom    | Fighter |   3
+```
 
-- `ex-03_3.sql` 👉 キャラクタごとに、所持アイテムの数量の合計を取得する SQL を外部結合で記述せよ。
-  - アイテムを所持していないキャラクタも含め、総数を 0 と表示すること。名前は、ジョブに就いていればジョブ名を括弧付きで添え、ジョブ未設定ならキャラクタ名だけを表示すること。
+- `ex-03_3.sql` 👉 次のような結果 (キャラを基準とした所持アイテム総数の一覧) を得る SQL 文を外部結合を用いて記述せよ。
+  - アイテム未所持のキャラについても出力に含めること
   - 文字列の結合については [第03回講義](lecture03.html#カラム値に文字列演算と算術演算を適用する) で学習済み
 
-    ```
-     character_id |    name (job)    | total_qty
-    --------------+------------------+-----------
-                1 | Marvin (Priest)  |         6
-                2 | Zach             |         1
-                3 | Charlie (Wizard) |         0
-                4 | Tom (Fighter)    |         5
-                5 | Alice (Priest)   |         0
-    ```
+```
+ character_id |    name (job)    | total_qty 
+--------------+------------------+-----------
+            1 | Marvin (Priest)  |         6
+            2 | Zach             |         1
+            3 | Charlie (Wizard) |         0
+            4 | Tom (Fighter)    |         5
+            5 | Alice (Priest)   |         0
+```
 
-- `ex-03_4.sql` 👉 すべてのアイテムについて、所持しているキャラクタの人数を得る SQL を外部結合を用いて記述せよ。誰も所持していないアイテムは 0 人と表示すること。
+- `ex-03_4.sql` 👉 次のような結果 (アイテムを基準とした所持キャラ人数) を得る SQL 文を外部結合を用いて記述せよ。
 
-    ```
-     item_id |    name     | holder_count
-    ---------+-------------+--------------
-           1 | Potion      |            2
-           2 | High Potion |            1
-           3 | Mega Potion |            2
-           4 | Giga Potion |            0
-           5 | Mana Potion |            1
-    ```
+```
+ item_id |    name     | holder_count 
+---------+-------------+--------------
+       1 | Potion      |            2
+       2 | High Potion |            1
+       3 | Mega Potion |            2
+       4 | Giga Potion |            0
+       5 | Mana Potion |            1
+```
 
 #### 定着確認
 
-- SQLの仕様上、`FROM` 句において `LEFT JOIN` と `RIGHT JOIN` を混在させることはできない。この説明は「適切である」か「適切ではない」かを答えよ。
+- SQL の仕様上、`FROM` 句において `LEFT JOIN` と `RIGHT JOIN` を混在させることはできない。この説明は「適切である」か「適切ではない」かを答えよ。
   - **答え**: <span class="masked">適切ではない。</span>
-- 左外部結合 (`LEFT OUTER JOIN`) のみで構成される場合、結合の記述順序を変更すると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
+- 3つ以上のテーブルを左外部結合 (`LEFT OUTER JOIN`) のみで結合する場合でも、結合の記述順序を変更すると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
   - **答え**: <span class="masked">適切である。</span>
-
+  
 ### 内部結合と外部結合を混在させた場合の注意点
 
-`FROM` 句のなかで **内部結合** と **外部結合** を混在させることも可能ですが、その挙動は初学者にとって直感に反しやすいため注意が必要となります。
+`FROM` 句のなかで **内部結合** と **外部結合** を混在させることも可能ですが、その挙動は初学者にとって直感に反する場合があるため注意が必要となります。
 
-所持アイテム一覧の **select-outer_join_03.sql** を **sql/11** にコピーし、次のように最後の `LEFT JOIN` だけを `JOIN` に変更します。
+たとえば、さきほどの **select-outer_join_03.sql** (＝キャラを基準とした所持アイテムの一覧を出力するSQL) の `FROM` 句を、次のように書き換えたとします。
 
-```sql{.numberLines caption="select-outer_join_03.sql (FROM句の変更箇所)" startFrom="8"}
+```sql{.numberLines caption="select-outer_join_03.sql・改" startFrom="8"}
 FROM
   characters AS c
   LEFT JOIN character_items AS ci ON c.character_id = ci.character_id
   JOIN items AS i ON ci.item_id = i.item_id -- LEFT JOIN を JOIN に変更
 ```
 
-実行したら、所持品のない Charlie と Alice (キャラクタID 3 と 5) の行が残るかを、変更前の出力と比べてください。
+ここで、**第11行目** の `JOIN items AS i ON ci.item_id = i.item_id` だけに着目すると「**character_items** と **items** を、**item_id** の一致を条件として内部結合する」という処理に読めて、一見すると問題がない (`LEFT JOIN` と同じ結果が得られる) ように思ってしまいます。
+
+しかし、実際に実行してみると、次のような結果セットが得られます。
 
 ```
- character_id |  name  |    name     | qty
+ character_id |  name  |    name     | qty 
 --------------+--------+-------------+-----
             1 | Marvin | Potion      |   3
             1 | Marvin | High Potion |   2
@@ -654,10 +750,25 @@ FROM
             4 | Tom    | Mana Potion |   3
 ```
 
-ここで内部結合の左側にあるのは、**characters と character_items を外部結合した結果全体** です。左外部結合の直後まで戻って確認すると、次のようになっています。
+::: {.balloon .char-01 .face-05 .tone-blue}
+アイテムを所持していない Charlie と Alice の行が、結果セットから除外されていることに着目してください。
+:::
+
+これは、**第11行目** の内部結合が...
+
+- **character_items** と **items** を、**item_id** の一致を条件として内部結合する
+
+...という処理ではなく、論理的には...
+
+- 「<u>**characters** と **character_items** を **外部結合** した結果</u>」と「**items**」を、**item_id** の一致を条件として内部結合する
+
+...という処理になるためです。
+
+まず、**characters** と **character_items** を **左外部結合** ( `LEFT JOIN` ) した結果は、以下のようになります。
+
 
 ```
- character_id |  name   | job_id | character_id | item_id | qty
+ character_id |  name   | job_id | character_id | item_id | qty 
 --------------+---------+--------+--------------+---------+-----
             1 | Marvin  |      5 |            1 |       1 |   3
             1 | Marvin  |      5 |            1 |       2 |   2
@@ -669,14 +780,18 @@ FROM
             5 | Alice   |      5 |              |         |
 ```
 
-Charlie と Alice の行では、明細側の `ci.item_id` が `NULL` です。`ci.item_id = i.item_id` はどのアイテムとの比較でも `UNKNOWN` になるので、最後の内部結合で2人の行が除外されます。
+ここから分かるように、`Charlie` と `Alice` の行では、左外部結合によって **item_id** の値が `NULL` で補われています。
 
-内部結合と外部結合を組み合わせた SQL を読むときは、**内部結合の左右に何が入るか** を確かめてください。
+この結合結果と **items** テーブルとの間で `ci.item_id = i.item_id` を結合条件とする内部結合が行われるため、**item_id** が `NULL` の行については、**items** テーブルのどの行と組み合わせても結合条件の評価結果が `UNKNOWN` となります。そのため、`Charlie` と `Alice` の行は最終的な結果セットから除外されます。
 
-::: {.note .type-senior}
+このように、内部結合と外部結合を混在させる場合には、**「どの段階の結合結果に対して内部結合が適用されるのか」**によって、結果セットの内容が変化することがあるため注意してください。
+
+:::{.note .type-senior}
+**補足**
+
 **select-outer_join_03.sql** と同様の結果セットを、外部結合と内部結合の組み合わせで取得したい場合は、次のように **括弧を用いて結合順序を明示的に指定** します。
 
-```sql{.numberLines caption="select-outer_join_04.sql (FROM句の抜粋)" startFrom="8"}
+```sql{.numberLines caption="select-outer_join_04.sql（非推奨）" startFrom="8"}
 FROM
   characters AS c
   LEFT JOIN (
@@ -685,8 +800,7 @@ FROM
   ) ON c.character_id = ci.character_id
 ```
 
-character_items の `item_id` は、複合主キーの一部なので `NULL` にならず、外部キー制約によって items に参照先が存在します。そのため、括弧内の内部結合では所持品の明細がすべて残ります。その結果を characters と左外部結合するので、Charlie と Alice も一覧に残ります。**select-outer_join_04.sql** を実行し、**select-outer_join_03.sql** と同じ出力になることを確かめてください。
-
+ただし、このような記述は構造が複雑で、可読性が悪くなりがちです。そのため、特別な理由がない限り `LEFT JOIN` のみで表現する方が可読性・保守性の両面で望ましいと言えます。
 :::
 
 #### 定着確認
@@ -694,71 +808,119 @@ character_items の `item_id` は、複合主キーの一部なので `NULL` に
 - `FROM` 句において、内部結合と外部結合を混在させることは SQL の仕様上は問題ない。この説明は「適切である」か「適切ではない」かを答えよ。
   - **答え**: <span class="masked">適切である。</span>
 
-**問題1** w11 の初期データで、Giga Potion を所持するキャラクタはおらず、Zach はジョブ未設定ですが Mega Potion を所持しています。次の SQL の結果に、Giga Potion の行と Zach が所持する Mega Potion の行はそれぞれ残るか。理由も答えよ。
+---
 
-```sql{.numberLines caption="問題1のSQL"}
-SET search_path TO w11;
+- **問題1** 次の SQL を実行したときに得られるものは、以下の **結果セット A** から **C** のうちどれか。
+  - 答え: <span class="masked">結果セットB</span>
 
-SELECT
-  i.item_id, i.name AS "item", c.name AS "character", j.name AS "job", ci.qty
-FROM
-  items AS i
-  JOIN character_items AS ci ON i.item_id = ci.item_id -- ◀ 内部結合
-  LEFT JOIN characters AS c ON ci.character_id = c.character_id
-  LEFT JOIN jobs AS j ON c.job_id = j.job_id
-ORDER BY
-  i.item_id, c.character_id;
-```
+  ```sql{.numberLines caption="SQL-1.sql"}
+  SET search_path TO w11;
 
-- **答え** <span class="masked">Zach の行だけが残ります。Giga Potion は、最初の内部結合で所持明細と組み合わせられず、除外されます。Zach の所持明細は、最後の左外部結合でも残ります。</span>
+  SELECT
+    i.item_id, i.name AS "item", c.name AS "character", j.name AS "job", ci.qty
+  FROM
+    items AS i
+    JOIN character_items AS ci ON i.item_id = ci.item_id -- ◀ 内部結合
+    LEFT JOIN characters AS c ON ci.character_id = c.character_id
+    LEFT JOIN jobs AS j ON c.job_id = j.job_id
+  ORDER BY
+    i.item_id, c.character_id;
+  ```
 
-**問題2** w11 の初期データで、Giga Potion を所持するキャラクタはおらず、Zach はジョブ未設定ですが Mega Potion を所持しています。次の SQL の結果に、Giga Potion の行と Zach が所持する Mega Potion の行はそれぞれ残るか。理由も答えよ。
+  ```
+  結果セットA
 
-```sql{.numberLines caption="問題2のSQL"}
-SET search_path TO w11;
+  item_id |    item     | character |   job   | qty 
+  ---------+-------------+-----------+---------+-----
+        1 | Potion      | Marvin    | Priest  |   3
+        1 | Potion      | Tom       | Fighter |   2
+        2 | High Potion | Marvin    | Priest  |   2
+        3 | Mega Potion | Marvin    | Priest  |   1
+        5 | Mana Potion | Tom       | Fighter |   3
+  ```
 
-SELECT
-  i.item_id, i.name AS "item", c.name AS "character", j.name AS "job", ci.qty
-FROM
-  items AS i
-  LEFT JOIN character_items AS ci ON i.item_id = ci.item_id
-  LEFT JOIN characters AS c ON ci.character_id = c.character_id
-  JOIN jobs AS j ON c.job_id = j.job_id -- ◀ 内部結合
-ORDER BY
-  i.item_id, c.character_id;
-```
+  ```
+  結果セットB
 
-- **答え** <span class="masked">どちらの行も残りません。最後の内部結合の直前では、どちらも c.job_id が NULL です。Giga Potion は所持者がいないため、Zach はジョブ未設定のためです。</span>
+  item_id |    item     | character |   job   | qty 
+  ---------+-------------+-----------+---------+-----
+        1 | Potion      | Marvin    | Priest  |   3
+        1 | Potion      | Tom       | Fighter |   2
+        2 | High Potion | Marvin    | Priest  |   2
+        3 | Mega Potion | Marvin    | Priest  |   1
+        3 | Mega Potion | Zach      |         |   1
+        5 | Mana Potion | Tom       | Fighter |   3
+  ```
 
-**問題3** w11 の初期データで、Giga Potion を所持するキャラクタはおらず、Zach はジョブ未設定ですが Mega Potion を所持しています。次の SQL の結果に、Giga Potion の行と Zach が所持する Mega Potion の行はそれぞれ残るか。理由も答えよ。
+  ```
+  結果セットC
 
-```sql{.numberLines caption="問題3のSQL"}
-SET search_path TO w11;
+  item_id |    item     | character |   job   | qty 
+  ---------+-------------+-----------+---------+-----
+        1 | Potion      | Marvin    | Priest  |   3
+        1 | Potion      | Tom       | Fighter |   2
+        2 | High Potion | Marvin    | Priest  |   2
+        3 | Mega Potion | Marvin    | Priest  |   1
+        3 | Mega Potion | Zach      |         |   1
+        4 | Giga Potion |           |         |
+        5 | Mana Potion | Tom       | Fighter |   3
+  ```
 
-SELECT
-  i.item_id, i.name AS "item", c.name AS "character", j.name AS "job", ci.qty
-FROM
-  items AS i
-  LEFT JOIN character_items AS ci ON i.item_id = ci.item_id
-  JOIN characters AS c ON ci.character_id = c.character_id -- ◀ 内部結合
-  LEFT JOIN jobs AS j ON c.job_id = j.job_id
-ORDER BY
-  i.item_id, c.character_id;
-```
+---
 
-- **答え** <span class="masked">Zach の行だけが残ります。Giga Potion は最初の左外部結合では残りますが、次の内部結合で所持者を参照できず、除外されます。Zach は最後の左外部結合で残ります。</span>
+- **問題2** 次の SQL を実行したときに得られるものは、**結果セット A** から **C** のうちどれか (結果セットの選択肢は **問題1** と同じ)。
+  - 答え: <span class="masked">結果セットA</span>
+
+  ```sql{.numberLines caption="SQL-2.sql"}
+  SET search_path TO w11;
+
+  SELECT
+    i.item_id, i.name AS "item", c.name AS "character", j.name AS "job", ci.qty
+  FROM
+    items AS i
+    LEFT JOIN character_items AS ci ON i.item_id = ci.item_id
+    LEFT JOIN characters AS c ON ci.character_id = c.character_id
+    JOIN jobs AS j ON c.job_id = j.job_id -- ◀ 内部結合
+  ORDER BY
+    i.item_id, c.character_id;
+  ```
+
+---
+
+- **問題3** 次の SQL を実行したときに得られるものは、**結果セット A** から **C** のうちどれか (結果セットの選択肢は **問題1** と同じ)。
+  - 答え: <span class="masked">結果セットB</span>
+
+  ```sql{.numberLines caption="SQL-3.sql"}
+  SET search_path TO w11;
+
+  SELECT
+    i.item_id, i.name AS "item", c.name AS "character", j.name AS "job", ci.qty
+  FROM
+    items AS i
+    LEFT JOIN character_items AS ci ON i.item_id = ci.item_id
+    JOIN characters AS c ON ci.character_id = c.character_id -- ◀ 内部結合
+    LEFT JOIN jobs AS j ON c.job_id = j.job_id
+  ORDER BY
+    i.item_id, c.character_id;
+  ```
 
 ## 完全外部結合 (FULL OUTER JOIN)
 
-**完全外部結合** (`FULL OUTER JOIN`、省略形は `FULL JOIN`) では、結合条件を満たす行を組み合わせます。**左右どちらの表についても、相手が見つからなかった行を残し**、相手側のカラムを `NULL` で補います。
+テーブルを結合する際、<u>左右どちらか一方にしか存在しない行も含めるような外部結合</u>を「**完全外部結合** (`FULL OUTER JOIN`)」と言います。完全外部結合は「全結合」と呼ばれることもあります。また、標準SQL では `FULL JOIN` という省略形を用いることもできます。
 
-ここでは、ギルド「Yamato」と「D.D.D」の所属者を比較します。知りたいのは、**両方に所属する人** と **一方だけに所属する人** です。結合する2つの表は、ギルドごとの所属者を取得するサブクエリで用意します。[第10回のサブクエリ](lecture10.html#サブクエリを利用する場合の注意点) では、`FROM` 句のサブクエリの結果を表として扱えることを確認しました。今回は、その表同士を結合します。
-
-::: {.note .type-tips}
-この例では、第10回の **w10** スキーマを参照します。まだ準備していない場合は、[第10回データの準備](#第10回データの準備) を参照してください。
+::: {.balloon .char-01 .face-05 .tone-blue}
+テーブル同士に適切な **FK制約** (**外部キー制約**) が設定されている場合、それらのテーブルの結合は、**内部結合** もしくは **左外部結合** で <u>**要件を満たせることが多く**</u>、**完全外部結合** が必要となるケースは比較的限定されます。
 :::
 
-まず、`Yamato` に所属するキャラクタを取得します。次の SQL を **sql/11/guild-members.sql** に保存し、`npm run sql sql/11/guild-members.sql` で実行してください。
+完全外部結合は、主に <span class="masked">独立した 2 つのデータセットを比較したい場合</span> や <span class="masked">データの「差分」や「過不足」を確認したい場合</span> に使用されます。
+
+ここでは、ギルド「Yamato」と「D.D.D」に所属するキャラクタの一覧を「**比較**」する例を考えます (いま、キャラクタは複数のギルドに所属可能である前提とします)。
+
+:::{.note .type-caution}
+**注意** ここからは、前回講義で扱った `w10` スキーマのテーブル群を使用します。
+:::
+
+まず、ギルド「**Yamato**」に所属するキャラクタの一覧は、内部結合を用いて次のように取得できます。
 
 ```sql{.numberLines caption="ギルド「Yamato」の所属メンバの抽出"}
 SET search_path TO w10;
@@ -788,7 +950,7 @@ ORDER BY
            15 | Trent
 ```
 
-次に、同じファイルの `WHERE` の条件を `g.name = 'D.D.D'` に変更して再実行してください。Alice が両方の一覧に載っていることを確認してください。
+また、**第11行目** を `g.name = 'D.D.D'` に変更すれば、ギルド「**D.D.D**」に所属するキャラクタの一覧を次のように取得できます。
 
 ```
  character_id |  name
@@ -801,10 +963,10 @@ ORDER BY
            17 | Wendy
 ```
 
-今度は、2つの一覧をキャラクタIDで照合します。左右どちらか一方の一覧にしか載っていないキャラクタも残すため、`FULL OUTER JOIN` を使用します。
+以上を踏まえて、これら 2 つの結果セット (各ギルドに所属するキャラクタの一覧) を **完全外部結合** ( `FULL OUTER JOIN` ) によって比較する例を示します。
+
 
 ```sql{.numberLines caption="select-full_outer_join.sql"}
--- 第10回の create-tables.sql と insert-records.sql で準備した w10 を使用します。
 SET search_path TO w10;
 
 SELECT
@@ -838,9 +1000,8 @@ ORDER BY
   COALESCE(c1.character_id, c2.character_id);
 ```
 
-`c1` が Yamato の所属者一覧、`c2` が D.D.D の所属者一覧です。それぞれを単独で実行したときの表を思い浮かべ、その2つを `character_id` で結合していると考えてください。
-
-`COALESCE(c1.character_id, c2.character_id)` は、左右のうち `NULL` でない方のIDを表示するために使用しています。例えば D.D.D だけに所属する Zach の行では、`c1.character_id` が `NULL` なので `c2.character_id` の値が表示されます。**select-full_outer_join.sql** を実行してください。
+- **第09行目** から **第17行目** には、先ほど示した **「Yamato」の所属メンバを抽出する SQL** から `ORDER BY` 句を除いた `SELECT` 文が、サブクエリとして記述されています。**第20行目** から **第28行目** についても同様です。
+- **第04行目** で `COALESCE(c1.character_id, c2.character_id)` を使用しているのは、左右どちらか一方にしか存在しないキャラクタについても、キャラクタID を `NULL` にせずに表示するためです。
 
 実行結果は次のようになります。
 
@@ -859,49 +1020,54 @@ ORDER BY
    17 |        | Wendy
 ```
 
-Alice は左右両方に、Marvin は Yamato 側に、Zach は D.D.D 側に名前があります。左右の所属者一覧に戻って、それぞれの行がどこから来たかを確認してください。棚卸しで前回と今回の一覧を照合するときも、片方にだけあるデータを残しておくと、追加や欠落を確認できます。
+この結果セットでは、「**両方のギルドに所属しているキャラクタ**」と「**どちらか一方のギルドにしか所属していないキャラクタ**」を容易に識別することができます。このようなデータの比較処理は、<span class="masked">異なる年度のマスタデータの比較</span> や <span class="masked">設定変更前後の差分確認</span> などで利用されます。
 
-::: prompts
-- 完全外部結合で2つのギルド名簿を見比べる例は分かりました。名前は同じでもIDが違う場合や、IDは同じで名前だけ変わった場合は、比較のキーをどう考えればいいですか？
+以上のように、完全外部結合は、2 つのデータセットの比較・照合・検証といった用途で特に有用となります。
+
+:::prompts
+- SQL に関する質問です。完全外部結合の「つかいどころ」がいまいちわかりません。どんな場面で使用されるか具体例とともに解説してください。
 :::
 
 #### 定着確認
 
-- 標準SQLにおいて `OUTER JOIN` と記述した場合、それは「完全外部結合」として解釈される。この説明は「適切である」か「適切ではない」かを答えよ。
+- 標準SQLにおいて、`OUTER JOIN` と記述すると、完全外部結合として解釈される。この説明は「適切である」か「適切ではない」かを答えよ。
   - **答え**: <span class="masked">適切ではない。</span>
-- 2つの表を `FULL JOIN` で結合する。左右の表を入れ替え、`ON` の条件と `SELECT` するカラムを同じにした場合、結果に含まれる行と各行の出現回数は変わるか。表示順は考えなくてよい。
-  - **答え** <span class="masked">変わりません。対応する組み合わせに加え、左右それぞれで相手が見つからなかった行も残るためです。</span>
-- A、B、C の3表を `FULL JOIN` で結合するとき、`(A FULL JOIN B) FULL JOIN C` と `A FULL JOIN (B FULL JOIN C)` のように結合の組み合わせを変えると、結果が変わることがある。この説明は「適切である」か「適切ではない」かを答えよ。
-  - **答え** <span class="masked">適切である。どの結合で NULL が補われるかが変わり、後続の結合条件を満たす行の組み合わせが変わることがあります。</span>
-- 標準SQLにおいて、完全外部結合を表す正式なキーワードは `FULL OUTER JOIN` である。なお、このキーワードは (　　　) という省略形で記述することができる。括弧にあてはまる語を答えよ。
-  - **答え**: <span class="masked"><code>FULL JOIN</code></span>
+- 2つのテーブルを完全外部結合する場合、結合条件を変えずに左右のテーブルを入れ替えると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
+  - **答え**: <span class="masked">適切ではない。</span>
+- 3つ以上のテーブルを完全外部結合する場合、結合順序を変更すると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
+  - **答え**: <span class="masked">適切である。一般に `(A FULL JOIN B) FULL JOIN C` と `A FULL JOIN (B FULL JOIN C)` は等価とは限らない。</span>
+- 標準SQLにおいて、完全外部結合を指定する正式なキーワードは `FULL OUTER JOIN` である。なお、このキーワードは (　　　) と省略して記述することができる。括弧にあてはまる語を答えよ。
+  - **答え**: <span class="masked">`FULL JOIN`</span>
+
 
 #### SQLドリル💻
 
-第10回の **w10** スキーマを使用します。SQL ファイルの先頭に `SET search_path TO w10;` を記述してください。
+この SQL ドリルでは `w10` スキーマのテーブル群を使用します。
 
-- `ex-04_1.sql` 👉 Marvin、Jack、Alice のうち、少なくとも1人が所持するアイテムを1種類につき1行で表示し、3人の所持数を比較する SQL を、完全外部結合を用いて記述せよ。所持していない人の数量は `NULL` とし、アイテムIDの昇順で整列すること。
-  - **ヒント** <span class="masked">最初の2人を結合した結果では、どちらか片方の item_id が NULL になる行もあります。3人目と照合するキーは、最初の2人のどちらにアイテムがあっても取り出せるようにします。</span>
+- `ex-04_1.sql` 👉 次のような結果を得る SQL を完全外部結合を用いて記述せよ。
 
-    ```
-     i_id |    item_name     | Marvin | Jack | Alice |    description
-    ------+------------------+--------+------+-------+--------------------
-        1 | Potion           |      2 |      |       | 単体HPを小回復
-        3 | Mega Potion      |        |    1 |       | 単体HPを大回復
-        5 | Mana Potion      |        |      |     2 | 単体MPを小回復
-        6 | High Mana Potion |        |    1 |       | 単体MPを大回復
-        7 | Antidote         |      1 |      |       | 毒状態を回復
-        9 | Angel Feather    |        |    1 |     1 | 戦闘不能を回復
-       10 | Chimera Wing     |      1 |    2 |     1 | 指定の街に瞬間移動
-    ```
+```
+ i_id |    item_name     | Marvin | Jack | Alice |    description     
+------+------------------+--------+------+-------+--------------------
+    1 | Potion           |      2 |      |       | 単体HPを小回復
+    3 | Mega Potion      |        |    1 |       | 単体HPを大回復
+    5 | Mana Potion      |        |      |     2 | 単体MPを小回復
+    6 | High Mana Potion |        |    1 |       | 単体MPを大回復
+    7 | Antidote         |      1 |      |       | 毒状態を回復
+    9 | Angel Feather    |        |    1 |     1 | 戦闘不能を回復
+   10 | Chimera Wing     |      1 |    2 |     1 | 指定の街に瞬間移動
+```
 
 ## 直積 (CROSS JOIN)
 
-ここからは **w11** スキーマに戻ります。キャラクタごとに、就けるジョブの候補として6種類をすべて表示する例を考えます。
+ここからは `w11` スキーマを使用します。
 
-**直積** (`CROSS JOIN`) は **結合条件を使用せずに <u>2つのテーブルの全組み合わせ</u>** を生成する結合となります。左側のテーブルの各行に対して、右側のテーブルのすべての行が組み合わされるため、結果セットの行数は「**左テーブルの行数** $\times$ **右テーブルの行数**」となります。
+**直積** ( `CROSS JOIN` ) は、結合条件を指定せずに <u>**2 つのテーブルの行の全組み合わせ**</u> を生成する結合方法です。左側のテーブルの各行に対して、右側のテーブルのすべての行が組み合わされるため、結果セットの行数は「**左側のテーブルの行数** $\times$ **右側のテーブルの行数**」となります。
 
-- 直積は「クロス結合」とも呼ばれます。
+- 直積は「**クロス結合**」や「**デカルト積**」とも呼ばれます。
+  - デカルト積: Cartesian Product
+
+例えば、次の SQL では、**characters** テーブルの各キャラクタと **jobs** テーブルの各ジョブの全組み合わせを取得しています。
 
 ```sql{.numberLines caption="select-cross_join.sql"}
 SET search_path TO w11;
@@ -919,10 +1085,11 @@ ORDER BY
   j.job_id;
 ```
 
-**select-cross_join.sql** を実行し、Marvin の6行の次に Zach の6行が並ぶことを確認してください。次は全30行のうち、冒頭の抜粋です。
+**characters** テーブルには 5 行、**jobs** テーブルには 6 行のデータが存在するため、この SQL を実行すると $5 \times 6 = 30$ 行の結果セットが得られます。
+
 
 ```
- character_id |  name   | job_id |   job
+ character_id |  name   | job_id |   job   
 --------------+---------+--------+---------
             1 | Marvin  |      1 | Fighter
             1 | Marvin  |      2 | Monk
@@ -941,20 +1108,66 @@ ORDER BY
  ～以下略～
 ```
 
-直積は、テストデータの生成や候補の全パターンを列挙するときに使用できます。たとえば両方の表が1,000行ずつあると、直積の結果は100万行になります。全組み合わせが必要か、実行前に確認してください。
+直積は、主に <span class="masked">テストデータの生成</span> や <span class="masked">全パターンの列挙</span> など、データの全組み合わせが必要となる場面で使用されます。例えば、次のような用途が考えられます。
+
+- 商品の「サイズ」と「カラー」の全組み合わせを生成する。
+- 「日付」と「店舗」の全組み合わせを生成し、売上がない日も含めた集計表を作成する。
+- 複数の設定項目について、設定値の全組み合わせを生成し、テストに利用する。
+
+::: {.note .type-tips}
+**直積と内部結合の関係**
+
+直積 (`CROSS JOIN`) は、結合条件を常に `TRUE` とした内部結合 (`INNER JOIN`) と等価になります。つまり、次の2つの記述からは同じ結合結果が得られます。
+
+- `FROM characters AS c CROSS JOIN jobs AS j`
+- `FROM characters AS c INNER JOIN jobs AS j ON TRUE`
+
+内部結合では、結合条件の評価結果が `TRUE` となる行の組み合わせだけが結果セットに含まれるのでした。ここで、結合条件を常に `TRUE` とすれば、すべての行の組み合わせが結果セットに含まれることになります。
+:::
+
+::: {.note .type-caution}
+**直積による結果セットの肥大化**
+
+直積では、結合するテーブルの行数が増えると、結果セットの行数も急激に増加します。例えば、1,000 行のテーブル同士を直積すると 100 万行、10,000 行のテーブル同士を直積すると 1 億行の結果セットが生成されることになります。
+
+意図せず直積が発生すると、処理時間の増大やメモリ消費量の増加など、パフォーマンス低下の原因となるため注意してください。
+:::
+
+::: {.balloon .char-01 .face-05 .tone-blue}
+
+SQL では、`FROM` 句に複数のテーブルをカンマ区切りで列挙することでも直積を生成できます。例えば、次の2つは等価になります。
+
+- `FROM characters AS c CROSS JOIN jobs AS j`
+- `FROM characters AS c, jobs AS j`
+
+ただし、結合の意図を明確にするため、本講義では `CROSS JOIN` を用いて明示的に直積を記述することを推奨します。
+:::
 
 #### 定着確認
 
-- SQLにおいて、「直積」は「全結合」ともよばれる。この説明は「適切である」か「適切ではない」かを答えよ。
+- SQL において、直積は「全結合」とも呼ばれる。この説明は「適切である」か「適切ではない」かを答えよ。
   - **答え**: <span class="masked">適切ではない。</span>
-- 2つの表を `CROSS JOIN` で結合する。左右の表を入れ替え、`SELECT` するカラムを同じにした場合、行の組み合わせと出現回数は変わるか。表示順は考えなくてよい。
-  - **答え** <span class="masked">変わりません。どちらの場合も、片方の表の各行と、もう片方の表のすべての行が組み合わされます。</span>
+- 2つのテーブルをクロス結合する場合、左右のテーブルを入れ替えると、結果セットの正味の内容が変化することがある。この説明は「適切である」か「適切ではない」かを答えよ。
+  - **答え**: <span class="masked">適切ではない。</span>
 - クロス結合は (　　　) とも呼ばれる。括弧にあてはまる語を漢字2文字で答えよ。
   - **答え**: <span class="masked">直積</span>
+- 15 行のテーブルと 20 行のテーブルをクロス結合した場合、得られる結果セットは何行になるか答えよ。
+  - **答え**: <span class="masked">300 行</span>
+- 10 行のテーブルと 0 行のテーブル (空のテーブル) をクロス結合した場合、得られる結果セットは何行になるか答えよ。
+  - **答え**: <span class="masked">0 行</span>
+- クロス結合では、`ON` による結合条件の指定が必要となる。この説明は「適切である」か「適切ではない」かを答えよ。
+  - **答え**: <span class="masked">適切ではない。</span>
+- 次のクロス結合と同じ行の組み合わせが得られるように、`INNER JOIN` を用いて書き換えよ。
+  - `FROM characters AS c CROSS JOIN jobs AS j`
+  - **答え**: <span class="masked">`FROM characters AS c INNER JOIN jobs AS j ON TRUE`</span>
+- それぞれ 10,000 行のデータを持つ2つのテーブルをクロス結合した場合、得られる結果セットは何行になるか答えよ。
+  - **答え**: <span class="masked">1 億行 (100,000,000 行)</span>
+- 3つのテーブル (それぞれ 5 行、4 行、3 行) をクロス結合した場合、得られる結果セットは何行になるか答えよ。
+  - **答え**: <span class="masked">60 行</span>
 
-### 定着確認 (結合結果の行数)
+#### 定着確認
 
-次の3表をもとに、各 SQL が返す行数を求めよ。表の空欄は `NULL` を表します。照合するときは、どちらの表の行を残すかと、1行に複数の対応相手があるかに注目してください。
+次に示すテーブル群 (**table1**、**table2**、**table3**) に対する SQL 操作に関する各問いに答えよ。
 
 **▼ table1**
 
@@ -986,129 +1199,113 @@ ORDER BY
 | 4  | qux |
 | 5  | quux |
 
-::: {.note .type-tips}
-実行して確かめる場合は、次の準備用 SQL と、試す問題の `SELECT` 文を同じ **sql/11/join-practice.sql** に記述してください。`npm run sql sql/11/join-practice.sql` で実行します。一時テーブルは、このファイルの実行に使用した接続が閉じると削除されます。
+- 次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。**答え**: <span class="masked">4行</span>
 
-```sql{.numberLines caption="行数問題の準備 (一時テーブル)"}
-CREATE TEMP TABLE table1 (id INTEGER PRIMARY KEY, tbl2_id INTEGER, tbl3_id INTEGER);
-CREATE TEMP TABLE table2 (id INTEGER PRIMARY KEY, attr_a TEXT);
-CREATE TEMP TABLE table3 (id INTEGER PRIMARY KEY, attr_b TEXT);
+  ```sql{.numberLines caption="問題1"}
+  SELECT
+    *
+  FROM
+    table2 AS "t2"
+    JOIN table1 AS "t1" ON t2.id = t1.tbl2_id;
+  ```
 
-INSERT INTO table1 VALUES (1, 2, 3), (2, 4, NULL), (3, 3, 5), (4, NULL, 2), (5, NULL, NULL), (6, 4, 3);
-INSERT INTO table2 VALUES (1, 'hoge'), (2, 'fuga'), (3, 'piyo'), (4, 'hogera');
-INSERT INTO table3 VALUES (1, 'foo'), (2, 'bar'), (3, 'baz'), (4, 'qux'), (5, 'quux');
-```
-:::
+- 次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。**答え**: <span class="masked">6行</span>
 
-**問題1** 次の SQL が返す行数を答えよ。
+  ```sql{.numberLines caption="問題2"}
+  SELECT
+    *
+  FROM
+    table2 AS "t2"
+    RIGHT JOIN table1 AS "t1" ON t2.id = t1.tbl2_id;
+  ```
 
-```sql{.numberLines caption="問題1"}
-SELECT
-  *
-FROM
-  table2 AS "t2"
-  JOIN table1 AS "t1" ON t2.id = t1.tbl2_id;
-```
+- 次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。**答え**: <span class="masked">5行</span>
 
-- **答え** <span class="masked">4行</span>
+  ```sql{.numberLines caption="問題3"}
+  SELECT
+    *
+  FROM
+    table2 AS "t2"
+    LEFT JOIN table1 AS "t1" ON t2.id = t1.tbl2_id;
+  ```
 
-**問題2** 次の SQL が返す行数を答えよ。
+- 次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。**答え**: <span class="masked">8行</span>
 
-```sql{.numberLines caption="問題2"}
-SELECT
-  *
-FROM
-  table2 AS "t2"
-  RIGHT JOIN table1 AS "t1" ON t2.id = t1.tbl2_id;
-```
+  ```sql{.numberLines caption="問題4"}
+  SELECT
+    *
+  FROM
+    table3 AS "t3"
+    FULL JOIN table1 AS "t1" ON t3.id = t1.tbl3_id;
+  ```
 
-- **答え** <span class="masked">6行</span>
+- 次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。**答え**: <span class="masked">20行</span>
 
-**問題3** 次の SQL が返す行数を答えよ。
+  ```sql{.numberLines caption="問題5"}
+  SELECT
+    *
+  FROM
+    table2 AS "t2"
+    CROSS JOIN table3 AS "t3";
+  ```
 
-```sql{.numberLines caption="問題3"}
-SELECT
-  *
-FROM
-  table2 AS "t2"
-  LEFT JOIN table1 AS "t1" ON t2.id = t1.tbl2_id;
-```
+- 次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。**答え**: <span class="masked">6行</span>
 
-- **答え** <span class="masked">5行</span>
+  ```sql{.numberLines caption="問題6"}
+  SELECT
+    *
+  FROM
+    table1 AS "t1"
+    LEFT JOIN table2 AS "t2" ON t1.tbl2_id = t2.id
+    LEFT JOIN table3 AS "t3" ON t1.tbl3_id = t3.id;
+  ```
 
-**問題4** 次の SQL が返す行数を答えよ。
+- 次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。**答え**: <span class="masked">4行</span>
 
-```sql{.numberLines caption="問題4"}
-SELECT
-  *
-FROM
-  table3 AS "t3"
-  FULL JOIN table1 AS "t1" ON t3.id = t1.tbl3_id;
-```
+  ```sql{.numberLines caption="問題7"}
+  SELECT
+    *
+  FROM
+    table1 AS "t1"
+    JOIN table2 AS "t2" ON t1.tbl2_id = t2.id
+    LEFT JOIN table3 AS "t3" ON t1.tbl3_id = t3.id;
+  ```
 
-- **答え** <span class="masked">8行</span>
+- 次の SQL によって得られる結果セットのレコード数 (行数) を答えよ。**答え**: <span class="masked">4行</span>
 
-**問題5** 次の SQL が返す行数を答えよ。
-
-```sql{.numberLines caption="問題5"}
-SELECT
-  *
-FROM
-  table2 AS "t2"
-  CROSS JOIN table3 AS "t3";
-```
-
-- **答え** <span class="masked">20行</span>
-
-**問題6** 次の SQL が返す行数を答えよ。
-
-```sql{.numberLines caption="問題6"}
-SELECT
-  *
-FROM
-  table1 AS "t1"
-  LEFT JOIN table2 AS "t2" ON t1.tbl2_id = t2.id
-  LEFT JOIN table3 AS "t3" ON t1.tbl3_id = t3.id;
-```
-
-- **答え** <span class="masked">6行</span>
-
-**問題7** 次の SQL が返す行数を答えよ。
-
-```sql{.numberLines caption="問題7"}
-SELECT
-  *
-FROM
-  table1 AS "t1"
-  JOIN table2 AS "t2" ON t1.tbl2_id = t2.id
-  LEFT JOIN table3 AS "t3" ON t1.tbl3_id = t3.id;
-```
-
-- **答え** <span class="masked">4行</span>
-
-**問題8** 次の SQL が返す行数を答えよ。
-
-```sql{.numberLines caption="問題8"}
-SELECT
-  *
-FROM
-  table1 AS "t1"
-  LEFT JOIN table2 AS "t2" ON t1.tbl2_id = t2.id
-  JOIN table3 AS "t3" ON t1.tbl3_id = t3.id;
-```
-
-- **答え** <span class="masked">4行</span>
+  ```sql{.numberLines caption="問題8"}
+  SELECT
+    *
+  FROM
+    table1 AS "t1"
+    LEFT JOIN table2 AS "t2" ON t1.tbl2_id = t2.id
+    JOIN table3 AS "t3" ON t1.tbl3_id = t3.id;
+  ```
 
 ## 非正規化 (正規化崩し)
 
-[第07回の正規化](lecture07.html#正規化-概要) では、同じ事実の重複を減らし、更新時の不整合を防ぐためにテーブルを分けました。今回の所持品一覧では、そのように分かれているキャラクタ名、アイテム名、数量を結合して、1つの一覧として取得しました。
+前回と今回の講義では、内部結合 ( `INNER JOIN` )、外部結合 ( `LEFT OUTER JOIN`、`RIGHT OUTER JOIN`、`FULL OUTER JOIN` )、直積 ( `CROSS JOIN` ) について学びました。これらの結合を用いて実際に SQL を記述することで、それぞれの挙動や特徴を体感できたと思います。
 
-たとえば、所持品の一覧を何度も取得するシステムで、参照にかかる時間が実測で問題になったとします。その対策の一つとして、character_items にアイテム名も持たせる設計が考えられます。このように、読み出しなどの要件のために、重複を承知でデータを持たせる設計を **非正規化** と呼びます。アイテム名を変更した場合は、items と所持品側の両方をそろえるための仕組みが必要です。どの問い合わせを速くしたいのかと、更新時にどのように整合性を保つのかを合わせて考える必要があります。
+SQL を記述するなかで気づいたと思いますが、**複数のテーブルの結合は、SQL の記述を複雑にする要因のひとつ** となります。また、結合処理はデータベース内部での <span class="masked">処理負荷を増大させる要因となり、実行パフォーマンス</span> にも影響を与えることがあります。
+
+本講義の定着確認では 4 つのテーブルを結合する例を扱いましたが、実務では十数個のテーブルを結合するようなケースもあります。このような場合、SQL の記述や保守が難しくなるだけでなく、実行パフォーマンスの面でも無視できない影響が生じることがあります。
+
+テーブルを「正規化」することで、データの冗長性を抑え、整合性を維持しやすくなる一方で、分割されたテーブルから必要な情報を取得するために結合処理が必要となる場面が増えます。
+
+このようなトレードオフがあるため、実務においては、処理性能や運用上の要件を考慮して、**あえて正規化を崩す** という設計上の判断がなされることもあります。このような設計手法は「**非正規化**」や「**正規化崩し**」と呼ばれます。
+
+非正規化 (正規化崩し) については、📖 参考書「達人に学ぶDB設計 徹底指南書 (第2版)」の **第5章 論理設計とパフォーマンス ～正規化の欠点と非正規化～** において詳しく解説されています。
 
 ## 授業時間外学習の指示
 
-**本科目は「学修単位科目」であり、1回の講義あたり「4時間相当」の授業時間外学習が求められる科目です。**
+🚨**本科目は「学修単位科目」であり、1回の講義あたり「4時間相当」の授業時間外学習が求められる科目です**🏃
 
-- 次回の講義で **小テスト❾** を実施します。主に **SQLドリル**、**定着確認**、**演習** から出題します。
-- ジョブ別人数の集計を、配布サンプルを見ずに書き直してください。ジョブ未設定のキャラクタと所属者が 0 人のジョブを、各クエリでどう扱ったかも説明できるようにしておいてください。
-- 3つ以上のテーブルを結合する例では、まず途中の結合結果を予想し、実行結果で確かめてください。どこで行が増え、どこで行が落ちたかを SQL の記述と対応づけて復習してください。
+- 次回の講義で「**小テスト❾**」を実施します。
+  - 主に **SQLドリル**、**定着確認**、**演習** から出題します。
+- 参考: [教科書通りの正規化が現場で嫌われる理由](https://www.youtube.com/watch?v=UPS-VYkxQE0)@YouTube動画(9:16)
+
+---
+
+- この講義資料を再読・熟読し、「不明な用語」や「理解が不十分な用語」があればインターネットやChatGPTなどの生成AIを利用して解決してください。また、興味関心を持ったトピックについて、ウェブ、生成AI、YouTube動画などを利用して知識を広げ、理解を深めてください。
+  - 特に **(プロンプト例)** を示しているものについては、実際に生成AIにプロンプトを投げ、さらに対話を重ねることで、知識の幅を広げるだけでなく、理解をより深く確かなものにしてください。
+- 講義資料内の「**演習**」や「**SQLドリル**」に再度取り組んでください。特に、**SQLドリル**💻 は、授業時間中に1回取り組むだけでは定着しないので注意してください。
